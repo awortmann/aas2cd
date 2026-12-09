@@ -1,0 +1,80 @@
+# Quality gate for aas2cd: build, tests with coverage minimum, Javadoc with doclint,
+# PMD complexity/smell gate, copy-paste detection, and a smoke test of the command line.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and check (JDK ${{ matrix.java }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # supported JDKs; PMD 7.7 cannot read the class files of JDK 25 yet
+        java: [17, 21]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+
+      # .mvn/maven.config puts the local Maven repository into ./.m2
+      - uses: actions/cache@v4
+        with:
+          path: .m2/repository
+          key: m2-${{ runner.os }}-${{ hashFiles('pom.xml') }}
+          restore-keys: m2-${{ runner.os }}-
+
+      - name: Build, test, coverage minimum (JaCoCo)
+        run: mvn -B verify
+
+      - name: Javadoc (doclint, warnings fail)
+        run: mvn -B javadoc:javadoc
+
+      - name: PMD gate and copy-paste detection
+        run: mvn -B pmd:check pmd:cpd-check
+
+      - name: Smoke test of the command line
+        run: |
+          java -jar target/aas2cd-cli.jar \
+            -o target/smoke/nameplate.cd --plantuml target/smoke/nameplate.puml \
+            src/test/resources/t12-aasx-templates/nameplate-3-0-3.aasx
+          grep -q "classdiagram Nameplate_3_0_3" target/smoke/nameplate.cd
+          grep -q "@startuml" target/smoke/nameplate.puml
+
+      - name: Coverage summary
+        if: always()
+        run: |
+          if [ -f target/site/jacoco/jacoco.csv ]; then
+            awk -F, 'NR > 1 { lm += $8; lc += $9; bm += $6; bc += $7 }
+              END { printf "### Coverage (JDK %s)\n\n| lines | branches |\n|---|---|\n| %.1f %% | %.1f %% |\n",
+                    "${{ matrix.java }}", 100 * lc / (lc + lm), 100 * bc / (bc + bm) }' \
+              target/site/jacoco/jacoco.csv >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports-jdk${{ matrix.java }}
+          path: |
+            target/site/jacoco/
+            target/pmd.xml
+            target/cpd.xml
+            target/surefire-reports/
+            target/smoke/
+          if-no-files-found: ignore

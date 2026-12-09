@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<ruleset name="aas2cd-gate" xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+  <description>
+    Quality gate for aas2cd, enforced by mvn pmd:check (locally and in CI). Each violation fails
+    the build. The thresholds freeze the reached state: no method may become more complex than
+    today's most complex ones, no new error-prone pattern may come in. For measuring (every
+    method's complexity, design smells) use config/pmd/measure.xml.
+  </description>
+
+  <!-- complexity limits per method and class -->
+  <rule ref="category/java/design.xml/CyclomaticComplexity">
+    <properties>
+      <property name="methodReportLevel" value="15"/>
+      <property name="classReportLevel" value="120"/>
+    </properties>
+  </rule>
+  <rule ref="category/java/design.xml/CognitiveComplexity">
+    <properties><property name="reportLevel" value="20"/></properties>
+  </rule>
+  <rule ref="category/java/design.xml/NPathComplexity">
+    <properties><property name="reportLevel" value="200"/></properties>
+  </rule>
+  <rule ref="category/java/design.xml/NcssCount">
+    <properties>
+      <property name="methodReportLevel" value="60"/>
+      <property name="classReportLevel" value="500"/>
+    </properties>
+  </rule>
+  <rule ref="category/java/design.xml/ExcessiveParameterList">
+    <properties><property name="minimum" value="7"/></properties>
+  </rule>
+  <rule ref="category/java/design.xml/AvoidDeeplyNestedIfStmts"/>
+  <rule ref="category/java/design.xml/SimplifyBooleanReturns"/>
+  <rule ref="category/java/design.xml/SingularField"/>
+  <rule ref="category/java/design.xml/ImmutableField"/>
+
+  <!-- likely bugs and bad practices -->
+  <rule ref="category/java/errorprone.xml">
+    <exclude name="AvoidLiteralsInIfCondition"/>
+    <exclude name="AvoidDuplicateLiterals"/>
+    <exclude name="CompareObjectsWithEquals"/>
+    <exclude name="AvoidFieldNameMatchingMethodName"/>
+  </rule>
+  <rule ref="category/java/bestpractices.xml">
+    <exclude name="SystemPrintln"/>
+    <exclude name="GuardLogStatement"/>
+    <!-- intended: CdModel.Member/Annotated are base classes with shared state, not meant to be
+         instantiated, but without abstract behavior -->
+    <exclude name="AbstractClassWithoutAbstractMethod"/>
+  </rule>
+  <rule ref="category/java/codestyle.xml/UnnecessaryFullyQualifiedName"/>
+  <rule ref="category/java/codestyle.xml/UselessParentheses"/>
+  <rule ref="category/java/codestyle.xml/UnnecessaryLocalBeforeReturn"/>
+  <rule ref="category/java/multithreading.xml/AvoidSynchronizedAtMethodLevel"/>
+</ruleset>

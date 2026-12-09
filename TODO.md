@@ -60,7 +60,13 @@ der [README](README.md), die Abdeckung der Tests in
 
 ## 5. Qualität und Betrieb
 
-- [ ] **CI.** GitHub Actions mit `mvn`, `mvn pmd:check` und Javadoc auf JDK 17 und 21.
+- [ ] **`main` schützen.** Unter Settings → Branches festlegen, dass die CI-Jobs grün sein
+  müssen und Änderungen über Pull Requests laufen; erst dann erzwingt die CI die Qualität.
+- [ ] **PMD-Befunde im Pull Request.** PMD als SARIF ausgeben und mit
+  `github/codeql-action/upload-sarif` hochladen, damit Befunde als Anmerkungen an den Zeilen
+  erscheinen.
+- [ ] **Weitere Prüfungen.** Checkstyle (Formatierung), SpotBugs (Fehlermuster im Bytecode),
+  CodeQL (Sicherheit).
 - [ ] **Release.** Versionierung, ausführbares Jar als GitHub-Release, ggf. Maven Central.
 - [ ] **Unit-Tests pro Klasse.** Bisher prüfen die 25 Testfälle die Übersetzung end-to-end; für
   `Naming`, `Qualifiers`, `ConceptDescriptions`, `CliArguments` und `PlantUmlPrinter` fehlen

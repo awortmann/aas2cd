@@ -3,8 +3,9 @@
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
   <description>
-    Complexity and code smells for aas2cd. Run with: mvn pmd:pmd (report in target/pmd.xml)
-    or mvn pmd:check (fails on violations of priority 1-5).
+    Measurement of complexity and code smells for aas2cd: reports the complexity of every method
+    and class and design smells. Run with: mvn pmd:pmd -Dpmd.ruleset=config/pmd/measure.xml
+    (report in target/pmd.xml). The quality gate enforced in CI is config/pmd/gate.xml.
   </description>
   <rule ref="category/java/design.xml/CyclomaticComplexity">
     <properties><property name="methodReportLevel" value="1"/><property name="classReportLevel" value="1"/></properties>
@@ -25,6 +26,9 @@
     <exclude name="SystemPrintln"/>
     <!-- false positive: CdModel.warn(...) collects translation notes, it is no logger -->
     <exclude name="GuardLogStatement"/>
+    <!-- intended: CdModel.Member/Annotated are base classes with shared state, not meant to be
+         instantiated, but without abstract behavior -->
+    <exclude name="AbstractClassWithoutAbstractMethod"/>
   </rule>
   <rule ref="category/java/errorprone.xml">
     <exclude name="AvoidLiteralsInIfCondition"/>
