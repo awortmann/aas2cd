@@ -3,7 +3,7 @@
 Jeder Testfall hat einen eigenen Ordner mit seinen Eingabedateien und einer `README.md`, die
 Zweck, Eingabe, Ablauf und erwartetes Ergebnis beschreibt. Die Tests selbst stehen in
 [`AasToCdTranslatorTest`](../java/de/wortmann/aas2cd/AasToCdTranslatorTest.java).
-Ausführen mit `mvn test`. Die Testberichte zeigen die Kennungen T1 bis T26.
+Ausführen mit `mvn test`. Die Testberichte zeigen die Kennungen T1 bis T29.
 
 ## Prüfprinzip
 
@@ -52,8 +52,11 @@ identische Dateien nur einmal.
 | T24 | [t24-plantuml](t24-plantuml/README.md) | PlantUML-Ausgabe und `--plantuml` | JSON |
 | T25 | [t25-translator-wiederverwendung](t25-translator-wiederverwendung/README.md) | ein Translator für mehrere Diagramme | JSON |
 | T26 | [t26-aasx-json-teil](t26-aasx-json-teil/README.md) | AASX-Pakete mit JSON- statt XML-Teil | AASX (JSON-Teil), JSON |
+| T27 | [t27-description-displayname](t27-description-displayname/README.md) | description und displayName der Elemente | JSON |
+| T28 | [t28-plantuml-detail](t28-plantuml-detail/README.md) | ausführliche PlantUML-Ausgabe (`--plantuml-detail`) | JSON |
+| T29 | [t29-svg](t29-svg/README.md) | SVG-Ausgabe (`--svg`) | JSON |
 
 ## Nicht abgedeckt
 
 - Konstrukte, die es nur im Metamodell V3.1 gibt
-- Rendern der PlantUML-Ausgabe (aas2cd enthält keine PlantUML-Bibliothek; geprüft wird der Text)
+- Darstellung des SVG im Browser (geprüft werden Struktur und Texte des SVG, nicht das Layout)

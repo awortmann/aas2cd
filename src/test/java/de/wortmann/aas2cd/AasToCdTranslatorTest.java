@@ -611,4 +611,120 @@ class AasToCdTranslatorTest {
         () -> AasLoader.load(file("t26-aasx-json-teil", "abgeschnittener-json-teil.aasx")));
     assertContains(broken.getMessage(), "abgeschnittener-json-teil.aasx: cannot read AASX");
   }
+
+  /** T27: descriptions become documentation comments, display names stereotypes. */
+  @DisplayName("T27: description und displayName")
+  @Test
+  void descriptionAndDisplayName() throws IOException {
+    String cd = translate("t27-description-displayname", "description-displayname.json");
+    assertValid(cd);
+    // description of a class (English preferred over German), display names per language
+    assertContains(cd, "  // Machine: A machine tool.\n  <<submodel, displayName=\"Machine\", "
+        + "displayName_de=\"Maschine\">> class Machine {");
+    // English display name preferred, other languages (incl. regional variants) suffixed
+    assertContains(cd, "    // Serial number assigned by the manufacturer.\n    "
+        + "<<displayName=\"serial number\", displayName_de=\"Seriennummer\", "
+        + "displayName_en_us=\"serial no.\">> String serialNumber;");
+    // description equal to the definition (up to case and final period): printed once
+    assertContains(cd, "    // nominal power\n    <<semanticId=\"urn:example:cd:Power\">> double power;");
+    assertFalse(cd.contains("Nominal power."), cd);
+    // description and different definition: both, the definition marked
+    assertContains(cd, "    // Torque used for roughing.\n    // Definition: Maximum torque of the "
+        + "spindle.\n    <<semanticId=\"urn:example:cd:Torque\">> double torque;");
+    // only a German display name: it is the preferred one
+    assertContains(cd, "    <<displayName=\"Bezeichnung\">> String bezeichnung;");
+    // merged list items: the first occurrence with documentation wins
+    assertContains(cd, "  // Tool: First tool description.\n  <<collection");
+    assertContains(cd, "    // Name of the first tool.\n    String name;");
+    assertFalse(cd.contains("Second tool"), cd);
+
+    // instance without concept descriptions: the descriptions are the only documentation
+    String nameplate = translate("t27-description-displayname", "nameplate-4-0-example.json");
+    assertValid(nameplate);
+    assertContains(nameplate, "    // designation of the entity, company or organization responsible "
+        + "for the manufacturing of the product\n    <<semanticId=\"0112//2///61360_7#CBA031#001\", "
+        + "displayName=\"manufacturer name\">> MultiLanguageText manufacturerName;");
+
+    // switched off
+    String off = translate("Test", new AasToCdTranslator.Options(true, true, true, false),
+        "t27-description-displayname", "description-displayname.json");
+    assertValid(off);
+    assertFalse(off.contains("displayName"), off);
+    assertFalse(off.contains("//"), off);
+  }
+
+  /** Translates the files of a test folder into one model with default options. */
+  private static CdModel model(String testFolder, String name, String... fileNames)
+      throws IOException {
+    List<NamedEnvironment> envs = new ArrayList<>();
+    for (String f : fileNames) {
+      envs.add(new NamedEnvironment(f, AasLoader.load(file(testFolder, f))));
+    }
+    return new AasToCdTranslator(AasToCdTranslator.Options.defaults()).translate(name, envs);
+  }
+
+  /** T28: detailed PlantUML shows units, short stereotype values, notes and the legend. */
+  @DisplayName("T28: ausführliche PlantUML-Ausgabe")
+  @Test
+  void plantUmlDetailed() throws IOException {
+    CdModel model = model("t28-plantuml-detail", "Demo", "iec61360.json", "enums.json",
+        "milling-machine.json");
+    String detailed = PlantUmlPrinter.print(model, PlantUmlPrinter.Detail.DETAILED);
+    // units in brackets, other short stereotype values in braces
+    assertContains(detailed, "  shankDiameter : double [mm] {dataType=REAL_MEASURE} "
+        + "{valueFormat=NR2..3.3}\n");
+    assertContains(detailed, "  cycleTime : String {valueType=xs:duration}\n");
+    // short class stereotypes with value
+    assertContains(detailed, "class Controller <<entity>> <<entityType: SelfManagedEntity>> {");
+    // documentation of a class as note
+    assertContains(detailed, "note top of Tool\n  Werkzeug einer Werkzeugmaschine.\nend note");
+    // original values of enum constants; the mapping comments are not repeated in the note
+    assertContains(detailed, "  VERY_HIGH (Very high)\n");
+    assertContains(detailed, "note top of Priority\n  values of Priority (IEC 61360 value list)"
+        + "\nend note");
+    assertFalse(detailed.contains("VERY_HIGH = "), detailed);
+    // translation notes as legend
+    assertContains(detailed, "legend bottom left\n  Translation notes:\n  - Shell Spindle: "
+        + "referenced submodel urn:example:sm:missing is not part of the input\nend legend");
+    // identifiers stay hidden
+    assertFalse(detailed.contains("semanticId"), detailed);
+    assertFalse(detailed.contains("unitId"), detailed);
+
+    String compact = PlantUmlPrinter.print(model, PlantUmlPrinter.Detail.COMPACT);
+    assertEquals(compact, PlantUmlPrinter.print(model));
+    assertContains(compact, "  shankDiameter : double\n");
+    assertContains(compact, "class Controller <<entity>> {");
+    assertFalse(compact.contains("note top of"), compact);
+    assertFalse(compact.contains("legend"), compact);
+  }
+
+  /** T29: SVG rendering, directly and via the command line. */
+  @DisplayName("T29: SVG-Ausgabe")
+  @Test
+  void svg() throws IOException {
+    CdModel model = model("t29-svg", "Machine", "milling-machine.json");
+    String svg = SvgRenderer.render(PlantUmlPrinter.print(model));
+    assertTrue(svg.startsWith("<svg") || svg.startsWith("<?xml"), svg.substring(0, 80));
+    assertContains(svg, "</svg>");
+    assertContains(svg, ">Axis<");
+    assertContains(svg, ">startProgram(program : String) : boolean<");
+
+    Path out = Files.createDirectories(Path.of("target", "t29-svg"));
+    Path svgFile = out.resolve("machine.svg");
+    Files.deleteIfExists(svgFile);
+    PrintStream originalErr = System.err;
+    ByteArrayOutputStream err = new ByteArrayOutputStream();
+    System.setErr(new PrintStream(err, true, StandardCharsets.UTF_8));
+    try {
+      assertEquals(0, Aas2CdCli.run("-o", out.resolve("machine.cd").toString(), "--svg",
+          svgFile.toString(), "--plantuml-detail",
+          file("t29-svg", "milling-machine.json").toString()));
+    } finally {
+      System.setErr(originalErr);
+    }
+    String fromCli = Files.readString(svgFile);
+    assertContains(fromCli, "</svg>");
+    assertContains(fromCli, "Translation notes:");
+    assertContains(err.toString(StandardCharsets.UTF_8), "Wrote " + svgFile + " (SVG)");
+  }
 }

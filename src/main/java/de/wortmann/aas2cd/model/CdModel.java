@@ -174,11 +174,17 @@ public final class CdModel {
     }
   }
 
-  /** Something that can carry stereotypes and comment lines. */
+  /**
+   * Something that can carry stereotypes, documentation and comment lines. Documentation
+   * explains the element (descriptions, definitions); comments are translation notes. Both are
+   * printed above the element, documentation first.
+   */
   public abstract static class Annotated extends Member {
     /** Stereotypes, printed in front of the element. */
     public final List<Stereotype> stereotypes = new ArrayList<>();
-    /** Comment lines, printed above the element. */
+    /** Documentation lines, set once by the first occurrence that has documentation. */
+    public final List<String> documentation = new ArrayList<>();
+    /** Comment lines (translation notes), printed above the element. */
     public final List<String> comments = new ArrayList<>();
 
     /** Creates an element without stereotypes and comments. */
@@ -192,6 +198,28 @@ public final class CdModel {
     public void addStereotype(Stereotype s) {
       if (!stereotypes.contains(s)) {
         stereotypes.add(s);
+      }
+    }
+
+    /**
+     * Whether a stereotype with this name is present, with or without value.
+     *
+     * @param key stereotype name
+     * @return true if present
+     */
+    public boolean hasStereotypeKey(String key) {
+      return stereotypes.stream().anyMatch(s -> s.key().equals(key));
+    }
+
+    /**
+     * Sets the documentation unless the element already has some: when AAS elements are merged,
+     * the first occurrence with documentation wins.
+     *
+     * @param lines documentation lines; ignored if empty
+     */
+    public void documentIfUndocumented(List<String> lines) {
+      if (documentation.isEmpty()) {
+        documentation.addAll(lines);
       }
     }
 

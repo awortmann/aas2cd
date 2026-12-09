@@ -68,6 +68,12 @@
       <artifactId>aas4j-dataformat-aasx</artifactId>
       <version>${aas4j.version}</version>
     </dependency>
+    <!-- PlantUML (MIT edition) renders the PlantUML diagram as SVG for -\-svg -->
+    <dependency>
+      <groupId>net.sourceforge.plantuml</groupId>
+      <artifactId>plantuml-mit</artifactId>
+      <version>1.2026.6</version>
+    </dependency>
     <!-- silence the logging facades used by AAS4J (SLF4J) and Apache POI (Log4j API) -->
     <dependency>
       <groupId>org.slf4j</groupId>

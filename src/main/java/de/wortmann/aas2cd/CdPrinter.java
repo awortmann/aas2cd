@@ -17,8 +17,8 @@ import java.util.stream.Collectors;
  *
  * <p>Layout: header comment with sources and translation notes, imports, then classes (in
  * creation order), enums, data types, and finally the associations grouped by source class.
- * Comments of classes and enums are printed above them, prefixed with the type name; comments of
- * attributes and methods are printed above the member.
+ * Documentation and comments of classes and enums are printed above them, prefixed with the type
+ * name; those of attributes and methods are printed above the member.
  */
 public final class CdPrinter {
 
@@ -99,6 +99,7 @@ public final class CdPrinter {
 
   /** Class with comments, stereotypes, attributes and methods; {@code class X;} if empty. */
   private static void printClass(StringBuilder out, CdClass c) {
+    printTypeComments(out, c.name, c.documentation);
     printTypeComments(out, c.name, c.comments);
     out.append("  ").append(stereotypes(c.stereotypes)).append("class ").append(c.name);
     if (c.attributes.isEmpty() && c.methods.isEmpty()) {
@@ -107,11 +108,13 @@ public final class CdPrinter {
     }
     out.append(" {\n");
     for (Attribute a : c.attributes.values()) {
+      printMemberComments(out, a.documentation);
       printMemberComments(out, a.comments);
       out.append("    ").append(stereotypes(a.stereotypes)).append(a.type()).append(' ')
           .append(a.name).append(";\n");
     }
     for (Method m : c.methods.values()) {
+      printMemberComments(out, m.documentation);
       printMemberComments(out, m.comments);
       out.append("    ").append(stereotypes(m.stereotypes)).append(m.returnType()).append(' ')
           .append(m.name).append('(')
@@ -124,6 +127,7 @@ public final class CdPrinter {
 
   /** Enum with comments and its constants on one line. */
   private static void printEnum(StringBuilder out, CdEnum e) {
+    printTypeComments(out, e.name, e.documentation);
     printTypeComments(out, e.name, e.comments);
     out.append("  ").append(stereotypes(e.stereotypes)).append("enum ").append(e.name)
         .append(" {\n    ").append(String.join(", ", e.constants.keySet())).append(";\n  }\n");

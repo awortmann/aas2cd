@@ -18,7 +18,7 @@ Voraussetzungen: JDK 17+ und Maven. MontiCore wird aus dem SE-Nexus der RWTH gel
 
 ```bash
 mvn
-java -jar target/aas2cd-cli.jar -o out/Nameplate.cd --plantuml out/Nameplate.puml src/test/resources/t12-aasx-templates/nameplate-3-0-3.aasx
+java -jar target/aas2cd-cli.jar -o out/Nameplate.cd --svg out/Nameplate.svg --plantuml-detail src/test/resources/t12-aasx-templates/nameplate-3-0-3.aasx
 ```
 
 Ein nacktes `mvn` kompiliert, testet und baut `target/aas2cd-cli.jar`. Die Javadoc entsteht mit
@@ -46,13 +46,15 @@ gleicher semanticId werden dabei zu einer Klasse zusammengeführt.
 | Option | Wirkung |
 |---|---|
 | `-o, --output <file>` | Ausgabedatei für CD4Code (Standard: stdout) |
-| `--plantuml <file>` | zusätzlich das Diagramm als PlantUML schreiben (siehe [PlantUML](#plantuml)) |
+| `--plantuml <file>` | zusätzlich das Diagramm als PlantUML schreiben (siehe [PlantUML und SVG](#plantuml-und-svg)) |
+| `--svg <file>` | zusätzlich das Diagramm als SVG rendern |
+| `--plantuml-detail` | PlantUML und SVG mit Einheiten, kurzen Stereotyp-Werten, Notizen und Übersetzungshinweisen |
 | `-n, --name <name>` | Name des Klassendiagramms (Standard: Name der ersten Eingabedatei) |
 | `-p, --package <pkg>` | `package`-Deklaration |
 | `--no-shells` | keine Klassen für die Verwaltungsschalen selbst |
 | `--no-semantic-ids` | keine `<<semanticId="…">>`-Stereotype |
 | `--no-merge` | Klassen nicht über die semanticId zusammenführen, sondern pro Fundstelle |
-| `--no-concept-descriptions` | keine IEC-61360-Angaben (Einheit, Datentyp, Definition) |
+| `--no-documentation` | keine Dokumentation: weder Beschreibungen und Definitionen als Kommentar noch displayName- und IEC-61360-Stereotype (früherer Name `--no-concept-descriptions` gilt weiter) |
 | `--no-validate` | MontiCore-Validierung überspringen |
 
 Hinweise zur Übersetzung (verlustbehaftete Stellen) stehen im Kopfkommentar des Diagramms und
@@ -87,7 +89,8 @@ auf stderr.
 | ReferenceElement (extern / nicht auflösbar) | `<<reference>> String` |
 | RelationshipElement, AnnotatedRelationshipElement | `association <idShort> [*] First -> (idShort) Second [*]`, falls beide Enden auf Klassen auflösbar sind, sonst Kommentar + Hinweis; Annotationen werden nicht übersetzt (Hinweis) |
 | Operation | Methode der umgebenden Klasse (siehe [Operationen](#operationen)) |
-| ConceptDescription | IEC-61360-Angaben an Attributen und Klassen (siehe [IEC 61360](#concept-descriptions-iec-61360)), Benennung von Listenelement-Klassen |
+| `description`, `displayName` aller Elemente | Kommentar bzw. Stereotyp `displayName` (siehe [Dokumentation](#dokumentation-description-displayname-iec-61360)) |
+| ConceptDescription | IEC-61360-Angaben an Attributen und Klassen (siehe [Dokumentation](#dokumentation-description-displayname-iec-61360)), Benennung von Listenelement-Klassen |
 
 ### Multiplizitäten
 
@@ -119,19 +122,34 @@ Werte.
 
 Ist die Abbildung verlustbehaftet, steht der Originaltyp als `<<valueType="xs:…">>` am Attribut.
 
-### Concept Descriptions (IEC 61360)
+### Dokumentation (description, displayName, IEC 61360)
 
-Die Data Specification IEC 61360 einer Concept Description (über die semanticId des Elements)
-oder eine direkt im Element eingebettete Data Specification (hat Vorrang) liefert:
+Jedes Element kann eine eigene Beschreibung (`description`) und einen lesbaren Namen
+(`displayName`) tragen. Dazu kommt die Data Specification IEC 61360 seiner Concept Description
+(über die semanticId) oder eine direkt im Element eingebettete Data Specification (hat Vorrang).
 
-| IEC 61360 | CD4Code |
+| Quelle | CD4Code |
 |---|---|
-| `unit`, `unitId`, `dataType`, `valueFormat` | Stereotype am Attribut bzw. an der Methode, z. B. `<<unit="mm", dataType="REAL_MEASURE">>` |
-| `definition` | Kommentar über dem Attribut, der Methode oder der Klasse. Bevorzugt wird Englisch, dann Deutsch, sonst die erste Sprache; umbrochen nach etwa 100 Zeichen. |
-| `valueList` | Enum (siehe unten) |
+| `description` des Elements | Kommentar über der Klasse, dem Attribut oder der Methode |
+| `definition` (IEC 61360) | Kommentar darunter, mit `Definition:` markiert, wenn es auch eine description gibt; entfällt, wenn sie der description gleicht (bis auf Groß-/Kleinschreibung und Schlusspunkt) |
+| `displayName` des Elements | Stereotyp `displayName="…"` in der bevorzugten Sprache, jede weitere Sprache als `displayName_<sprache>`, z. B. `displayName_de`, `displayName_en_us` |
+| `unit`, `unitId`, `dataType`, `valueFormat` (IEC 61360) | Stereotype am Attribut bzw. an der Methode, z. B. `<<unit="mm", dataType="REAL_MEASURE">>` |
+| `valueList` (IEC 61360) | Enum (siehe unten) |
 | `idShort` der Concept Description | Name von Listenelement-Klassen |
 
-`--no-concept-descriptions` schaltet die Stereotype und Definitionen ab.
+Bevorzugt wird Englisch, dann Deutsch, sonst die erste Sprache. Texte werden nach etwa 100
+Zeichen umbrochen. Werden Elemente zu einem Typ zusammengeführt, gilt die Dokumentation des
+ersten Vorkommens, das eine hat.
+
+```
+  // Machine: A machine tool.
+  <<submodel, displayName="Machine", displayName_de="Maschine">> class Machine {
+    // Torque used for roughing.
+    // Definition: Maximum torque of the spindle.
+    <<semanticId="urn:example:cd:Torque">> double torque;
+```
+
+`--no-documentation` schaltet Kommentare, displayName- und IEC-61360-Stereotype ab.
 
 ### Wertelisten → Enums
 
@@ -193,13 +211,30 @@ werden benannt nach (1) der Concept Description ihrer semanticId, (2) der letzte
 semanticId, wenn sie ein Bezeichner ist (`urn:example:cd:Point` → `Point`), oder (3) dem
 Singular des Listen-idShorts (`Markings` → `Marking`).
 
-## PlantUML
+## PlantUML und SVG
 
-`--plantuml <file>` schreibt das Diagramm zusätzlich als PlantUML. Die Datei lässt sich mit
-PlantUML, einem IDE-Plugin oder auf plantuml.com zu SVG oder PNG rendern. Die PlantUML-Fassung
-dient der Ansicht. Sie zeigt Klassen, Enums, Attribute, Methoden und Assoziationen mit
-Multiplizitäten und Rollen. Stereotype mit Werten (semanticId, Einheiten, Qualifier),
-Kommentare und Hinweise lässt sie weg. Maßgeblich bleibt der CD4Code-Text.
+`--plantuml <file>` schreibt das Diagramm zusätzlich als PlantUML-Text, `--svg <file>` rendert
+es direkt als SVG. Für SVG nutzt aas2cd die PlantUML-Bibliothek (MIT-Ausgabe) mit ihrer
+eingebauten Layout-Engine Smetana, damit kein Graphviz installiert sein muss. Die grafische
+Fassung dient der Ansicht; maßgeblich bleibt der CD4Code-Text.
+
+| Detailstufe | Inhalt |
+|---|---|
+| kompakt (Standard) | Klassen, Enums, Attribute, Methoden, Assoziationen mit Multiplizitäten und Rollen; nur Stereotype ohne Wert (`<<submodel>>`) |
+| ausführlich (`--plantuml-detail`) | zusätzlich Einheiten als `[mm]`, kurze Stereotyp-Werte als `{allowedRange=[0, 100]}` bzw. `<<entityType: SelfManagedEntity>>`, Dokumentation und Kommentare von Klassen und Enums als Notiz, Originalwerte der Enum-Konstanten (`VERY_HIGH (Very high)`), Übersetzungshinweise als Legende |
+
+semanticIds und Unit-IDs erscheinen in keiner Stufe, weil lange IRIs und IRDIs das Layout
+sprengen; Stereotyp-Werte über 40 Zeichen werden ebenfalls weggelassen. Die Dokumentation von
+Attributen steht nur im CD4Code-Text.
+
+```
+class Tool <<submodel>> {
+  shankDiameter : double [mm] {dataType=REAL_MEASURE} {valueFormat=NR2..3.3}
+}
+note top of Tool
+  Werkzeug einer Werkzeugmaschine.
+end note
+```
 
 ## Architektur
 
@@ -223,7 +258,8 @@ Packages: `de.wortmann.aas2cd` (Übersetzung) und `de.wortmann.aas2cd.model` (Zw
 | `model.CdModel` | Zwischenmodell: Klassen, Enums, Attribute, Methoden, Assoziationen |
 | `model.TypeKey` | Identität einer Klasse oder eines Enums (semanticId, Pfad, Shell, …) |
 | `CdPrinter` | gibt das Zwischenmodell als CD4Code aus |
-| `PlantUmlPrinter` | gibt das Zwischenmodell als PlantUML aus |
+| `PlantUmlPrinter` | gibt das Zwischenmodell als PlantUML aus (kompakt oder ausführlich) |
+| `SvgRenderer` | rendert PlantUML mit der PlantUML-Bibliothek als SVG |
 | `CdValidator` | prüft CD4Code mit MontiCore (Parser, Symboltabelle, CoCos) |
 
 ### Code-Qualität
@@ -249,7 +285,7 @@ prüft mit Doclint, dass alle Klassen und Member, auch paketinterne, dokumentier
 
 ## Tests
 
-`mvn test` führt 26 Testfälle aus (T1 bis T26, 37 Testläufe). Getestet wird mit
+`mvn test` führt 29 Testfälle aus (T1 bis T29, 40 Testläufe). Getestet wird mit
 IDTA-Submodel-Templates als JSON, XML und AASX (Digital Nameplate 3.0.3 und 4.0, Contact
 Information 1.0.4, Hierarchical Structures/BoM 1.1.2, Time Series Data 1.1.3 mit Operationen)
 und mit selbst erstellten Modellen für die übrigen Regeln. Alle Ergebnisse werden mit MontiCore

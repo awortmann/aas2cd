@@ -18,9 +18,6 @@ der [README](README.md), die Abdeckung der Tests in
 
 ## 2. Übersetzung: bisher ungenutzte Angaben
 
-- [ ] **Beschreibungen der Elemente.** `description` und `displayName` der Elemente selbst werden
-  nicht übernommen, nur die Definition aus der Concept Description. Sie könnten als Kommentar
-  dienen, wenn es keine Concept Description gibt.
 - [ ] **Weitere IEC-61360-Felder.** `preferredName`, `shortName`, `symbol` und `levelType`
   (min/nom/typ/max) werden ignoriert.
 - [ ] **`supplementalSemanticIds`.** Nur die semanticId identifiziert Typen; die zusätzlichen
@@ -59,9 +56,6 @@ der [README](README.md), die Abdeckung der Tests in
 - [ ] **Code-Generierung.** Beispiel-Pipeline mit MontiCores CD-Generator (cd2java), die aus
   einer Verwaltungsschale ein Java-Datenmodell samt Methodenrümpfen für die Operationen
   erzeugt.
-- [ ] **SVG direkt erzeugen.** Optional `--svg` über die PlantUML-Bibliothek (MIT-Lizenz, ca.
-  10 MB, für manche Layouts Graphviz).
-- [ ] **PlantUML ausführlicher.** Optional Stereotype mit Werten und Kommentare als Notizen.
 - [ ] **Gradle-/Maven-Plugin** für den Einsatz in MontiCore-Generatorketten.
 
 ## 5. Qualität und Betrieb

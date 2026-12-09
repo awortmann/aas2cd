@@ -14,7 +14,8 @@ Diagramm übernommen werden:
   dann Deutsch, sonst die erste Sprache. Lange Definitionen werden nach etwa 100 Zeichen umbrochen.
 - Eine Data Specification, die direkt im Element eingebettet ist, hat Vorrang vor der Concept
   Description.
-- Mit der Option `--no-concept-descriptions` entfallen alle diese Angaben.
+- Mit der Option `--no-documentation` (früher `--no-concept-descriptions`) entfallen alle
+  diese Angaben.
 
 ## Eingabe
 
@@ -37,7 +38,7 @@ Diagramm übernommen werden:
 | eingebettet überschreibt Concept Description | `// Overall length of the tool.` / `<<semanticId="urn:example:cd:Length", unit="mm", dataType="REAL_MEASURE">> double length;` |
 | deutsche Definition an der Klasse | `// Tool: Werkzeug einer Werkzeugmaschine.` |
 
-Mit `conceptDescriptions = false` (CLI: `--no-concept-descriptions`):
+Mit `documentation = false` (CLI: `--no-documentation`):
 
 - Es bleibt nur `<<semanticId="urn:example:cd:ShankDiameter">> double shankDiameter;`.
 - Das Diagramm enthält weder `unit=` noch Definitionen.

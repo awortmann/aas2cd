@@ -39,10 +39,11 @@ public final class AasToCdTranslator {
    * @param includeShells translate asset administration shells into classes
    * @param semanticIdStereotypes add {@code <<semanticId="...">>} stereotypes
    * @param mergeBySemanticId identify classes by semanticId (else by element path)
-   * @param conceptDescriptions add IEC 61360 information (unit, data type, definition)
+   * @param documentation add documentation: descriptions and IEC 61360 definitions as comments,
+   *     display names and IEC 61360 unit, data type and value format as stereotypes
    */
   public record Options(boolean includeShells, boolean semanticIdStereotypes,
-      boolean mergeBySemanticId, boolean conceptDescriptions) {
+      boolean mergeBySemanticId, boolean documentation) {
 
     /**
      * All options enabled.

@@ -22,7 +22,7 @@ Alle vier Dateien zusammen in **einem** Diagramm:
 
 Optionen: alle 2⁴ = 16 Kombinationen von `includeShells` (`--no-shells`),
 `semanticIdStereotypes` (`--no-semantic-ids`), `mergeBySemanticId` (`--no-merge`) und
-`conceptDescriptions` (`--no-concept-descriptions`).
+`documentation` (`--no-documentation`).
 
 ## Erwartung
 
@@ -35,4 +35,4 @@ Alle 16 Diagramme sind gültiges CD4Code.
 - Weglassen der Shell-Klassen und ihrer Assoziationen
 - Weglassen der semanticId-Stereotype
 - Identifikation über den Pfad statt über die semanticId, auch für Enums
-- Weglassen der IEC-61360-Angaben
+- Weglassen der Dokumentation (Beschreibungen, displayName, IEC 61360)

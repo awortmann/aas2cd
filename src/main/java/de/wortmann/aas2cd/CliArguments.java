@@ -14,15 +14,24 @@ import java.util.function.Consumer;
  * options with a value, so that adding an option does not complicate the parser.
  *
  * @param inputs AAS files to translate, at least one
- * @param output CD4Code output file, {@code null} for stdout
- * @param plantUml PlantUML output file, {@code null} for none
+ * @param outputs where to write the results
  * @param name name of the class diagram, {@code null} for the name of the first input
  * @param packageName package of the class diagram, {@code null} for none
  * @param options translation options
  * @param validate whether to validate the result with MontiCore
  */
-record CliArguments(List<Path> inputs, Path output, Path plantUml, String name,
-    String packageName, AasToCdTranslator.Options options, boolean validate) {
+record CliArguments(List<Path> inputs, Outputs outputs, String name, String packageName,
+    AasToCdTranslator.Options options, boolean validate) {
+
+  /**
+   * Output files.
+   *
+   * @param cd CD4Code output file, {@code null} for stdout
+   * @param plantUml PlantUML output file, {@code null} for none
+   * @param svg SVG output file, {@code null} for none
+   * @param detail level of detail of the PlantUML and SVG diagrams
+   */
+  record Outputs(Path cd, Path plantUml, Path svg, PlantUmlPrinter.Detail detail) {}
 
   /** The command line cannot be run: help was requested or the arguments are wrong. */
   static final class UsageException extends Exception {
@@ -48,12 +57,14 @@ record CliArguments(List<Path> inputs, Path output, Path plantUml, String name,
     private final List<Path> inputs = new ArrayList<>();
     private Path output;
     private Path plantUml;
+    private Path svg;
+    private PlantUmlPrinter.Detail detail = PlantUmlPrinter.Detail.COMPACT;
     private String name;
     private String packageName;
     private boolean shells = true;
     private boolean semanticIds = true;
     private boolean merge = true;
-    private boolean conceptDescriptions = true;
+    private boolean documentation = true;
     private boolean validate = true;
   }
 
@@ -62,14 +73,18 @@ record CliArguments(List<Path> inputs, Path output, Path plantUml, String name,
       "--no-shells", b -> b.shells = false,
       "--no-semantic-ids", b -> b.semanticIds = false,
       "--no-merge", b -> b.merge = false,
-      "--no-concept-descriptions", b -> b.conceptDescriptions = false,
-      "--no-validate", b -> b.validate = false);
+      "--no-documentation", b -> b.documentation = false,
+      // former name of --no-documentation, kept for compatibility
+      "--no-concept-descriptions", b -> b.documentation = false,
+      "--no-validate", b -> b.validate = false,
+      "--plantuml-detail", b -> b.detail = PlantUmlPrinter.Detail.DETAILED);
 
   /** Options with a value and their effect. */
   private static final Map<String, BiConsumer<Builder, String>> VALUED = Map.of(
       "-o", (b, v) -> b.output = Path.of(v),
       "--output", (b, v) -> b.output = Path.of(v),
       "--plantuml", (b, v) -> b.plantUml = Path.of(v),
+      "--svg", (b, v) -> b.svg = Path.of(v),
       "-n", (b, v) -> b.name = v,
       "--name", (b, v) -> b.name = v,
       "-p", (b, v) -> b.packageName = v,
@@ -106,8 +121,9 @@ record CliArguments(List<Path> inputs, Path output, Path plantUml, String name,
     if (b.inputs.isEmpty()) {
       throw new UsageException("No input file", Aas2CdCli.USAGE_ERROR);
     }
-    return new CliArguments(List.copyOf(b.inputs), b.output, b.plantUml, b.name, b.packageName,
-        new AasToCdTranslator.Options(b.shells, b.semanticIds, b.merge, b.conceptDescriptions),
+    return new CliArguments(List.copyOf(b.inputs),
+        new Outputs(b.output, b.plantUml, b.svg, b.detail), b.name, b.packageName,
+        new AasToCdTranslator.Options(b.shells, b.semanticIds, b.merge, b.documentation),
         b.validate);
   }
 

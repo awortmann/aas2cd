@@ -20,13 +20,14 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
 /**
  * State of one translation run and the building blocks shared by the element, enum and
  * operation translators: identification and naming of types, attributes, compositions, and
- * annotations (semanticId, qualifiers, IEC 61360).
+ * annotations (semanticId, qualifiers, documentation).
  *
  * <p>A new context is created for every call of {@link AasToCdTranslator#translate}, so that
  * translator instances can be reused.
@@ -303,12 +304,12 @@ final class TranslationContext {
   }
 
   // ---------------------------------------------------------------------------------------------
-  // Annotations: semanticId, qualifiers, IEC 61360
+  // Annotations: semanticId, qualifiers, documentation
   // ---------------------------------------------------------------------------------------------
 
   /**
-   * Stereotypes and comments of a class, enum or association: semanticId, qualifiers,
-   * definition.
+   * Stereotypes and documentation of a class or enum: semanticId, qualifiers, description and
+   * definition, display name.
    *
    * @param target the annotated element
    * @param e the AAS element it was translated from
@@ -316,27 +317,72 @@ final class TranslationContext {
   void annotateType(Annotated target, JsonNode e) {
     semanticStereotype(target, semanticId(e));
     Qualifiers.stereotypes(e).forEach(target::addStereotype);
-    if (options.conceptDescriptions()) {
-      concepts.of(e).definition().ifPresent(d -> wrap(d).forEach(target::addComment));
+    if (options.documentation()) {
+      target.documentIfUndocumented(documentation(e));
+      if (!target.hasStereotypeKey("displayName")) {
+        displayNameStereotypes(e).forEach(target::addStereotype);
+      }
     }
   }
 
   /**
-   * Stereotypes and comments of an attribute or method: those of {@link #annotateType}, plus
-   * the IEC 61360 unit, unit id, data type and value format.
+   * Stereotypes and documentation of an attribute or method: those of {@link #annotateType},
+   * plus the IEC 61360 unit, unit id, data type and value format.
    *
    * @param member the attribute or method
    * @param e the AAS element it was translated from
    */
   void annotateMember(Annotated member, JsonNode e) {
     annotateType(member, e);
-    if (options.conceptDescriptions()) {
+    if (options.documentation()) {
       Concept c = concepts.of(e);
       c.unit().ifPresent(u -> member.addStereotype(Stereotype.of("unit", u)));
       c.unitId().ifPresent(u -> member.addStereotype(Stereotype.of("unitId", u)));
       c.dataType().ifPresent(t -> member.addStereotype(Stereotype.of("dataType", t)));
       c.valueFormat().ifPresent(f -> member.addStereotype(Stereotype.of("valueFormat", f)));
     }
+  }
+
+  /**
+   * Documentation of an element: its own description, then the IEC 61360 definition of its
+   * concept. A definition that equals the description is left out; otherwise, if both exist, the
+   * definition is marked as such. Both in the preferred language, wrapped.
+   */
+  private List<String> documentation(JsonNode e) {
+    Optional<String> description = AasJson.langString(e.path("description"));
+    Optional<String> definition = concepts.of(e).definition();
+    List<String> lines = new ArrayList<>();
+    description.ifPresent(d -> lines.addAll(wrap(d)));
+    definition.filter(d -> description.map(x -> !sameText(x, d)).orElse(true))
+        .ifPresent(d -> lines.addAll(wrap(description.isPresent() ? "Definition: " + d : d)));
+    return lines;
+  }
+
+  /** Equal up to case, whitespace and a final period (IDTA often copies definitions). */
+  private static boolean sameText(String a, String b) {
+    return normalize(a).equals(normalize(b));
+  }
+
+  private static String normalize(String s) {
+    return s.toLowerCase(Locale.ROOT).replaceAll("\\s+", " ").replaceAll("[.\\s]+$", "");
+  }
+
+  /**
+   * Display names as stereotypes: {@code displayName} in the preferred language (English, else
+   * German, else the first), every other language as {@code displayName_<language>}, e.g.
+   * {@code displayName_de} or {@code displayName_en_us}.
+   */
+  private static List<Stereotype> displayNameStereotypes(JsonNode e) {
+    Map<String, String> names = AasJson.langStrings(e.path("displayName"));
+    Optional<String> preferred = AasJson.preferredLanguage(names);
+    List<Stereotype> result = new ArrayList<>();
+    preferred.ifPresent(p -> result.add(Stereotype.of("displayName", names.get(p))));
+    names.forEach((language, name) -> {
+      if (!language.equals(preferred.orElse(null))) {
+        result.add(Stereotype.of("displayName_" + language.replaceAll("[^a-z0-9]", "_"), name));
+      }
+    });
+    return result;
   }
 
   /**

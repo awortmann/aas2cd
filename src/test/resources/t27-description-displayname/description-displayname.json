@@ -1,0 +1,254 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:machine",
+      "idShort": "Machine",
+      "kind": "Instance",
+      "description": [
+        {
+          "language": "de",
+          "text": "Eine Werkzeugmaschine."
+        },
+        {
+          "language": "en",
+          "text": "A machine tool."
+        }
+      ],
+      "displayName": [
+        {
+          "language": "en",
+          "text": "Machine"
+        },
+        {
+          "language": "de",
+          "text": "Maschine"
+        }
+      ],
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "SerialNumber",
+          "valueType": "xs:string",
+          "description": [
+            {
+              "language": "en",
+              "text": "Serial number assigned by the manufacturer."
+            }
+          ],
+          "displayName": [
+            {
+              "language": "de",
+              "text": "Seriennummer"
+            },
+            {
+              "language": "en",
+              "text": "serial number"
+            },
+            {
+              "language": "en-US",
+              "text": "serial no."
+            }
+          ]
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Power",
+          "valueType": "xs:double",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:cd:Power"
+              }
+            ]
+          },
+          "description": [
+            {
+              "language": "en",
+              "text": "nominal power"
+            }
+          ]
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Torque",
+          "valueType": "xs:double",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:cd:Torque"
+              }
+            ]
+          },
+          "description": [
+            {
+              "language": "en",
+              "text": "Torque used for roughing."
+            }
+          ]
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Bezeichnung",
+          "valueType": "xs:string",
+          "displayName": [
+            {
+              "language": "de",
+              "text": "Bezeichnung"
+            }
+          ]
+        },
+        {
+          "modelType": "SubmodelElementList",
+          "idShort": "Tools",
+          "typeValueListElement": "SubmodelElementCollection",
+          "semanticIdListElement": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:cd:Tool"
+              }
+            ]
+          },
+          "value": [
+            {
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "urn:example:cd:Tool"
+                  }
+                ]
+              },
+              "description": [
+                {
+                  "language": "en",
+                  "text": "First tool description."
+                }
+              ],
+              "value": [
+                {
+                  "modelType": "Property",
+                  "idShort": "Name",
+                  "valueType": "xs:string",
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Name of the first tool."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "urn:example:cd:Tool"
+                  }
+                ]
+              },
+              "description": [
+                {
+                  "language": "en",
+                  "text": "Second tool description."
+                }
+              ],
+              "value": [
+                {
+                  "modelType": "Property",
+                  "idShort": "Name",
+                  "valueType": "xs:string",
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Name of the second tool."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "conceptDescriptions": [
+    {
+      "modelType": "ConceptDescription",
+      "id": "urn:example:cd:Power",
+      "idShort": "Power",
+      "embeddedDataSpecifications": [
+        {
+          "dataSpecification": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://admin-shell.io/DataSpecificationTemplates/DataSpecificationIEC61360/3/0"
+              }
+            ]
+          },
+          "dataSpecificationContent": {
+            "modelType": "DataSpecificationIec61360",
+            "preferredName": [
+              {
+                "language": "en",
+                "text": "Power"
+              }
+            ],
+            "definition": [
+              {
+                "language": "en",
+                "text": "Nominal power."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "modelType": "ConceptDescription",
+      "id": "urn:example:cd:Torque",
+      "idShort": "Torque",
+      "embeddedDataSpecifications": [
+        {
+          "dataSpecification": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://admin-shell.io/DataSpecificationTemplates/DataSpecificationIEC61360/3/0"
+              }
+            ]
+          },
+          "dataSpecificationContent": {
+            "modelType": "DataSpecificationIec61360",
+            "preferredName": [
+              {
+                "language": "en",
+                "text": "Torque"
+              }
+            ],
+            "definition": [
+              {
+                "language": "en",
+                "text": "Maximum torque of the spindle."
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

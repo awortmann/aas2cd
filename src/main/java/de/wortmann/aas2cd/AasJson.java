@@ -5,8 +5,10 @@ import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 
 /** Read access to the JSON serialization of the AAS metamodel (IDTA-01001 V3.0). */
@@ -83,17 +85,42 @@ final class AasJson {
    * @return the normalized text, or empty
    */
   static Optional<String> langString(JsonNode langStrings) {
-    if (!langStrings.isArray() || langStrings.isEmpty()) {
-      return Optional.empty();
+    Map<String, String> texts = langStrings(langStrings);
+    return preferredLanguage(texts).map(texts::get);
+  }
+
+  /**
+   * All texts of a multi-language string list by language code (lower case), in input order;
+   * whitespace is collapsed, blank texts are dropped, the first text of a language wins.
+   *
+   * @param langStrings array of {@code {language, text}} objects
+   * @return the texts by language
+   */
+  static Map<String, String> langStrings(JsonNode langStrings) {
+    Map<String, String> texts = new LinkedHashMap<>();
+    for (JsonNode s : langStrings) {
+      String language = text(s, "language").orElse("").toLowerCase(Locale.ROOT);
+      normalizedText(s).ifPresent(t -> texts.putIfAbsent(language, t));
     }
+    return texts;
+  }
+
+  /**
+   * The preferred language among the keys: English, else German, else the first one. Regional
+   * variants count ({@code en-US} is English).
+   *
+   * @param texts texts by language code
+   * @return the preferred language code, empty if there is none
+   */
+  static Optional<String> preferredLanguage(Map<String, String> texts) {
     for (String preferred : List.of("en", "de")) {
-      for (JsonNode s : langStrings) {
-        if (text(s, "language").orElse("").toLowerCase(Locale.ROOT).startsWith(preferred)) {
-          return normalizedText(s);
+      for (String language : texts.keySet()) {
+        if (language.startsWith(preferred)) {
+          return Optional.of(language);
         }
       }
     }
-    return normalizedText(langStrings.get(0));
+    return texts.keySet().stream().findFirst();
   }
 
   /** Text of a language string with collapsed whitespace, empty if blank. */

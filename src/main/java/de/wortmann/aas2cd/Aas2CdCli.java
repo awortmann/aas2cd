@@ -38,13 +38,16 @@ public final class Aas2CdCli {
       Options:
         -o, --output <file>         write the class diagram to <file> (default: stdout)
             --plantuml <file>       also write the diagram as PlantUML to <file>
+            --svg <file>            also render the diagram as SVG to <file>
+            --plantuml-detail       PlantUML/SVG with units, short stereotype values,
+                                    notes and translation notes
         -n, --name <name>           name of the class diagram (default: name of the first input)
         -p, --package <pkg>         package declaration of the class diagram
             --no-shells             omit classes for the asset administration shells
             --no-semantic-ids       omit <<semanticId="...">> stereotypes
             --no-merge              do not merge elements with equal semanticId into one class
-            --no-concept-descriptions
-                                    omit IEC 61360 information (unit, data type, definition)
+            --no-documentation      omit descriptions, display names and IEC 61360
+                                    information (unit, data type, definition)
             --no-validate           skip MontiCore validation
         -h, --help                  show this help
       """;
@@ -119,20 +122,28 @@ public final class Aas2CdCli {
     return result.isValid();
   }
 
-  /** Writes CD4Code to the output file or stdout, and PlantUML if requested. */
+  /** Writes CD4Code to the output file or stdout, and PlantUML and SVG if requested. */
   private static void writeOutputs(CliArguments arguments, CdModel cd, String text)
       throws IOException {
-    if (arguments.output() == null) {
+    CliArguments.Outputs outputs = arguments.outputs();
+    if (outputs.cd() == null) {
       System.out.print(text);
     } else {
-      write(arguments.output(), text);
-      System.err.println("Wrote " + arguments.output() + " (" + cd.classes().size()
-          + " classes, " + cd.enums().size() + " enums, " + cd.associations().size()
-          + " associations)");
+      write(outputs.cd(), text);
+      System.err.println("Wrote " + outputs.cd() + " (" + cd.classes().size() + " classes, "
+          + cd.enums().size() + " enums, " + cd.associations().size() + " associations)");
     }
-    if (arguments.plantUml() != null) {
-      write(arguments.plantUml(), PlantUmlPrinter.print(cd));
-      System.err.println("Wrote " + arguments.plantUml() + " (PlantUML)");
+    if (outputs.plantUml() == null && outputs.svg() == null) {
+      return;
+    }
+    String plantUml = PlantUmlPrinter.print(cd, outputs.detail());
+    if (outputs.plantUml() != null) {
+      write(outputs.plantUml(), plantUml);
+      System.err.println("Wrote " + outputs.plantUml() + " (PlantUML)");
+    }
+    if (outputs.svg() != null) {
+      write(outputs.svg(), SvgRenderer.render(plantUml));
+      System.err.println("Wrote " + outputs.svg() + " (SVG)");
     }
   }
 
