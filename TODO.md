@@ -45,8 +45,6 @@ der [README](README.md), die Abdeckung der Tests in
 
 - [ ] **Metamodell V3.1.** AAS4J 1.0.5 implementiert V3.0. V3.1-Dateien werden nur gelesen,
   solange sie keine neuen Konstrukte enthalten. Umstieg auf AAS4J 2.x/3.x und eigene Tests.
-- [ ] **AASX mit JSON-Teil.** AAS4J unterstützt das, getestet ist nur der XML-Teil (es fehlen
-  Beispieldateien).
 - [ ] **Supplementary Files** in AASX-Paketen (Bilder, PDFs) werden ignoriert; denkbar wären
   Verweise im Diagramm.
 - [ ] **AAS-Server als Quelle.** Modelle direkt über die AAS-API (IDTA 01002, z. B. Eclipse

@@ -30,7 +30,7 @@ Ein nacktes `mvn` kompiliert, testet und baut `target/aas2cd-cli.jar`. Die Javad
 |---|---|---|
 | JSON | `.json` | direkt (Jackson) |
 | XML | `.xml` | Eclipse AAS4J 1.0.5 (`XmlDeserializer`) |
-| AASX | `.aasx` | Eclipse AAS4J 1.0.5 (`AASXDeserializer`), AAS-Teil als XML (JSON-Teile unterstützt AAS4J ebenfalls, das ist aber ungetestet) |
+| AASX | `.aasx` | Eclipse AAS4J 1.0.5 (`AASXDeserializer`), AAS-Teil als XML oder JSON; AAS4J wählt nach dem Content-Type des Teils (`text/xml`, `application/xml` bzw. `text/json`, `application/json`) |
 
 XML und AASX werden ins AAS-Metamodell gelesen und mit AAS4J in die standardisierte JSON-Form
 gebracht. Danach läuft dieselbe Übersetzung wie für JSON, deshalb ergibt dasselbe Modell in
@@ -249,7 +249,7 @@ prüft mit Doclint, dass alle Klassen und Member, auch paketinterne, dokumentier
 
 ## Tests
 
-`mvn test` führt 25 Testfälle aus (T1 bis T25, 33 Testläufe). Getestet wird mit
+`mvn test` führt 26 Testfälle aus (T1 bis T26, 37 Testläufe). Getestet wird mit
 IDTA-Submodel-Templates als JSON, XML und AASX (Digital Nameplate 3.0.3 und 4.0, Contact
 Information 1.0.4, Hierarchical Structures/BoM 1.1.2, Time Series Data 1.1.3 mit Operationen)
 und mit selbst erstellten Modellen für die übrigen Regeln. Alle Ergebnisse werden mit MontiCore

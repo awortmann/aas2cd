@@ -22,6 +22,7 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
@@ -582,5 +583,32 @@ class AasToCdTranslatorTest {
     assertFalse(other.contains(">> class Control {"), other);
     assertFalse(other.contains("MeasureResult"), other);
     assertContains(other, "boolean startProgram(String program);");
+  }
+
+  /**
+   * T26: AASX packages whose AAS part is JSON instead of XML yield the same diagram as the JSON
+   * file itself (both JSON content types, with and without supplementary files).
+   */
+  @DisplayName("T26: AASX mit JSON-Teil")
+  @ParameterizedTest(name = "T26: {0}")
+  @CsvSource({"hsebom-json.aasx, hsebom-1-1-2.json",
+      "nameplate-json.aasx, nameplate-3-0-3.json",
+      "milling-machine-json.aasx, milling-machine.json"})
+  void aasxWithJsonPart(String aasx, String json) throws IOException {
+    String fromAasx = translate("t26-aasx-json-teil", aasx);
+    String fromJson = translate("t26-aasx-json-teil", json);
+    assertValid(fromAasx);
+    assertSameDiagram(fromJson, fromAasx);
+  }
+
+  /** T26: a JSON part and an XML part of the same template agree; a broken JSON part fails. */
+  @DisplayName("T26: AASX mit JSON-Teil - Vergleich mit XML-Teil, defektes Paket")
+  @Test
+  void aasxJsonPartVersusXmlPart() throws IOException {
+    assertSameDiagram(translate("t26-aasx-json-teil", "hsebom-1-1-2.aasx"),
+        translate("t26-aasx-json-teil", "hsebom-json.aasx"));
+    IOException broken = assertThrows(IOException.class,
+        () -> AasLoader.load(file("t26-aasx-json-teil", "abgeschnittener-json-teil.aasx")));
+    assertContains(broken.getMessage(), "abgeschnittener-json-teil.aasx: cannot read AASX");
   }
 }
