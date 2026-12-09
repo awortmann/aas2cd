@@ -33,7 +33,7 @@ jobs:
           java-version: ${{ matrix.java }}
 
       # .mvn/maven.config puts the local Maven repository into ./.m2
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: .m2/repository
           key: m2-${{ runner.os }}-${{ hashFiles('pom.xml') }}
