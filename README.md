@@ -13,7 +13,8 @@ die konkreten Property-Werte fallen weg.
 
 ## Bauen und benutzen
 
-Voraussetzungen: JDK 17+ und Maven. MontiCore wird aus dem SE-Nexus der RWTH geladen.
+Voraussetzungen: JDK 21+ (MontiCore 7.9 ist für Java 21 kompiliert) und Maven. MontiCore wird
+aus dem SE-Nexus der RWTH geladen.
 `.mvn/maven.config` legt das lokale Repository nach `./.m2`.
 
 ```bash
@@ -265,15 +266,15 @@ Packages: `de.wortmann.aas2cd` (Übersetzung) und `de.wortmann.aas2cd.model` (Zw
 ### Code-Qualität und CI
 
 Jeder Push auf `main` und jeder Pull Request startet den Workflow
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) auf JDK 17 und 21. Jede der folgenden
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) auf JDK 21 und 25. Jede der folgenden
 Prüfungen lässt den Lauf scheitern:
 
 | Schritt | Befehl | prüft |
 |---|---|---|
 | Build und Tests | `mvn verify` | alle Testfälle; Testabdeckung mit JaCoCo mindestens 90 % der Zeilen und 75 % der Verzweigungen (gemessen: 94 % und 81 %) |
 | Javadoc | `mvn javadoc:javadoc` | Doclint: alle Klassen und Member, auch paketinterne, dokumentiert; jede Warnung ist ein Fehler |
-| PMD-Schranke | `mvn pmd:check` | Regelsatz [`config/pmd/gate.xml`](config/pmd/gate.xml): zyklomatische Komplexität ≤ 15 pro Methode, kognitive ≤ 20, NPath ≤ 200, keine fehleranfälligen Muster und schlechten Praktiken |
-| Copy-Paste | `mvn pmd:cpd-check` | keine duplizierten Codeblöcke (ab 100 Token) |
+| PMD-Schranke (nur JDK 21) | `mvn pmd:check` | Regelsatz [`config/pmd/gate.xml`](config/pmd/gate.xml): zyklomatische Komplexität ≤ 15 pro Methode, kognitive ≤ 20, NPath ≤ 200, keine fehleranfälligen Muster und schlechten Praktiken |
+| Copy-Paste (nur JDK 21) | `mvn pmd:cpd-check` | keine duplizierten Codeblöcke (ab 100 Token) |
 | Smoke-Test | `java -jar target/aas2cd-cli.jar …` | die CLI übersetzt ein IDTA-AASX-Paket in CD4Code und PlantUML |
 
 Die Zusammenfassung des Laufs zeigt die Testabdeckung. Die Berichte (JaCoCo, PMD, CPD, Surefire,

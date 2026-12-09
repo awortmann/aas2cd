@@ -10,7 +10,7 @@
   <description>Translates Asset Administration Shell (AAS V3.0; JSON, XML, AASX) models into UML/P class diagrams (CD4Analysis).</description>
 
   <properties>
-    <maven.compiler.release>17</maven.compiler.release>
+    <maven.compiler.release>21</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <monticore.version>7.9.0</monticore.version>
     <aas4j.version>1.0.5</aas4j.version>
@@ -176,7 +176,7 @@
           <rulesets>
             <ruleset>${pmd.ruleset}</ruleset>
           </rulesets>
-          <targetJdk>17</targetJdk>
+          <targetJdk>21</targetJdk>
           <printFailingErrors>true</printFailingErrors>
           <linkXRef>false</linkXRef>
         </configuration>

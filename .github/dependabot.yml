@@ -5,6 +5,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # AAS4J 1.x implements AAS metamodel V3.0, 2.x/3.x implement V3.1 (other XML namespace);
+      # switching is a deliberate migration (see TODO.md), not a routine update
+      - dependency-name: "org.eclipse.digitaltwin.aas4j:*"
+        update-types: ["version-update:semver-major"]
     groups:
       # one pull request for all minor and patch updates
       minor-and-patch:

@@ -22,8 +22,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # supported JDKs; PMD 7.7 cannot read the class files of JDK 25 yet
-        java: [17, 21]
+        # MontiCore 7.9 is compiled for Java 21, hence 21 is the minimum; 25 is the current LTS
+        java: [21, 25]
     steps:
       - uses: actions/checkout@v4
 
@@ -45,7 +45,9 @@ jobs:
       - name: Javadoc (doclint, warnings fail)
         run: mvn -B javadoc:javadoc
 
+      # PMD 7.7 cannot read the class files of JDK 25 yet
       - name: PMD gate and copy-paste detection
+        if: matrix.java == 21
         run: mvn -B pmd:check pmd:cpd-check
 
       - name: Smoke test of the command line
