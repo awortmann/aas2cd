@@ -1,0 +1,157 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:q",
+      "idShort": "Settings",
+      "kind": "Template",
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "Code",
+          "valueType": "xs:string",
+          "qualifiers": [
+            {
+              "kind": "TemplateQualifier",
+              "type": "SMT/Cardinality",
+              "valueType": "xs:string",
+              "value": "One"
+            },
+            {
+              "kind": "TemplateQualifier",
+              "type": "SMT/AllowedValue",
+              "valueType": "xs:string",
+              "value": "[A-Z]{3}"
+            },
+            {
+              "kind": "TemplateQualifier",
+              "type": "SMT/ExampleValue",
+              "valueType": "xs:string",
+              "value": "ABC"
+            },
+            {
+              "kind": "TemplateQualifier",
+              "type": "FormInfo",
+              "valueType": "xs:string",
+              "value": "fill in a code"
+            }
+          ]
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Percentage",
+          "valueType": "xs:int",
+          "qualifiers": [
+            {
+              "kind": "TemplateQualifier",
+              "type": "SMT/AllowedRange",
+              "valueType": "xs:string",
+              "value": "[0, 100]"
+            },
+            {
+              "kind": "TemplateQualifier",
+              "type": "SMT/DefaultValue",
+              "valueType": "xs:string",
+              "value": "50"
+            },
+            {
+              "kind": "TemplateQualifier",
+              "type": "SMT/InitialValue",
+              "valueType": "xs:string",
+              "value": "0"
+            }
+          ]
+        },
+        {
+          "modelType": "MultiLanguageProperty",
+          "idShort": "Label",
+          "qualifiers": [
+            {
+              "kind": "TemplateQualifier",
+              "type": "SMT/RequiredLang",
+              "valueType": "xs:string",
+              "value": "en"
+            },
+            {
+              "kind": "TemplateQualifier",
+              "type": "SMT/RequiredLang",
+              "valueType": "xs:string",
+              "value": "de"
+            }
+          ]
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Token",
+          "valueType": "xs:string",
+          "qualifiers": [
+            {
+              "kind": "TemplateQualifier",
+              "type": "SMT/AccessMode",
+              "valueType": "xs:string",
+              "value": "WriteOnly"
+            }
+          ]
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Tags",
+          "valueType": "xs:string",
+          "qualifiers": [
+            {
+              "kind": "TemplateQualifier",
+              "type": "Multiplicity",
+              "valueType": "xs:string",
+              "value": "ZeroToMany"
+            }
+          ]
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Note",
+          "valueType": "xs:string",
+          "qualifiers": [
+            {
+              "kind": "TemplateQualifier",
+              "type": "Cardinality",
+              "valueType": "xs:string",
+              "value": "ZeroToOne"
+            }
+          ]
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Legacy",
+          "valueType": "xs:string",
+          "qualifiers": [
+            {
+              "kind": "TemplateQualifier",
+              "type": "SMT/SMT/Cardinality",
+              "valueType": "xs:string",
+              "value": "OneToMany"
+            }
+          ]
+        },
+        {
+          "modelType": "SubmodelElementCollection",
+          "idShort": "Contact",
+          "qualifiers": [
+            {
+              "kind": "TemplateQualifier",
+              "type": "SMT/EitherOr",
+              "valueType": "xs:string",
+              "value": "phone or email"
+            }
+          ],
+          "value": [
+            {
+              "modelType": "Property",
+              "idShort": "Phone",
+              "valueType": "xs:string"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

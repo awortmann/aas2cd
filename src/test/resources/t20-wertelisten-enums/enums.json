@@ -1,0 +1,359 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:service",
+      "idShort": "ServiceRequest",
+      "kind": "Template",
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "Priority",
+          "valueType": "xs:string",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:cd:Priority"
+              }
+            ]
+          }
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Mode",
+          "valueType": "xs:string",
+          "qualifiers": [
+            {
+              "kind": "TemplateQualifier",
+              "type": "FormChoices",
+              "valueType": "xs:string",
+              "value": "Auto;Manual;Semi-Auto"
+            }
+          ]
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Enabled",
+          "valueType": "xs:boolean",
+          "qualifiers": [
+            {
+              "kind": "TemplateQualifier",
+              "type": "FormChoices",
+              "valueType": "xs:string",
+              "value": "True;False"
+            }
+          ]
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Code",
+          "valueType": "xs:string",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:cd:Code"
+              }
+            ]
+          }
+        },
+        {
+          "modelType": "SubmodelElementList",
+          "idShort": "Priorities",
+          "typeValueListElement": "Property",
+          "valueTypeListElement": "xs:string",
+          "semanticIdListElement": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:cd:Priority"
+              }
+            ]
+          }
+        },
+        {
+          "modelType": "Operation",
+          "idShort": "Escalate",
+          "inputVariables": [
+            {
+              "value": {
+                "modelType": "Property",
+                "idShort": "NewPriority",
+                "valueType": "xs:string",
+                "semanticId": {
+                  "type": "ExternalReference",
+                  "keys": [
+                    {
+                      "type": "GlobalReference",
+                      "value": "urn:example:cd:Priority"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:service2",
+      "idShort": "ServiceRequest2",
+      "kind": "Template",
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "Priority",
+          "valueType": "xs:string",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:cd:Priority"
+              }
+            ]
+          },
+          "embeddedDataSpecifications": [
+            {
+              "dataSpecification": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://admin-shell.io/DataSpecificationTemplates/DataSpecificationIEC61360/3/0"
+                  }
+                ]
+              },
+              "dataSpecificationContent": {
+                "modelType": "DataSpecificationIec61360",
+                "preferredName": [
+                  {
+                    "language": "en",
+                    "text": "Priority"
+                  }
+                ],
+                "valueList": {
+                  "valueReferencePairs": [
+                    {
+                      "value": "Low",
+                      "valueId": {
+                        "type": "ExternalReference",
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "urn:value:Low"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "value": "Critical",
+                      "valueId": {
+                        "type": "ExternalReference",
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "urn:value:Critical"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "conceptDescriptions": [
+    {
+      "modelType": "ConceptDescription",
+      "id": "urn:example:cd:Priority",
+      "idShort": "Priority",
+      "embeddedDataSpecifications": [
+        {
+          "dataSpecification": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://admin-shell.io/DataSpecificationTemplates/DataSpecificationIEC61360/3/0"
+              }
+            ]
+          },
+          "dataSpecificationContent": {
+            "modelType": "DataSpecificationIec61360",
+            "preferredName": [
+              {
+                "language": "en",
+                "text": "priority"
+              }
+            ],
+            "valueList": {
+              "valueReferencePairs": [
+                {
+                  "value": "Low",
+                  "valueId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "urn:value:Low"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "value": "Medium",
+                  "valueId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "urn:value:Medium"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "value": "Very high",
+                  "valueId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "urn:value:Very_high"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "value": "High",
+                  "valueId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "urn:value:High"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "value": "Low",
+                  "valueId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "urn:value:Low"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "modelType": "ConceptDescription",
+      "id": "urn:example:cd:Code",
+      "idShort": "Code",
+      "embeddedDataSpecifications": [
+        {
+          "dataSpecification": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://admin-shell.io/DataSpecificationTemplates/DataSpecificationIEC61360/3/0"
+              }
+            ]
+          },
+          "dataSpecificationContent": {
+            "modelType": "DataSpecificationIec61360",
+            "preferredName": [
+              {
+                "language": "en",
+                "text": "code"
+              }
+            ],
+            "valueList": {
+              "valueReferencePairs": [
+                {
+                  "value": "a-b",
+                  "valueId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "urn:value:a-b"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "value": "a b",
+                  "valueId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "urn:value:a_b"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "value": "5 axis",
+                  "valueId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "urn:value:5_axis"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "value": "OneDown",
+                  "valueId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "urn:value:OneDown"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "value": "in progress",
+                  "valueId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "urn:value:in_progress"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

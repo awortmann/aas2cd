@@ -1,0 +1,124 @@
+package de.wortmann.aas2cd;
+
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+
+/**
+ * Parsed command line of {@link Aas2CdCli}. The options are declared in two tables, flags and
+ * options with a value, so that adding an option does not complicate the parser.
+ *
+ * @param inputs AAS files to translate, at least one
+ * @param output CD4Code output file, {@code null} for stdout
+ * @param plantUml PlantUML output file, {@code null} for none
+ * @param name name of the class diagram, {@code null} for the name of the first input
+ * @param packageName package of the class diagram, {@code null} for none
+ * @param options translation options
+ * @param validate whether to validate the result with MontiCore
+ */
+record CliArguments(List<Path> inputs, Path output, Path plantUml, String name,
+    String packageName, AasToCdTranslator.Options options, boolean validate) {
+
+  /** The command line cannot be run: help was requested or the arguments are wrong. */
+  static final class UsageException extends Exception {
+    private static final long serialVersionUID = 1L;
+
+    /** Exit code to return: {@link Aas2CdCli#OK} for help, else the usage error code. */
+    final int exitCode;
+
+    /**
+     * Creates the exception.
+     *
+     * @param message text for the user (printed before the usage), empty for help
+     * @param exitCode exit code to return
+     */
+    UsageException(String message, int exitCode) {
+      super(message);
+      this.exitCode = exitCode;
+    }
+  }
+
+  /** Mutable state while parsing; turned into the immutable record at the end. */
+  private static final class Builder {
+    private final List<Path> inputs = new ArrayList<>();
+    private Path output;
+    private Path plantUml;
+    private String name;
+    private String packageName;
+    private boolean shells = true;
+    private boolean semanticIds = true;
+    private boolean merge = true;
+    private boolean conceptDescriptions = true;
+    private boolean validate = true;
+  }
+
+  /** Options without value and their effect. */
+  private static final Map<String, Consumer<Builder>> FLAGS = Map.of(
+      "--no-shells", b -> b.shells = false,
+      "--no-semantic-ids", b -> b.semanticIds = false,
+      "--no-merge", b -> b.merge = false,
+      "--no-concept-descriptions", b -> b.conceptDescriptions = false,
+      "--no-validate", b -> b.validate = false);
+
+  /** Options with a value and their effect. */
+  private static final Map<String, BiConsumer<Builder, String>> VALUED = Map.of(
+      "-o", (b, v) -> b.output = Path.of(v),
+      "--output", (b, v) -> b.output = Path.of(v),
+      "--plantuml", (b, v) -> b.plantUml = Path.of(v),
+      "-n", (b, v) -> b.name = v,
+      "--name", (b, v) -> b.name = v,
+      "-p", (b, v) -> b.packageName = v,
+      "--package", (b, v) -> b.packageName = v);
+
+  /**
+   * Parses the command line.
+   *
+   * @param args command line arguments
+   * @return the parsed arguments
+   * @throws UsageException for {@code -h}/{@code --help}, unknown options, options without
+   *     value, and a missing input file
+   */
+  static CliArguments parse(String... args) throws UsageException {
+    Builder b = new Builder();
+    Deque<String> rest = new ArrayDeque<>(List.of(args));
+    while (!rest.isEmpty()) {
+      String arg = rest.poll();
+      if ("-h".equals(arg) || "--help".equals(arg)) {
+        throw new UsageException("", Aas2CdCli.OK);
+      } else if (FLAGS.containsKey(arg)) {
+        FLAGS.get(arg).accept(b);
+      } else if (VALUED.containsKey(arg)) {
+        if (rest.isEmpty()) {
+          throw new UsageException("Option " + arg + " needs a value", Aas2CdCli.USAGE_ERROR);
+        }
+        VALUED.get(arg).accept(b, rest.poll());
+      } else if (arg.startsWith("-")) {
+        throw new UsageException("Unknown option " + arg, Aas2CdCli.USAGE_ERROR);
+      } else {
+        b.inputs.add(Path.of(arg));
+      }
+    }
+    if (b.inputs.isEmpty()) {
+      throw new UsageException("No input file", Aas2CdCli.USAGE_ERROR);
+    }
+    return new CliArguments(List.copyOf(b.inputs), b.output, b.plantUml, b.name, b.packageName,
+        new AasToCdTranslator.Options(b.shells, b.semanticIds, b.merge, b.conceptDescriptions),
+        b.validate);
+  }
+
+  /**
+   * Name of the class diagram: the {@code -n} option, else the name of the first input file
+   * without extension.
+   *
+   * @return the diagram name
+   */
+  String diagramName() {
+    return name != null ? name
+        : inputs.get(0).getFileName().toString().replaceFirst("\\.[^.]*$", "");
+  }
+}

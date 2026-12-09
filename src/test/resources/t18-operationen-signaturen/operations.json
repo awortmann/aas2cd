@@ -1,0 +1,337 @@
+{
+  "assetAdministrationShells": [
+    {
+      "modelType": "AssetAdministrationShell",
+      "idShort": "Machine",
+      "id": "urn:example:aas:machine",
+      "assetInformation": {
+        "assetKind": "Instance",
+        "globalAssetId": "urn:example:asset:machine"
+      },
+      "submodels": [
+        {
+          "type": "ModelReference",
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "urn:example:sm:control"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "idShort": "Control",
+      "id": "urn:example:sm:control",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "SubmodelElementCollection",
+          "idShort": "Job",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:semantics:Job"
+              }
+            ]
+          },
+          "value": [
+            {
+              "modelType": "Property",
+              "idShort": "Program",
+              "valueType": "xs:string"
+            },
+            {
+              "modelType": "Property",
+              "idShort": "Quantity",
+              "valueType": "xs:int"
+            }
+          ]
+        },
+        {
+          "modelType": "Entity",
+          "idShort": "Station",
+          "entityType": "CoManagedEntity",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:semantics:Station"
+              }
+            ]
+          },
+          "statements": [
+            {
+              "modelType": "Property",
+              "idShort": "Number",
+              "valueType": "xs:int"
+            }
+          ]
+        },
+        {
+          "modelType": "Operation",
+          "idShort": "Reset",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:semantics:Reset"
+              }
+            ]
+          }
+        },
+        {
+          "modelType": "Operation",
+          "idShort": "GetTemperature",
+          "outputVariables": [
+            {
+              "value": {
+                "modelType": "Property",
+                "idShort": "Temperature",
+                "valueType": "xs:double"
+              }
+            }
+          ]
+        },
+        {
+          "modelType": "Operation",
+          "idShort": "StartJob",
+          "inputVariables": [
+            {
+              "value": {
+                "modelType": "SubmodelElementCollection",
+                "idShort": "Job",
+                "semanticId": {
+                  "type": "ExternalReference",
+                  "keys": [
+                    {
+                      "type": "GlobalReference",
+                      "value": "urn:example:semantics:Job"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "value": {
+                "modelType": "Property",
+                "idShort": "Priority",
+                "valueType": "xs:int",
+                "qualifiers": [
+                  {
+                    "kind": "TemplateQualifier",
+                    "type": "SMT/Cardinality",
+                    "valueType": "xs:string",
+                    "value": "ZeroToOne"
+                  }
+                ]
+              }
+            }
+          ],
+          "outputVariables": [
+            {
+              "value": {
+                "modelType": "Property",
+                "idShort": "Accepted",
+                "valueType": "xs:boolean"
+              }
+            }
+          ]
+        },
+        {
+          "modelType": "Operation",
+          "idShort": "Measure",
+          "inputVariables": [
+            {
+              "value": {
+                "modelType": "Range",
+                "idShort": "Window",
+                "valueType": "xs:dateTime"
+              }
+            },
+            {
+              "value": {
+                "modelType": "SubmodelElementList",
+                "idShort": "Channels",
+                "typeValueListElement": "Property",
+                "valueTypeListElement": "xs:string"
+              }
+            }
+          ],
+          "outputVariables": [
+            {
+              "value": {
+                "modelType": "Property",
+                "idShort": "Mean",
+                "valueType": "xs:double"
+              }
+            },
+            {
+              "value": {
+                "modelType": "Property",
+                "idShort": "Max",
+                "valueType": "xs:double"
+              }
+            }
+          ]
+        },
+        {
+          "modelType": "Operation",
+          "idShort": "Calibrate",
+          "inputVariables": [
+            {
+              "value": {
+                "modelType": "MultiLanguageProperty",
+                "idShort": "Note"
+              }
+            }
+          ],
+          "inoutputVariables": [
+            {
+              "value": {
+                "modelType": "Property",
+                "idShort": "Offset",
+                "valueType": "xs:double"
+              }
+            }
+          ]
+        },
+        {
+          "modelType": "Operation",
+          "idShort": "Upload",
+          "inputVariables": [
+            {
+              "value": {
+                "modelType": "File",
+                "idShort": "Program",
+                "contentType": "text/plain"
+              }
+            },
+            {
+              "value": {
+                "modelType": "Property",
+                "idShort": "class",
+                "valueType": "xs:string"
+              }
+            }
+          ]
+        },
+        {
+          "modelType": "SubmodelElementList",
+          "idShort": "Spindles",
+          "typeValueListElement": "SubmodelElementCollection",
+          "semanticIdListElement": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:semantics:Spindle"
+              }
+            ]
+          },
+          "value": [
+            {
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "urn:example:semantics:Spindle"
+                  }
+                ]
+              },
+              "value": [
+                {
+                  "modelType": "Property",
+                  "idShort": "Name",
+                  "valueType": "xs:string"
+                },
+                {
+                  "modelType": "Operation",
+                  "idShort": "SetSpeed",
+                  "inputVariables": [
+                    {
+                      "value": {
+                        "modelType": "Property",
+                        "idShort": "Rpm",
+                        "valueType": "xs:double"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "urn:example:semantics:Spindle"
+                  }
+                ]
+              },
+              "value": [
+                {
+                  "modelType": "Property",
+                  "idShort": "Name",
+                  "valueType": "xs:string"
+                },
+                {
+                  "modelType": "Operation",
+                  "idShort": "SetSpeed",
+                  "inputVariables": [
+                    {
+                      "value": {
+                        "modelType": "Property",
+                        "idShort": "Rpm",
+                        "valueType": "xs:int"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "modelType": "Operation",
+          "idShort": "Assign",
+          "inputVariables": [
+            {
+              "value": {
+                "modelType": "Entity",
+                "idShort": "Station",
+                "entityType": "CoManagedEntity",
+                "semanticId": {
+                  "type": "ExternalReference",
+                  "keys": [
+                    {
+                      "type": "GlobalReference",
+                      "value": "urn:example:semantics:Station"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "value": {
+                "modelType": "ReferenceElement",
+                "idShort": "Target"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

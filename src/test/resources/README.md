@@ -1,0 +1,59 @@
+# Testfälle
+
+Jeder Testfall hat einen eigenen Ordner mit seinen Eingabedateien und einer `README.md`, die
+Zweck, Eingabe, Ablauf und erwartetes Ergebnis beschreibt. Die Tests selbst stehen in
+[`AasToCdTranslatorTest`](../java/de/wortmann/aas2cd/AasToCdTranslatorTest.java).
+Ausführen mit `mvn test`. Die Testberichte zeigen die Kennungen T1 bis T25.
+
+## Prüfprinzip
+
+Jeder Test übersetzt AAS-Modelle mit `AasLoader` und `AasToCdTranslator`, gibt das Ergebnis mit
+dem `CdPrinter` als CD4Code-Text aus und prüft es auf drei Arten:
+
+- **Gültigkeit** (`assertValid`): Der Text muss die MontiCore-Prüfkette fehlerfrei passieren.
+  Das umfasst Parser, After-Parse-Trafo, Symboltabelle samt Typauflösung und die Default-CoCos
+  von CD4Code.
+- **Inhalt** (`assertContains`): Bestimmte CD4Code-Zeilen müssen wörtlich vorkommen. Damit wird
+  jede Abbildungsregel aus der [README](../../../README.md#abbildung) gezielt geprüft.
+- **Gleichheit** (`assertSameDiagram`): Zwei Diagramme müssen in ihrer Normalform
+  übereinstimmen, also bis auf die Reihenfolge gleich sein. So werden XML und AASX gegen JSON
+  verglichen.
+
+Dateien, die mehrere Testfälle brauchen, liegen in jedem dieser Ordner als Kopie. Git speichert
+identische Dateien nur einmal.
+
+## Übersicht
+
+| Test | Ordner | Thema | Eingabeformate |
+|---|---|---|---|
+| T1 | [t01-gueltig-je-datei](t01-gueltig-je-datei/README.md) | jede Eingabedatei ergibt gültiges CD4Code | JSON |
+| T2 | [t02-optionskombinationen](t02-optionskombinationen/README.md) | alle 16 Optionskombinationen gültig | JSON |
+| T3 | [t03-nameplate-template](t03-nameplate-template/README.md) | Abbildungsregeln am Digital Nameplate 3.0.3 | JSON |
+| T4 | [t04-hsebom-rekursion](t04-hsebom-rekursion/README.md) | rekursive Entities, nicht auflösbare Relationen | JSON |
+| T5 | [t05-idta-platzhalter](t05-idta-platzhalter/README.md) | IDTA-Platzhalter `__00__` in Namen | JSON |
+| T6 | [t06-instanzmodell-fraesmaschine](t06-instanzmodell-fraesmaschine/README.md) | alle übrigen Elementtypen an einer Fräsmaschine | JSON |
+| T7 | [t07-merge-ueber-dateien](t07-merge-ueber-dateien/README.md) | gleiche semanticId über Dateien ergibt eine Klasse | JSON |
+| T8 | [t08-ohne-merge](t08-ohne-merge/README.md) | `--no-merge` ergibt getrennte Klassen | JSON |
+| T9 | [t09-validator-negativ](t09-validator-negativ/README.md) | Validator erkennt ungültige Diagramme | CD4Code |
+| T10 | [t10-namensregeln](t10-namensregeln/README.md) | Namensregeln (Unit-Test) | – |
+| T11 | [t11-xml-nameplate](t11-xml-nameplate/README.md) | XML ergibt dasselbe Diagramm wie JSON | XML, JSON |
+| T12 | [t12-aasx-templates](t12-aasx-templates/README.md) | AASX ergibt dasselbe Diagramm wie JSON (3 Templates) | AASX, JSON |
+| T13 | [t13-aasx-metamodell-v31](t13-aasx-metamodell-v31/README.md) | AASX-Pakete für Metamodell V3.1 | AASX |
+| T14 | [t14-formaterkennung](t14-formaterkennung/README.md) | Formaterkennung am Inhalt, Fehlermeldungen | JSON, XML, AASX, defekt |
+| T15 | [t15-gemischte-formate](t15-gemischte-formate/README.md) | JSON, XML und AASX in einem Diagramm | JSON, XML, AASX |
+| T16 | [t16-kommandozeile](t16-kommandozeile/README.md) | Kommandozeile und Exit-Codes | AASX |
+| T17 | [t17-operationen-time-series](t17-operationen-time-series/README.md) | Operationen des IDTA-Templates Time Series Data werden Methoden | JSON |
+| T18 | [t18-operationen-signaturen](t18-operationen-signaturen/README.md) | alle Regeln der Abbildung Operation → Methode | JSON |
+| T19 | [t19-iec61360](t19-iec61360/README.md) | IEC 61360: Einheit, Datentyp, Definition | JSON |
+| T20 | [t20-wertelisten-enums](t20-wertelisten-enums/README.md) | Wertelisten und FormChoices werden Enums | JSON |
+| T21 | [t21-qualifier](t21-qualifier/README.md) | Qualifier als Stereotype, ignorierte Qualifier | JSON |
+| T22 | [t22-capability-event](t22-capability-event/README.md) | Capability, BasicEventElement, annotierte Relation | JSON |
+| T23 | [t23-listen-von-listen](t23-listen-von-listen/README.md) | Listen von Listen | JSON |
+| T24 | [t24-plantuml](t24-plantuml/README.md) | PlantUML-Ausgabe und `--plantuml` | JSON |
+| T25 | [t25-translator-wiederverwendung](t25-translator-wiederverwendung/README.md) | ein Translator für mehrere Diagramme | JSON |
+
+## Nicht abgedeckt
+
+- AASX-Pakete, deren AAS-Teil als JSON statt XML vorliegt (keine IDTA-Beispiele verfügbar)
+- Konstrukte, die es nur im Metamodell V3.1 gibt
+- Rendern der PlantUML-Ausgabe (aas2cd enthält keine PlantUML-Bibliothek; geprüft wird der Text)

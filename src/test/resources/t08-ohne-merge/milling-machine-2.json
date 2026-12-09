@@ -1,0 +1,118 @@
+{
+  "assetAdministrationShells": [
+    {
+      "modelType": "AssetAdministrationShell",
+      "idShort": "MillingMachine2",
+      "id": "urn:example:aas:milling-machine-2",
+      "assetInformation": {
+        "assetKind": "Instance",
+        "globalAssetId": "urn:example:asset:milling-machine"
+      },
+      "submodels": [
+        {
+          "type": "ModelReference",
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "urn:example:sm:axes-2"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "idShort": "Axes",
+      "id": "urn:example:sm:axes-2",
+      "kind": "Instance",
+      "semanticId": {
+        "type": "ExternalReference",
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "urn:example:semantics:Axes"
+          }
+        ]
+      },
+      "submodelElements": [
+        {
+          "modelType": "SubmodelElementList",
+          "idShort": "Axes",
+          "orderRelevant": true,
+          "typeValueListElement": "SubmodelElementCollection",
+          "semanticIdListElement": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:semantics:Axis"
+              }
+            ]
+          },
+          "value": [
+            {
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "urn:example:semantics:Axis"
+                  }
+                ]
+              },
+              "value": [
+                {
+                  "modelType": "Property",
+                  "idShort": "Name",
+                  "valueType": "xs:string",
+                  "value": "S"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "Position",
+                  "valueType": "xs:double",
+                  "value": "0"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "MaxSpeed",
+                  "valueType": "xs:double",
+                  "value": "24000"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "modelType": "SubmodelElementList",
+          "idShort": "AlarmCodes",
+          "typeValueListElement": "Property",
+          "valueTypeListElement": "xs:int",
+          "value": []
+        },
+        {
+          "modelType": "Entity",
+          "idShort": "Controller",
+          "entityType": "SelfManagedEntity",
+          "globalAssetId": "urn:example:asset:twincat-ipc",
+          "statements": [
+            {
+              "modelType": "Property",
+              "idShort": "CycleTime",
+              "valueType": "xs:duration",
+              "value": "PT0.001S"
+            },
+            {
+              "modelType": "Blob",
+              "idShort": "Configuration",
+              "contentType": "application/xml"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:lists",
+      "idShort": "Geometry",
+      "kind": "Template",
+      "submodelElements": [
+        {
+          "modelType": "SubmodelElementList",
+          "idShort": "Matrix",
+          "typeValueListElement": "SubmodelElementList",
+          "value": [
+            {
+              "modelType": "SubmodelElementList",
+              "idShort": null,
+              "typeValueListElement": "Property",
+              "value": [
+                {
+                  "modelType": "Property",
+                  "idShort": null,
+                  "valueType": "xs:double",
+                  "value": "1.0"
+                }
+              ],
+              "valueTypeListElement": "xs:double"
+            },
+            {
+              "modelType": "SubmodelElementList",
+              "idShort": null,
+              "typeValueListElement": "Property",
+              "value": [],
+              "valueTypeListElement": "xs:double"
+            }
+          ]
+        },
+        {
+          "modelType": "SubmodelElementList",
+          "idShort": "Polygons",
+          "typeValueListElement": "SubmodelElementList",
+          "value": [
+            {
+              "modelType": "SubmodelElementList",
+              "idShort": null,
+              "typeValueListElement": "SubmodelElementCollection",
+              "value": [
+                {
+                  "modelType": "SubmodelElementCollection",
+                  "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "urn:example:cd:Point"
+                      }
+                    ]
+                  },
+                  "value": [
+                    {
+                      "modelType": "Property",
+                      "idShort": "X",
+                      "valueType": "xs:double",
+                      "value": "0"
+                    },
+                    {
+                      "modelType": "Property",
+                      "idShort": "Y",
+                      "valueType": "xs:double",
+                      "value": "0"
+                    }
+                  ]
+                },
+                {
+                  "modelType": "SubmodelElementCollection",
+                  "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "urn:example:cd:Point"
+                      }
+                    ]
+                  },
+                  "value": [
+                    {
+                      "modelType": "Property",
+                      "idShort": "X",
+                      "valueType": "xs:double",
+                      "value": "1"
+                    },
+                    {
+                      "modelType": "Property",
+                      "idShort": "Y",
+                      "valueType": "xs:double",
+                      "value": "0"
+                    }
+                  ]
+                }
+              ],
+              "semanticIdListElement": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "urn:example:cd:Point"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "modelType": "SubmodelElementList",
+          "idShort": "Cube",
+          "typeValueListElement": "SubmodelElementList",
+          "value": [
+            {
+              "modelType": "SubmodelElementList",
+              "idShort": null,
+              "typeValueListElement": "SubmodelElementList",
+              "value": [
+                {
+                  "modelType": "SubmodelElementList",
+                  "idShort": null,
+                  "typeValueListElement": "Property",
+                  "value": [],
+                  "valueTypeListElement": "xs:int"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "modelType": "SubmodelElementList",
+          "idShort": "Unknown",
+          "typeValueListElement": "SubmodelElementList",
+          "value": []
+        }
+      ]
+    }
+  ]
+}

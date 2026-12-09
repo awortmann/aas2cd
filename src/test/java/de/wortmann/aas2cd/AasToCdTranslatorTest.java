@@ -1,0 +1,586 @@
+package de.wortmann.aas2cd;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import de.wortmann.aas2cd.AasToCdTranslator.NamedEnvironment;
+import de.wortmann.aas2cd.model.CdModel;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.PrintStream;
+import java.net.URISyntaxException;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+/**
+ * Tests of the AAS-to-CD4Code translation.
+ *
+ * <p>Each test case Tnn has its own folder {@code src/test/resources/tnn-...} with its input
+ * files and a README.md that documents purpose, inputs and expected results. The overview is
+ * in {@code src/test/resources/README.md}.
+ */
+@DisplayName("AAS -> CD4Code")
+class AasToCdTranslatorTest {
+
+  // ---------------------------------------------------------------------------------------------
+  // Helpers
+  // ---------------------------------------------------------------------------------------------
+
+  /** Path of a file in the resource folder of a test case. */
+  private static Path file(String testFolder, String fileName) {
+    URL url = AasToCdTranslatorTest.class.getResource("/" + testFolder + "/" + fileName);
+    if (url == null) {
+      throw new IllegalArgumentException("missing test resource " + testFolder + "/" + fileName);
+    }
+    try {
+      return Path.of(url.toURI());
+    } catch (URISyntaxException e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
+  /** Loads the files of a test folder and translates them into one CD4Code text. */
+  private static String translate(String name, AasToCdTranslator.Options options,
+      String testFolder, String... fileNames) throws IOException {
+    List<NamedEnvironment> envs = new ArrayList<>();
+    for (String f : fileNames) {
+      envs.add(new NamedEnvironment(f, AasLoader.load(file(testFolder, f))));
+    }
+    CdModel cd = new AasToCdTranslator(options).translate(name, envs);
+    return CdPrinter.print(cd);
+  }
+
+  /**
+   * Like {@link #translate(String, AasToCdTranslator.Options, String, String...)}, with diagram
+   * name {@code Test} and default options.
+   */
+  private static String translate(String testFolder, String... fileNames) throws IOException {
+    return translate("Test", AasToCdTranslator.Options.defaults(), testFolder, fileNames);
+  }
+
+  /** Asserts that MontiCore accepts the text as CD4Code; reports all findings otherwise. */
+  private static void assertValid(String cd) {
+    CdValidator.Result r = CdValidator.validate(cd);
+    assertTrue(r.isValid(), () -> "invalid CD4Code:\n" + r.findings().stream()
+        .map(Object::toString).collect(Collectors.joining("\n")) + "\n" + cd);
+  }
+
+  /** Asserts that {@code expected} occurs verbatim; shows the whole text otherwise. */
+  private static void assertContains(String cd, String expected) {
+    assertTrue(cd.contains(expected), () -> "expected <" + expected + "> in\n" + cd);
+  }
+
+  /**
+   * Order-independent normal form of a printed class diagram: every class with the sorted set
+   * of its member lines, plus the sorted associations and comments. The generated header
+   * comment (which names the input files) is dropped. Two diagrams with equal normal form
+   * differ at most in the order of classes, members and associations.
+   */
+  static TreeSet<String> normalForm(String cd) {
+    TreeSet<String> result = new TreeSet<>();
+    String body = cd.substring(cd.indexOf("classdiagram"));
+    String currentClass = null;
+    List<String> members = new ArrayList<>();
+    for (String raw : body.lines().toList()) {
+      String line = raw.strip();
+      if (line.isEmpty() || line.startsWith("classdiagram")) {
+        continue;
+      }
+      if (currentClass != null) {
+        if (line.equals("}")) {
+          members.sort(null);
+          result.add(currentClass + " " + members);
+          currentClass = null;
+          members.clear();
+        } else {
+          members.add(line);
+        }
+      } else if (line.endsWith("{")) {
+        currentClass = line;
+      } else if (!line.equals("}")) {
+        result.add(line);
+      }
+    }
+    return result;
+  }
+
+  /** Asserts that two diagrams are equal up to the order of their elements. */
+  private static void assertSameDiagram(String expected, String actual) {
+    assertEquals(normalForm(expected), normalForm(actual),
+        () -> "diagrams differ\n--- expected:\n" + expected + "\n--- actual:\n" + actual);
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // T1 - T10: translation of AAS JSON
+  // ---------------------------------------------------------------------------------------------
+
+  /** T1: every input file on its own yields valid CD4Code. */
+  @DisplayName("T1: jede Eingabedatei ergibt gültiges CD4Code")
+  @ParameterizedTest(name = "T1: {0}")
+  @ValueSource(strings = {"nameplate-3-0-3.json", "nameplate-4-0-example.json",
+      "contact-1-0-4.json", "hsebom-1-1-2.json", "milling-machine.json"})
+  void producesValidCd4a(String fileName) throws IOException {
+    assertValid(translate("t01-gueltig-je-datei", fileName));
+  }
+
+  /** T2: all 2^4 option combinations yield valid CD4Code for four files in one diagram. */
+  @DisplayName("T2: alle Optionskombinationen ergeben gültiges CD4Code")
+  @Test
+  void allOptionCombinationsProduceValidCd4a() throws IOException {
+    for (int bits = 0; bits < 16; bits++) {
+      var o = new AasToCdTranslator.Options((bits & 1) != 0, (bits & 2) != 0, (bits & 4) != 0,
+          (bits & 8) != 0);
+      assertValid(translate("Test", o, "t02-optionskombinationen", "nameplate-3-0-3.json",
+          "contact-1-0-4.json", "hsebom-1-1-2.json", "milling-machine.json"));
+    }
+  }
+
+  /** T3: core mapping rules on the Digital Nameplate 3.0.3 template. */
+  @DisplayName("T3: Digital Nameplate 3.0.3 (Template)")
+  @Test
+  void nameplateTemplate() throws IOException {
+    String cd = translate("t03-nameplate-template", "nameplate-3-0-3.json");
+    assertContains(cd, "MultiLanguageText manufacturerName;");
+    assertContains(cd, "Optional<MultiLanguageText> manufacturerProductRoot;");
+    assertContains(cd, "Optional<Date> dateOfManufacture;");
+    assertContains(cd, "List<String> markingAdditionalText;");
+    assertContains(cd, "valueType=\"xs:anyURI\">> String uriOfTheProduct;");
+    assertContains(cd, "class Marking {");
+    assertContains(cd, "composition Nameplate -> (markings) Marking [*];");
+    assertContains(cd, "composition Nameplate -> (assetSpecificProperties) "
+        + "AssetSpecificProperties [0..1];");
+    assertContains(cd, "<<aas, assetKind=\"Type\">> class DigitalNameplateAAS;");
+    assertContains(cd, "association [*] DigitalNameplateAAS -> (nameplate) Nameplate [1];");
+  }
+
+  /** T4: nested entities with equal semanticId become a self-composition. */
+  @DisplayName("T4: HSEBoM 1.1.2 - rekursive Entities")
+  @Test
+  void recursiveEntitiesBecomeSelfComposition() throws IOException {
+    String cd = translate("t04-hsebom-rekursion", "hsebom-1-1-2.json");
+    assertContains(cd, "composition Node -> (node) Node [*];");
+    assertContains(cd, "composition EntryNode -> (node) Node [1..*];");
+    assertContains(cd, "Optional<Long> bulkCount;");
+    assertContains(cd, "relationship HasPart");
+  }
+
+  /** T5: IDTA counter placeholders are removed from names. */
+  @DisplayName("T5: Contact Information 1.0.4 - IDTA-Platzhalter")
+  @Test
+  void idtaPlaceholdersAreStripped() throws IOException {
+    String cd = translate("t05-idta-platzhalter", "contact-1-0-4.json");
+    assertContains(cd, "composition ContactInformation -> (ipCommunication) IPCommunication [*];");
+  }
+
+  /** T6: instance model covering all element types missing in the templates. */
+  @DisplayName("T6: Instanzmodell Fräsmaschine - alle Elementtypen")
+  @Test
+  void instanceModel() throws IOException {
+    String cd = translate("t06-instanzmodell-fraesmaschine", "milling-machine.json");
+    assertContains(cd, "classdiagram Test {");
+    assertContains(cd, "class Axis {");
+    assertContains(cd, "    double position;");
+    assertContains(cd, "    Optional<Boolean> homed;");
+    assertContains(cd, "    Optional<Double> travelMin;");
+    assertContains(cd, "composition Axes -> (axes) Axis [*] {ordered};");
+    assertContains(cd, "List<Integer> alarmCodes;");
+    assertContains(cd, "<<entity, entityType=\"SelfManagedEntity\">> class Controller {");
+    assertContains(cd, "<<blob>> String configuration;");
+    assertContains(cd, "<<valueType=\"xs:duration\">> String cycleTime;");
+    assertContains(cd, "association [*] Operation -> (activeAxis) Axis [1];");
+    assertContains(cd, "<<reference>> String manual;");
+    assertContains(cd, "association controlledBy [*] Axes -> (controlledBy) Controller [*];");
+    assertContains(cd, "    boolean startProgram(String program);");
+    assertContains(cd, "String class_;");
+    assertContains(cd, "referenced submodel urn:example:sm:missing is not part of the input");
+  }
+
+  /** T7: equal semanticIds across files yield one class; partial members become optional. */
+  @DisplayName("T7: gleiche semanticId über Dateien -> eine Klasse")
+  @Test
+  void equalSemanticIdsAcrossFilesYieldOneClass() throws IOException {
+    String cd = translate("t07-merge-ueber-dateien", "milling-machine.json",
+        "milling-machine-2.json");
+    assertEquals(1, cd.split("class Axis \\{", -1).length - 1, cd);
+    assertContains(cd, "Optional<Double> maxSpeed;");
+    assertContains(cd, "    String name;");
+  }
+
+  /** T8: without merging, each occurrence gets its own class. */
+  @DisplayName("T8: ohne Merge getrennte Klassen")
+  @Test
+  void noMergeKeepsSeparateClasses() throws IOException {
+    String cd = translate("Test", new AasToCdTranslator.Options(true, true, false, true),
+        "t08-ohne-merge", "milling-machine.json", "milling-machine-2.json");
+    assertTrue(cd.contains("class Axis {") && cd.contains("class Axis2 {"), cd);
+    assertValid(cd);
+  }
+
+  /** T9: the validator reports type, CoCo and syntax errors. */
+  @DisplayName("T9: Validator erkennt ungültige Diagramme")
+  @ParameterizedTest(name = "T9: {0}")
+  @ValueSource(strings = {"unbekannter-typ.cd", "rollenkonflikt.cd", "syntaxfehler.cd"})
+  void validatorRejectsInvalidDiagrams(String fileName) throws IOException {
+    String cd = Files.readString(file("t09-validator-negativ", fileName));
+    assertFalse(CdValidator.validate(cd).isValid(), fileName);
+  }
+
+  /** T10: naming rules. */
+  @DisplayName("T10: Namensregeln")
+  @Test
+  void naming() {
+    assertEquals("uriOfTheProduct", Naming.decapitalize("URIOfTheProduct"));
+    assertEquals("id", Naming.decapitalize("ID"));
+    assertEquals("manufacturerName", Naming.decapitalize("ManufacturerName"));
+    assertEquals("Axis", Naming.singular("Axes"));
+    assertEquals("Address", Naming.singular("Addresses"));
+    assertEquals("Property", Naming.singular("Properties"));
+    assertEquals("Marking", Naming.singular("Markings"));
+    assertEquals("MillingMachine", Naming.identifier("milling-machine", true));
+    assertEquals("Nameplate_3_0", Naming.identifier("nameplate-3-0", true));
+    assertEquals("class_", Naming.identifier("class", false));
+    assertEquals("IPCommunication", Naming.stripPlaceholder("IPCommunication{00}"));
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // T11 - T16: XML and AASX input
+  // ---------------------------------------------------------------------------------------------
+
+  /** T11: XML yields the same class diagram as the JSON serialization of the same template. */
+  @DisplayName("T11: XML ergibt dasselbe Diagramm wie JSON")
+  @Test
+  void xmlEqualsJson() throws IOException {
+    String fromXml = translate("t11-xml-nameplate", "nameplate-3-0-3.xml");
+    String fromJson = translate("t11-xml-nameplate", "nameplate-3-0-3.json");
+    assertValid(fromXml);
+    assertSameDiagram(fromJson, fromXml);
+    assertContains(fromXml, "composition Nameplate -> (markings) Marking [*];");
+  }
+
+  /** T12: each IDTA AASX package yields the same diagram as its JSON serialization. */
+  @DisplayName("T12: AASX ergibt dasselbe Diagramm wie JSON")
+  @ParameterizedTest(name = "T12: {0}")
+  @ValueSource(strings = {"nameplate-3-0-3", "contact-1-0-4", "hsebom-1-1-2"})
+  void aasxEqualsJson(String template) throws IOException {
+    String fromAasx = translate("t12-aasx-templates", template + ".aasx");
+    String fromJson = translate("t12-aasx-templates", template + ".json");
+    assertValid(fromAasx);
+    assertSameDiagram(fromJson, fromAasx);
+  }
+
+  /** T13: an AASX package for metamodel V3.1 is read and yields the V3.0 diagram. */
+  @DisplayName("T13: AASX für Metamodell V3.1")
+  @Test
+  void aasxMetamodelV31() throws IOException {
+    String v31 = translate("t13-aasx-metamodell-v31", "nameplate-3-0-3-v31.aasx");
+    String v30 = translate("t13-aasx-metamodell-v31", "nameplate-3-0-3.aasx");
+    assertValid(v31);
+    assertSameDiagram(v30, v31);
+  }
+
+  /** T14: format detection by content, and readable errors for broken input. */
+  @DisplayName("T14: Formaterkennung und Fehlermeldungen")
+  @Test
+  void formatDetection() throws IOException {
+    // without a known extension, the format is detected from the content
+    assertContains(translate("t14-formaterkennung", "milling-machine-json.dat"), "class Axis {");
+    assertContains(translate("t14-formaterkennung", "nameplate-xml.dat"), "class Marking {");
+    assertContains(translate("t14-formaterkennung", "hsebom-aasx.dat"), "class Node {");
+    // broken input: IOException naming file and format
+    IOException unknown = assertThrows(IOException.class,
+        () -> AasLoader.load(file("t14-formaterkennung", "kein-aas.txt")));
+    assertContains(unknown.getMessage(), "kein-aas.txt: unknown format");
+    IOException xml = assertThrows(IOException.class,
+        () -> AasLoader.load(file("t14-formaterkennung", "abgebrochen.xml")));
+    assertContains(xml.getMessage(), "abgebrochen.xml: cannot read XML");
+    IOException aasx = assertThrows(IOException.class,
+        () -> AasLoader.load(file("t14-formaterkennung", "kaputt.aasx")));
+    assertContains(aasx.getMessage(), "kaputt.aasx: cannot read AASX");
+  }
+
+  /** T15: JSON, XML and AASX inputs are combined into one valid diagram. */
+  @DisplayName("T15: gemischte Formate in einem Diagramm")
+  @Test
+  void mixedFormats() throws IOException {
+    String cd = translate("t15-gemischte-formate", "nameplate-3-0-3.aasx",
+        "contact-1-0-4.xml", "milling-machine.json");
+    assertValid(cd);
+    assertContains(cd, "Generated by aas2cd from nameplate-3-0-3.aasx, contact-1-0-4.xml, "
+        + "milling-machine.json.");
+    assertContains(cd, "class Marking {");
+    assertContains(cd, "class IPCommunication {");
+    assertContains(cd, "class Axis {");
+    // one shared data type for all multi-language properties of all inputs
+    assertEquals(1, cd.split("class MultiLanguageText \\{", -1).length - 1, cd);
+  }
+
+  /** T16: command line with AASX input, exit codes for success and errors. */
+  @DisplayName("T16: Kommandozeile")
+  @Test
+  void commandLine() throws IOException {
+    // output goes to the build directory, which is writable wherever Maven runs
+    Path tmp = Files.createDirectories(Path.of("target", "t16-kommandozeile"));
+    Path out = tmp.resolve("hsebom.cd");
+    Files.deleteIfExists(out);
+    String input = file("t16-kommandozeile", "hsebom-1-1-2.aasx").toString();
+    PrintStream originalErr = System.err;
+    ByteArrayOutputStream err = new ByteArrayOutputStream();
+    System.setErr(new PrintStream(err, true, StandardCharsets.UTF_8));
+    try {
+      assertEquals(0, Aas2CdCli.run(new String[] {"-o", out.toString(), "-n", "BoM", input}));
+      String cd = Files.readString(out);
+      assertContains(cd, "classdiagram BoM {");
+      assertContains(cd, "composition Node -> (node) Node [*];");
+      assertEquals(3, Aas2CdCli.run(new String[] {tmp.resolve("fehlt.aasx").toString()}));
+      assertEquals(2, Aas2CdCli.run(new String[] {"--unbekannt", input}));
+      assertEquals(2, Aas2CdCli.run(new String[] {}));
+      assertEquals(2, Aas2CdCli.run(new String[] {input, "-o"}));
+    } finally {
+      System.setErr(originalErr);
+    }
+    String messages = err.toString(StandardCharsets.UTF_8);
+    assertContains(messages, "Wrote " + out);
+    assertContains(messages, "error: ");
+    assertContains(messages, "Unknown option --unbekannt");
+    assertContains(messages, "Option -o needs a value");
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // T17 - T18: operations become methods (CD4Code)
+  // ---------------------------------------------------------------------------------------------
+
+  /** T17: the operations of the IDTA Time Series Data template become methods. */
+  @DisplayName("T17: Operationen im IDTA-Template Time Series Data")
+  @Test
+  void timeSeriesOperations() throws IOException {
+    String cd = translate("t17-operationen-time-series", "time-series-data-1-1-3.json");
+    assertValid(cd);
+    assertContains(cd, "<<semanticId=\"https://admin-shell.io/idta/TimeSeries/ReadSegments/1/1\">> "
+        + "Segment readSegments(Date timespanMin, Date timespanMax);");
+    assertContains(cd, "Segments deriveSegment(Date timespanMin, Date timespanMax, "
+        + "String samplingInterval, String aggregationMethod);");
+    assertContains(cd, "Records readRecords(Date timespanMin, Date timespanMax);");
+    // output collections without (correct) semanticId reuse the class of the same name
+    assertEquals(1, cd.split(">> class Segments[ ;{]", -1).length - 1, cd);
+    assertEquals(1, cd.split(">> class Records[ ;{]", -1).length - 1, cd);
+    assertContains(cd, "reusing class Segments of the same name");
+    assertContains(cd, "<<collection>> class Segment;");
+  }
+
+  /** T18: all signature rules of the Operation-to-method mapping. */
+  @DisplayName("T18: Operationen - Signaturregeln")
+  @Test
+  void operationSignatures() throws IOException {
+    String cd = translate("t18-operationen-signaturen", "operations.json");
+    assertValid(cd);
+    assertContains(cd, "<<semanticId=\"urn:example:semantics:Reset\">> void reset();");
+    assertContains(cd, "    double getTemperature();");
+    assertContains(cd, "    boolean startJob(Job job, Optional<Integer> priority);");
+    assertEquals(1, cd.split("class Job \\{", -1).length - 1, cd);
+    assertContains(cd, "    MeasureResult measure(Date windowMin, Date windowMax, "
+        + "List<String> channels);");
+    assertContains(cd, "<<operationResult>> class MeasureResult {\n    double mean;\n"
+        + "    double max;\n  }");
+    assertContains(cd, "<<inout=\"Offset\">> CalibrateResult calibrate(MultiLanguageText note, "
+        + "double offset);");
+    assertContains(cd, "<<operationResult>> class CalibrateResult {\n    double offset;\n  }");
+    assertContains(cd, "    void upload(String program, String class_);");
+    assertContains(cd, "    void setSpeed(double rpm);");
+    // entity parameter reuses the entity class, reference parameter becomes String
+    assertContains(cd, "    void assign(Station station, String target);");
+    assertEquals(1, cd.split(">> class Station \\{", -1).length - 1, cd);
+    assertContains(cd, "conflicting signatures void setSpeed(double rpm) and "
+        + "void setSpeed(int rpm); keeping the first");
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // T19 - T24: concept descriptions, enums, qualifiers, further element types, PlantUML
+  // ---------------------------------------------------------------------------------------------
+
+  /** T19: IEC 61360 information becomes stereotypes and definition comments. */
+  @DisplayName("T19: IEC 61360 - Einheit, Datentyp, Definition")
+  @Test
+  void iec61360() throws IOException {
+    String cd = translate("t19-iec61360", "iec61360.json");
+    assertValid(cd);
+    // all IEC 61360 fields of a concept description; English definition, wrapped at ~100 chars
+    assertContains(cd, "    // Diameter of the cylindrical tool shank measured perpendicular to "
+        + "the axis of rotation, used to\n    // select a matching collet or tool holder in the "
+        + "machine tool spindle.\n    <<semanticId=\"urn:example:cd:ShankDiameter\", unit=\"mm\", "
+        + "unitId=\"0173-1#05-AAA480#002\", dataType=\"REAL_MEASURE\", valueFormat=\"NR2..3.3\">> "
+        + "double shankDiameter;");
+    // embedded data specification without concept description
+    assertContains(cd, "<<unit=\"kg\", dataType=\"REAL_MEASURE\">> double weight;");
+    // embedded data specification overrides the concept description (mm instead of m)
+    assertContains(cd, "    // Overall length of the tool.\n    <<semanticId=\"urn:example:cd:Length\", "
+        + "unit=\"mm\", dataType=\"REAL_MEASURE\">> double length;");
+    // German definition if there is no English one, as comment above the class
+    assertContains(cd, "  // Tool: Werkzeug einer Werkzeugmaschine.\n  <<submodel");
+
+    String off = translate("Test", new AasToCdTranslator.Options(true, true, true, false),
+        "t19-iec61360", "iec61360.json");
+    assertValid(off);
+    assertContains(off, "<<semanticId=\"urn:example:cd:ShankDiameter\">> double shankDiameter;");
+    assertFalse(off.contains("unit="), off);
+    assertFalse(off.contains("Werkzeug"), off);
+  }
+
+  /** T20: value lists and FormChoices become enums. */
+  @DisplayName("T20: Wertelisten werden Enums")
+  @Test
+  void valueListsBecomeEnums() throws IOException {
+    String cd = translate("t20-wertelisten-enums", "enums.json");
+    assertValid(cd);
+    // IEC 61360 value list, merged over all properties with the same semanticId
+    assertContains(cd, "<<semanticId=\"urn:example:cd:Priority\">> Priority priority;");
+    assertContains(cd, "  enum Priority {\n    LOW, MEDIUM, VERY_HIGH, HIGH, CRITICAL;\n  }");
+    assertContains(cd, "  // Priority: VERY_HIGH = \"Very high\"");
+    assertEquals(1, cd.split("enum Priority \\{", -1).length - 1, cd);
+    // list of properties and operation parameter use the enum as well
+    assertContains(cd, "List<Priority> priorities;");
+    assertContains(cd, "void escalate(Priority newPriority);");
+    // FormChoices qualifier
+    assertContains(cd, "    Mode mode;");
+    assertContains(cd, "  enum Mode {\n    AUTO, MANUAL, SEMI_AUTO;\n  }");
+    // boolean properties keep their type
+    assertContains(cd, "    boolean enabled;");
+    assertFalse(cd.contains("enum Enabled"), cd);
+    // constant names: separators, collisions, leading digits, camel case
+    assertContains(cd, "  enum Code {\n    A_B, A_B_2, _5_AXIS, ONE_DOWN, IN_PROGRESS;\n  }");
+
+    String hsebom = translate("t20-wertelisten-enums", "hsebom-1-1-2.json");
+    assertValid(hsebom);
+    assertContains(hsebom, "ArcheType archeType;");
+    assertContains(hsebom, "  enum ArcheType {\n    FULL, ONE_DOWN, ONE_UP;\n  }");
+  }
+
+  /** T21: constraint and default qualifiers become stereotypes; editor hints are ignored. */
+  @DisplayName("T21: Qualifier")
+  @Test
+  void qualifiers() throws IOException {
+    String cd = translate("t21-qualifier", "qualifiers.json");
+    assertValid(cd);
+    assertContains(cd, "    <<allowedValue=\"[A-Z]{3}\">> String code;");
+    assertContains(cd, "    <<allowedRange=\"[0, 100]\", defaultValue=\"50\", initialValue=\"0\">> "
+        + "int percentage;");
+    assertContains(cd, "    <<requiredLang=\"en, de\">> MultiLanguageText label;");
+    assertContains(cd, "    <<accessMode=\"WriteOnly\">> String token;");
+    assertContains(cd, "<<collection, eitherOr=\"phone or email\">> class Contact {");
+    // legacy cardinality qualifiers
+    assertContains(cd, "    List<String> tags;");
+    assertContains(cd, "    Optional<String> note;");
+    assertContains(cd, "    List<String> legacy;");
+    // examples and editor hints are not part of the type
+    assertFalse(cd.contains("ABC"), cd);
+    assertFalse(cd.contains("fill in"), cd);
+  }
+
+  /** T22: Capability, BasicEventElement and AnnotatedRelationshipElement. */
+  @DisplayName("T22: Capability, Event, annotierte Relation")
+  @Test
+  void capabilityAndEvent() throws IOException {
+    String cd = translate("t22-capability-event", "capability-event.json");
+    assertValid(cd);
+    // capability: one class (merged by semanticId) with compositions from both owners
+    assertContains(cd, "<<capability, semanticId=\"urn:example:cd:DrillingCapability\">> "
+        + "class DrillingCapability;");
+    assertContains(cd, "composition Drilling -> (drillingCapability) DrillingCapability [1];");
+    assertContains(cd, "composition DrillingAgain -> (drillingCapability) DrillingCapability [1];");
+    // relationships to and from the capability resolve
+    assertContains(cd, "association realizedBy [*] DrillingCapability -> (realizedBy) DrillSkill [*];");
+    assertContains(cd, "association requires [*] DrillSkill -> (requires) DrillingCapability [*];");
+    assertContains(cd, "Capabilities.Requires: annotations of relationship not translated");
+    // event
+    assertContains(cd, "<<event, direction=\"output\", state=\"on\", "
+        + "observed=\"urn:example:sm:caps/Drilling/MaxDepth\", "
+        + "messageTopic=\"machine/drilling/depth\">> String depthExceeded;");
+  }
+
+  /** T23: lists of lists become nested lists. */
+  @DisplayName("T23: Listen von Listen")
+  @Test
+  void listsOfLists() throws IOException {
+    String cd = translate("t23-listen-von-listen", "lists.json");
+    assertValid(cd);
+    assertContains(cd, "    List<List<Double>> matrix;");
+    assertContains(cd, "    List<List<Point>> polygons;");
+    assertContains(cd, "<<collection, semanticId=\"urn:example:cd:Point\">> class Point {");
+    assertContains(cd, "    List<List<List<Integer>>> cube;");
+    assertContains(cd, "    List<List<String>> unknown;");
+    assertContains(cd, "Geometry.Unknown: inner list without example; item type String");
+  }
+
+  /** T24: PlantUML rendering, directly and via the command line. */
+  @DisplayName("T24: PlantUML-Ausgabe")
+  @Test
+  void plantUml() throws IOException {
+    List<NamedEnvironment> envs = new ArrayList<>();
+    for (String f : List.of("milling-machine.json", "enums.json")) {
+      envs.add(new NamedEnvironment(f, AasLoader.load(file("t24-plantuml", f))));
+    }
+    CdModel model = new AasToCdTranslator(AasToCdTranslator.Options.defaults())
+        .translate("Machine", envs);
+    String puml = PlantUmlPrinter.print(model);
+    assertTrue(puml.startsWith("@startuml\n"), puml);
+    assertTrue(puml.endsWith("@enduml\n"), puml);
+    assertContains(puml, "title Machine");
+    assertContains(puml, "class Axis <<collection>> {\n  name : String\n  position : double\n");
+    assertContains(puml, "class Operation <<submodel>> {");
+    assertContains(puml, "  startProgram(program : String) : boolean");
+    assertContains(puml, "enum Priority {\n  LOW\n");
+    assertContains(puml, "Axes *-- \"*\" Axis : axes {ordered}");
+    assertContains(puml, "Operation \"*\" --> \"1\" Axis : activeAxis");
+    assertContains(puml, "Axes \"*\" --> \"*\" Controller : controlledBy / controlledBy");
+    // stereotypes with values are omitted
+    assertFalse(puml.contains("semanticId"), puml);
+
+    Path out = Files.createDirectories(Path.of("target", "t24-plantuml"));
+    Path cdFile = out.resolve("machine.cd");
+    Path pumlFile = out.resolve("machine.puml");
+    PrintStream originalErr = System.err;
+    System.setErr(new PrintStream(new ByteArrayOutputStream(), true, StandardCharsets.UTF_8));
+    try {
+      assertEquals(0, Aas2CdCli.run(new String[] {"-o", cdFile.toString(), "--plantuml",
+          pumlFile.toString(), file("t24-plantuml", "milling-machine.json").toString()}));
+    } finally {
+      System.setErr(originalErr);
+    }
+    assertContains(Files.readString(pumlFile), "class Axis <<collection>> {");
+    assertContains(Files.readString(cdFile), "classdiagram MillingMachine {");
+  }
+
+  /** T25: one translator instance translates several diagrams independently. */
+  @DisplayName("T25: Translator mehrfach verwenden")
+  @Test
+  void translatorIsReusable() throws IOException {
+    String folder = "t25-translator-wiederverwendung";
+    List<NamedEnvironment> operations = List.of(new NamedEnvironment("operations.json",
+        AasLoader.load(file(folder, "operations.json"))));
+    List<NamedEnvironment> machine = List.of(new NamedEnvironment("milling-machine.json",
+        AasLoader.load(file(folder, "milling-machine.json"))));
+    AasToCdTranslator translator = new AasToCdTranslator(AasToCdTranslator.Options.defaults());
+
+    String first = CdPrinter.print(translator.translate("Operations", operations));
+    String other = CdPrinter.print(translator.translate("Machine", machine));
+    String again = CdPrinter.print(translator.translate("Operations", operations));
+
+    assertEquals(first, again);
+    assertValid(other);
+    // nothing of the first run leaks into the second
+    assertFalse(other.contains(">> class Control {"), other);
+    assertFalse(other.contains("MeasureResult"), other);
+    assertContains(other, "boolean startProgram(String program);");
+  }
+}

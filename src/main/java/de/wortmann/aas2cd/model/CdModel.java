@@ -1,0 +1,614 @@
+package de.wortmann.aas2cd.model;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * Lightweight intermediate representation of a CD4Code class diagram. The translator fills it,
+ * {@link de.wortmann.aas2cd.CdPrinter} renders it as CD4Code text and
+ * {@link de.wortmann.aas2cd.PlantUmlPrinter} as PlantUML.
+ *
+ * <p>Classes and enums share one namespace of type names and are identified by a
+ * translator-internal key (a semanticId or an element path), so that several AAS elements can
+ * be merged into one type.
+ */
+public final class CdModel {
+
+  /**
+   * A stereotype value {@code <<key>>} or {@code <<key="value">>}.
+   *
+   * @param key name of the stereotype
+   * @param value value of the stereotype, {@code null} for a stereotype without value
+   */
+  public record Stereotype(String key, String value) {
+
+    /**
+     * Stereotype without value.
+     *
+     * @param key name of the stereotype
+     * @return the stereotype {@code <<key>>}
+     */
+    public static Stereotype of(String key) {
+      return new Stereotype(key, null);
+    }
+
+    /**
+     * Stereotype with value.
+     *
+     * @param key name of the stereotype
+     * @param value value of the stereotype
+     * @return the stereotype {@code <<key="value">>}
+     */
+    public static Stereotype of(String key, String value) {
+      return new Stereotype(key, value);
+    }
+  }
+
+  /** UML multiplicity, restricted to the four cardinalities used by IDTA submodel templates. */
+  public enum Card {
+    /** Exactly one: {@code 1}. */
+    ONE("1"),
+    /** At most one: {@code 0..1}. */
+    OPTIONAL("0..1"),
+    /** Any number: {@code *}. */
+    MANY("*"),
+    /** At least one: {@code 1..*}. */
+    SOME("1..*");
+
+    /** UML notation of the multiplicity. */
+    public final String text;
+
+    /** @param text UML notation of the multiplicity */
+    Card(String text) {
+      this.text = text;
+    }
+
+    /**
+     * Whether the lower bound is 0.
+     *
+     * @return true for {@code 0..1} and {@code *}
+     */
+    public boolean allowsZero() {
+      return this == OPTIONAL || this == MANY;
+    }
+
+    /**
+     * Whether the upper bound is unbounded.
+     *
+     * @return true for {@code *} and {@code 1..*}
+     */
+    public boolean allowsMany() {
+      return this == MANY || this == SOME;
+    }
+
+    /**
+     * The multiplicity with the given bounds.
+     *
+     * @param zero whether the lower bound is 0
+     * @param many whether the upper bound is unbounded
+     * @return the multiplicity
+     */
+    static Card of(boolean zero, boolean many) {
+      if (many) {
+        return zero ? MANY : SOME;
+      }
+      return zero ? OPTIONAL : ONE;
+    }
+
+    /**
+     * Least upper bound: the multiplicity that admits both.
+     *
+     * @param other the other multiplicity
+     * @return the widened multiplicity
+     */
+    public Card widen(Card other) {
+      return of(allowsZero() || other.allowsZero(), allowsMany() || other.allowsMany());
+    }
+  }
+
+  /**
+   * CD4Code type for a base type and a multiplicity: {@code T}, {@code Optional<T>} or
+   * {@code List<T>}. Primitive types are boxed inside generics.
+   *
+   * @param baseType the element type
+   * @param card the multiplicity
+   * @return the CD4Code type
+   */
+  public static String typeOf(String baseType, Card card) {
+    return switch (card) {
+      case ONE -> baseType;
+      case OPTIONAL -> "Optional<" + boxed(baseType) + ">";
+      case MANY, SOME -> "List<" + boxed(baseType) + ">";
+    };
+  }
+
+  /**
+   * Wrapper type of a primitive type, other types unchanged.
+   *
+   * @param type a CD4Code type
+   * @return the type usable as generic argument
+   */
+  public static String boxed(String type) {
+    return switch (type) {
+      case "int" -> "Integer";
+      case "long" -> "Long";
+      case "double" -> "Double";
+      case "float" -> "Float";
+      case "boolean" -> "Boolean";
+      default -> type;
+    };
+  }
+
+  /** Counts in how many occurrences of its (merged) class a member was found. */
+  public abstract static class Member {
+    private int seenCount;
+    private int lastOccurrence;
+
+    /** Creates a member that was not seen yet. */
+    protected Member() {}
+
+    /**
+     * Records that the member occurs in the given occurrence of its class; repeated calls with
+     * the same occurrence count once.
+     *
+     * @param occurrence number of the occurrence, starting at 1
+     */
+    public void seenIn(int occurrence) {
+      if (occurrence != lastOccurrence) {
+        lastOccurrence = occurrence;
+        seenCount++;
+      }
+    }
+
+    /**
+     * Number of occurrences of the class in which this member was found.
+     *
+     * @return the count
+     */
+    public int seen() {
+      return seenCount;
+    }
+  }
+
+  /** Something that can carry stereotypes and comment lines. */
+  public abstract static class Annotated extends Member {
+    /** Stereotypes, printed in front of the element. */
+    public final List<Stereotype> stereotypes = new ArrayList<>();
+    /** Comment lines, printed above the element. */
+    public final List<String> comments = new ArrayList<>();
+
+    /** Creates an element without stereotypes and comments. */
+    protected Annotated() {}
+
+    /**
+     * Adds a stereotype unless an equal one is present.
+     *
+     * @param s the stereotype
+     */
+    public void addStereotype(Stereotype s) {
+      if (!stereotypes.contains(s)) {
+        stereotypes.add(s);
+      }
+    }
+
+    /**
+     * Adds a comment line unless an equal one is present.
+     *
+     * @param c the comment text without {@code //}
+     */
+    public void addComment(String c) {
+      if (!comments.contains(c)) {
+        comments.add(c);
+      }
+    }
+  }
+
+  /**
+   * A method parameter.
+   *
+   * @param name parameter name
+   * @param baseType element type
+   * @param card multiplicity
+   */
+  public record Parameter(String name, String baseType, Card card) {
+
+    /**
+     * The CD4Code type of the parameter.
+     *
+     * @return {@code T}, {@code Optional<T>} or {@code List<T>}
+     */
+    public String type() {
+      return typeOf(baseType, card);
+    }
+  }
+
+  /** A method, translated from an AAS Operation. A null return type means {@code void}. */
+  public static final class Method extends Annotated {
+    /** Method name. */
+    public final String name;
+    /** Element type of the result, {@code null} for {@code void}. */
+    public final String returnBaseType;
+    /** Multiplicity of the result. */
+    public final Card returnCard;
+    /** Parameters in declaration order. */
+    public final List<Parameter> parameters;
+
+    /**
+     * Creates a method.
+     *
+     * @param name method name
+     * @param returnBaseType element type of the result, {@code null} for {@code void}
+     * @param returnCard multiplicity of the result
+     * @param parameters parameters in declaration order
+     */
+    public Method(String name, String returnBaseType, Card returnCard,
+        List<Parameter> parameters) {
+      this.name = name;
+      this.returnBaseType = returnBaseType;
+      this.returnCard = returnCard;
+      this.parameters = List.copyOf(parameters);
+    }
+
+    /**
+     * The CD4Code return type.
+     *
+     * @return {@code void} or the type of the result
+     */
+    public String returnType() {
+      return returnBaseType == null ? "void" : typeOf(returnBaseType, returnCard);
+    }
+
+    /**
+     * Signature without stereotypes, used to detect conflicting merged operations.
+     *
+     * @return e.g. {@code void setSpeed(double rpm)}
+     */
+    public String signature() {
+      return returnType() + " " + name + "(" + parameters.stream()
+          .map(p -> p.type() + " " + p.name()).reduce((a, b) -> a + ", " + b).orElse("") + ")";
+    }
+  }
+
+  /** An attribute. Its CD4Code type is derived from base type and multiplicity when printed. */
+  public static final class Attribute extends Annotated {
+    /** Attribute name. */
+    public final String name;
+    /** Element type; may change when occurrences are merged. */
+    public String baseType;
+    /** Multiplicity; may widen when occurrences are merged. */
+    public Card card;
+
+    /**
+     * Creates an attribute.
+     *
+     * @param name attribute name
+     * @param baseType element type
+     * @param card multiplicity
+     */
+    public Attribute(String name, String baseType, Card card) {
+      this.name = name;
+      this.baseType = baseType;
+      this.card = card;
+    }
+
+    /**
+     * The CD4Code type of the attribute.
+     *
+     * @return {@code T}, {@code Optional<T>} or {@code List<T>}
+     */
+    public String type() {
+      return typeOf(baseType, card);
+    }
+  }
+
+  /** A class. */
+  public static final class CdClass extends Annotated {
+    /** Identity used to merge AAS elements into this class. */
+    public final TypeKey key;
+    /** Class name, unique among all type names of the diagram. */
+    public final String name;
+    /** Attributes by name. */
+    public final Map<String, Attribute> attributes = new LinkedHashMap<>();
+    /** Methods by name; AAS idShorts are unique per container, so there is no overloading. */
+    public final Map<String, Method> methods = new LinkedHashMap<>();
+    /** Number of AAS elements (occurrences) merged into this class. */
+    public int occurrences;
+    /** Member names (attributes and outgoing roles) mapped to an identity, to detect clashes. */
+    private final Map<String, String> members = new LinkedHashMap<>();
+
+    /**
+     * Creates a class; use {@link CdModel#createClass}.
+     *
+     * @param key identity of the class
+     * @param name class name
+     */
+    CdClass(TypeKey key, String name) {
+      this.key = key;
+      this.name = name;
+    }
+
+    /**
+     * Reserves a member name for the given identity. Returns the name to use: the preferred one
+     * if it is free or already owned by the same identity, otherwise a numbered variant.
+     *
+     * @param preferred preferred member name
+     * @param identity what the member represents, e.g. {@code attr:SerialNumber}
+     * @return the reserved name
+     */
+    public String reserveMember(String preferred, String identity) {
+      String candidate = preferred;
+      int i = 2;
+      while (members.containsKey(candidate) && !members.get(candidate).equals(identity)) {
+        candidate = preferred + i++;
+      }
+      members.put(candidate, identity);
+      return candidate;
+    }
+
+    /**
+     * Whether the class has a stereotype without value of the given name.
+     *
+     * @param key stereotype name
+     * @return true if {@code <<key>>} is present
+     */
+    public boolean hasStereotype(String key) {
+      return stereotypes.contains(Stereotype.of(key));
+    }
+  }
+
+  /** An enumeration, translated from a value list or {@code FormChoices}. */
+  public static final class CdEnum extends Annotated {
+    /** Identity used to merge value lists into this enum. */
+    public final TypeKey key;
+    /** Enum name, unique among all type names of the diagram. */
+    public final String name;
+    /** Constant names mapped to the original AAS values, in declaration order. */
+    public final Map<String, String> constants = new LinkedHashMap<>();
+
+    /**
+     * Creates an enum; use {@link CdModel#createEnum}.
+     *
+     * @param key identity of the enum
+     * @param name enum name
+     */
+    CdEnum(TypeKey key, String name) {
+      this.key = key;
+      this.name = name;
+    }
+  }
+
+  /**
+   * A binary association or composition, navigable from left to right. Create it with
+   * {@link #composition}, {@link #directed} or {@link #named}.
+   */
+  public static final class Association extends Annotated {
+    /** Whether this is a composition (left is the whole). */
+    public final boolean composition;
+    /** Association name, {@code null} if unnamed. */
+    public final String name;
+    /** Source class. */
+    public final CdClass left;
+    /** Target class. */
+    public final CdClass right;
+    /** Role name of the target. */
+    public final String rightRole;
+    /** Multiplicity at the source: {@code 1} for compositions, {@code *} otherwise. */
+    public Card leftCard;
+    /** Multiplicity at the target. */
+    public Card rightCard;
+    /** Whether the target end is ordered ({@code {ordered}}). */
+    public boolean ordered;
+
+    private Association(boolean composition, String name, CdClass left, CdClass right,
+        String rightRole, Card rightCard) {
+      this.composition = composition;
+      this.name = name;
+      this.left = left;
+      this.leftCard = composition ? Card.ONE : Card.MANY;
+      this.right = right;
+      this.rightRole = rightRole;
+      this.rightCard = rightCard;
+    }
+
+    /**
+     * Composition {@code composition Whole -> (role) Part [card]}.
+     *
+     * @param whole the containing class
+     * @param part the contained class
+     * @param role role name of the part
+     * @param card multiplicity of the part
+     * @return the composition
+     */
+    public static Association composition(CdClass whole, CdClass part, String role, Card card) {
+      return new Association(true, null, whole, part, role, card);
+    }
+
+    /**
+     * Unnamed association {@code association [*] Source -> (role) Target [card]}.
+     *
+     * @param source the referencing class
+     * @param target the referenced class
+     * @param role role name of the target
+     * @param card multiplicity of the target
+     * @return the association
+     */
+    public static Association directed(CdClass source, CdClass target, String role, Card card) {
+      return new Association(false, null, source, target, role, card);
+    }
+
+    /**
+     * Named association {@code association name [*] Source -> (role) Target [card]}.
+     *
+     * @param name association name
+     * @param source the first class
+     * @param target the second class
+     * @param role role name of the target
+     * @param card multiplicity of the target
+     * @return the association
+     */
+    public static Association named(String name, CdClass source, CdClass target, String role,
+        Card card) {
+      return new Association(false, name, source, target, role, card);
+    }
+  }
+
+  /** Name of the class diagram. */
+  public final String name;
+  /** Package of the class diagram, {@code null} for none. */
+  public String packageName;
+  /** Names of the input files, for the header comment. */
+  public final List<String> sources = new ArrayList<>();
+  /** Notes about lossy or unusual translations, for the header comment and stderr. */
+  public final List<String> warnings = new ArrayList<>();
+  private final Map<TypeKey, CdClass> classesByKey = new LinkedHashMap<>();
+  private final Map<TypeKey, CdEnum> enumsByKey = new LinkedHashMap<>();
+  private final Map<String, Object> typesByName = new LinkedHashMap<>();
+  private final Map<String, Association> associationsById = new LinkedHashMap<>();
+
+  /**
+   * Creates an empty class diagram.
+   *
+   * @param name name of the class diagram
+   */
+  public CdModel(String name) {
+    this.name = name;
+  }
+
+  /**
+   * The class with the given key.
+   *
+   * @param key identity of the class
+   * @return the class, if present
+   */
+  public Optional<CdClass> classByKey(TypeKey key) {
+    return Optional.ofNullable(classesByKey.get(key));
+  }
+
+  /**
+   * The class with the given name.
+   *
+   * @param name class name
+   * @return the class, if present (empty also if the name denotes an enum)
+   */
+  public Optional<CdClass> classByName(String name) {
+    return typesByName.get(name) instanceof CdClass c ? Optional.of(c) : Optional.empty();
+  }
+
+  /**
+   * The enum with the given key.
+   *
+   * @param key identity of the enum
+   * @return the enum, if present
+   */
+  public Optional<CdEnum> enumByKey(TypeKey key) {
+    return Optional.ofNullable(enumsByKey.get(key));
+  }
+
+  /**
+   * Whether a class or enum with this name exists.
+   *
+   * @param name type name
+   * @return true if the name is taken
+   */
+  public boolean isTypeNameTaken(String name) {
+    return typesByName.containsKey(name);
+  }
+
+  /**
+   * Creates a class.
+   *
+   * @param key identity of the class, must be new
+   * @param name class name, must not be taken
+   * @return the new class
+   */
+  public CdClass createClass(TypeKey key, String name) {
+    requireFree(key, name, classesByKey);
+    CdClass c = new CdClass(key, name);
+    classesByKey.put(key, c);
+    typesByName.put(name, c);
+    return c;
+  }
+
+  /**
+   * Creates an enum.
+   *
+   * @param key identity of the enum, must be new
+   * @param name enum name, must not be taken
+   * @return the new enum
+   */
+  public CdEnum createEnum(TypeKey key, String name) {
+    requireFree(key, name, enumsByKey);
+    CdEnum e = new CdEnum(key, name);
+    enumsByKey.put(key, e);
+    typesByName.put(name, e);
+    return e;
+  }
+
+  /** Fails if a type with this key or name exists. */
+  private void requireFree(TypeKey key, String name, Map<TypeKey, ?> byKey) {
+    if (byKey.containsKey(key) || typesByName.containsKey(name)) {
+      throw new IllegalStateException("type key or name already in use: " + key + " / " + name);
+    }
+  }
+
+  /**
+   * All classes in creation order.
+   *
+   * @return the classes
+   */
+  public Collection<CdClass> classes() {
+    return classesByKey.values();
+  }
+
+  /**
+   * All enums in creation order.
+   *
+   * @return the enums
+   */
+  public Collection<CdEnum> enums() {
+    return enumsByKey.values();
+  }
+
+  /**
+   * All associations in creation order.
+   *
+   * @return the associations
+   */
+  public Collection<Association> associations() {
+    return associationsById.values();
+  }
+
+  /**
+   * Adds an association, or widens the multiplicities of an existing one with the same left
+   * class, role and right class.
+   *
+   * @param a the association
+   * @return the stored association
+   */
+  public Association addAssociation(Association a) {
+    String id = a.left.key + "->" + a.rightRole + ":" + a.right.key;
+    Association existing = associationsById.get(id);
+    if (existing == null) {
+      associationsById.put(id, a);
+      return a;
+    }
+    existing.rightCard = existing.rightCard.widen(a.rightCard);
+    existing.leftCard = existing.leftCard.widen(a.leftCard);
+    return existing;
+  }
+
+  /**
+   * Records a translation note once.
+   *
+   * @param message the note
+   */
+  public void warn(String message) {
+    if (!warnings.contains(message)) {
+      warnings.add(message);
+    }
+  }
+}

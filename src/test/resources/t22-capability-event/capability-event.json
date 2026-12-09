@@ -1,0 +1,175 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:caps",
+      "idShort": "Capabilities",
+      "kind": "Template",
+      "submodelElements": [
+        {
+          "modelType": "SubmodelElementCollection",
+          "idShort": "Drilling",
+          "value": [
+            {
+              "modelType": "Capability",
+              "idShort": "DrillingCapability",
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "urn:example:cd:DrillingCapability"
+                  }
+                ]
+              }
+            },
+            {
+              "modelType": "Property",
+              "idShort": "MaxDepth",
+              "valueType": "xs:double"
+            }
+          ]
+        },
+        {
+          "modelType": "SubmodelElementCollection",
+          "idShort": "DrillingAgain",
+          "value": [
+            {
+              "modelType": "Capability",
+              "idShort": "DrillingCapability",
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "urn:example:cd:DrillingCapability"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "modelType": "SubmodelElementCollection",
+          "idShort": "DrillSkill",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:cd:Skill"
+              }
+            ]
+          },
+          "value": [
+            {
+              "modelType": "Property",
+              "idShort": "Endpoint",
+              "valueType": "xs:anyURI"
+            }
+          ]
+        },
+        {
+          "modelType": "RelationshipElement",
+          "idShort": "RealizedBy",
+          "first": {
+            "type": "ModelReference",
+            "keys": [
+              {
+                "type": "Submodel",
+                "value": "urn:example:sm:caps"
+              },
+              {
+                "type": "SubmodelElementCollection",
+                "value": "Drilling"
+              },
+              {
+                "type": "Capability",
+                "value": "DrillingCapability"
+              }
+            ]
+          },
+          "second": {
+            "type": "ModelReference",
+            "keys": [
+              {
+                "type": "Submodel",
+                "value": "urn:example:sm:caps"
+              },
+              {
+                "type": "SubmodelElementCollection",
+                "value": "DrillSkill"
+              }
+            ]
+          }
+        },
+        {
+          "modelType": "AnnotatedRelationshipElement",
+          "idShort": "Requires",
+          "first": {
+            "type": "ModelReference",
+            "keys": [
+              {
+                "type": "Submodel",
+                "value": "urn:example:sm:caps"
+              },
+              {
+                "type": "SubmodelElementCollection",
+                "value": "DrillSkill"
+              }
+            ]
+          },
+          "second": {
+            "type": "ModelReference",
+            "keys": [
+              {
+                "type": "Submodel",
+                "value": "urn:example:sm:caps"
+              },
+              {
+                "type": "SubmodelElementCollection",
+                "value": "Drilling"
+              },
+              {
+                "type": "Capability",
+                "value": "DrillingCapability"
+              }
+            ]
+          },
+          "annotations": [
+            {
+              "modelType": "Property",
+              "idShort": "Since",
+              "valueType": "xs:date",
+              "value": "2026-01-01"
+            }
+          ]
+        },
+        {
+          "modelType": "BasicEventElement",
+          "idShort": "DepthExceeded",
+          "direction": "output",
+          "state": "on",
+          "observed": {
+            "type": "ModelReference",
+            "keys": [
+              {
+                "type": "Submodel",
+                "value": "urn:example:sm:caps"
+              },
+              {
+                "type": "SubmodelElementCollection",
+                "value": "Drilling"
+              },
+              {
+                "type": "Property",
+                "value": "MaxDepth"
+              }
+            ]
+          },
+          "messageTopic": "machine/drilling/depth"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,262 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:tool",
+      "idShort": "Tool",
+      "kind": "Template",
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "ShankDiameter",
+          "valueType": "xs:double",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:cd:ShankDiameter"
+              }
+            ]
+          }
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Weight",
+          "valueType": "xs:double",
+          "embeddedDataSpecifications": [
+            {
+              "dataSpecification": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://admin-shell.io/DataSpecificationTemplates/DataSpecificationIEC61360/3/0"
+                  }
+                ]
+              },
+              "dataSpecificationContent": {
+                "modelType": "DataSpecificationIec61360",
+                "preferredName": [
+                  {
+                    "language": "en",
+                    "text": "Weight"
+                  }
+                ],
+                "unit": "kg",
+                "dataType": "REAL_MEASURE"
+              }
+            }
+          ]
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Length",
+          "valueType": "xs:double",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:cd:Length"
+              }
+            ]
+          },
+          "embeddedDataSpecifications": [
+            {
+              "dataSpecification": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://admin-shell.io/DataSpecificationTemplates/DataSpecificationIEC61360/3/0"
+                  }
+                ]
+              },
+              "dataSpecificationContent": {
+                "modelType": "DataSpecificationIec61360",
+                "preferredName": [
+                  {
+                    "language": "en",
+                    "text": "Length"
+                  }
+                ],
+                "unit": "mm"
+              }
+            }
+          ]
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Material",
+          "valueType": "xs:string",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:cd:Material"
+              }
+            ]
+          }
+        }
+      ],
+      "semanticId": {
+        "type": "ExternalReference",
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "urn:example:cd:Tool"
+          }
+        ]
+      }
+    }
+  ],
+  "conceptDescriptions": [
+    {
+      "modelType": "ConceptDescription",
+      "id": "urn:example:cd:Tool",
+      "idShort": "Tool",
+      "embeddedDataSpecifications": [
+        {
+          "dataSpecification": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://admin-shell.io/DataSpecificationTemplates/DataSpecificationIEC61360/3/0"
+              }
+            ]
+          },
+          "dataSpecificationContent": {
+            "modelType": "DataSpecificationIec61360",
+            "preferredName": [
+              {
+                "language": "en",
+                "text": "Tool"
+              }
+            ],
+            "definition": [
+              {
+                "language": "de",
+                "text": "Werkzeug einer Werkzeugmaschine."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "modelType": "ConceptDescription",
+      "id": "urn:example:cd:ShankDiameter",
+      "idShort": "ShankDiameter",
+      "embeddedDataSpecifications": [
+        {
+          "dataSpecification": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://admin-shell.io/DataSpecificationTemplates/DataSpecificationIEC61360/3/0"
+              }
+            ]
+          },
+          "dataSpecificationContent": {
+            "modelType": "DataSpecificationIec61360",
+            "preferredName": [
+              {
+                "language": "en",
+                "text": "shank diameter"
+              }
+            ],
+            "definition": [
+              {
+                "language": "de",
+                "text": "Schaftdurchmesser"
+              },
+              {
+                "language": "en",
+                "text": "Diameter of the cylindrical tool shank measured perpendicular to the axis of rotation, used to select a matching collet or tool holder in the machine tool spindle."
+              }
+            ],
+            "unitId": {
+              "type": "ExternalReference",
+              "keys": [
+                {
+                  "type": "GlobalReference",
+                  "value": "0173-1#05-AAA480#002"
+                }
+              ]
+            },
+            "unit": "mm",
+            "dataType": "REAL_MEASURE",
+            "valueFormat": "NR2..3.3"
+          }
+        }
+      ]
+    },
+    {
+      "modelType": "ConceptDescription",
+      "id": "urn:example:cd:Length",
+      "idShort": "Length",
+      "embeddedDataSpecifications": [
+        {
+          "dataSpecification": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://admin-shell.io/DataSpecificationTemplates/DataSpecificationIEC61360/3/0"
+              }
+            ]
+          },
+          "dataSpecificationContent": {
+            "modelType": "DataSpecificationIec61360",
+            "preferredName": [
+              {
+                "language": "en",
+                "text": "length"
+              }
+            ],
+            "definition": [
+              {
+                "language": "en",
+                "text": "Overall length of the tool."
+              }
+            ],
+            "unit": "m",
+            "dataType": "REAL_MEASURE"
+          }
+        }
+      ]
+    },
+    {
+      "modelType": "ConceptDescription",
+      "id": "urn:example:cd:Material",
+      "idShort": "Material",
+      "embeddedDataSpecifications": [
+        {
+          "dataSpecification": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://admin-shell.io/DataSpecificationTemplates/DataSpecificationIEC61360/3/0"
+              }
+            ]
+          },
+          "dataSpecificationContent": {
+            "modelType": "DataSpecificationIec61360",
+            "preferredName": [
+              {
+                "language": "en",
+                "text": "material"
+              }
+            ],
+            "dataType": "STRING"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+classdiagram X {
+  class A {
+    Unknown u;
+  }
+}

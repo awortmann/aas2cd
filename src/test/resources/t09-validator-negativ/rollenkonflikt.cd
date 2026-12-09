@@ -1,0 +1,7 @@
+classdiagram X {
+  class A {
+    String b;
+  }
+  class B;
+  composition A -> (b) B [1];
+}
