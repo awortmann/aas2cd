@@ -13,7 +13,7 @@
     <maven.compiler.release>17</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <monticore.version>7.9.0</monticore.version>
-    <aas4j.version>1.0.5</aas4j.version>
+    <aas4j.version>3.0.1</aas4j.version>
     <jackson.version>2.20.1</jackson.version>
     <!-- PMD rule set: the quality gate by default; -Dpmd.ruleset=config/pmd/measure.xml to measure -->
     <jacoco.version>0.8.13</jacoco.version>
