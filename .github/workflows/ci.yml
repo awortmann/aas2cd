@@ -25,7 +25,7 @@ jobs:
         # MontiCore 7.9 is compiled for Java 21, hence 21 is the minimum; 25 is the current LTS
         java: [21, 25]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-java@v4
         with:
