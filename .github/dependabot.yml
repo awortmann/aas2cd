@@ -1,8 +1,19 @@
 # Weekly update pull requests for Maven dependencies and GitHub Actions.
 version: 2
+
+registries:
+  # MontiCore (cd4analysis, class2mc) is only published in the SE Nexus of RWTH Aachen. Dependabot
+  # blocks every host that is not declared here ("egress not allowlisted"). The repository is
+  # public, hence no credentials.
+  rwth-se-nexus:
+    type: maven-repository
+    url: https://nexus.se.rwth-aachen.de/content/groups/public
+
 updates:
   - package-ecosystem: maven
     directory: /
+    registries:
+      - rwth-se-nexus
     schedule:
       interval: weekly
     ignore:
