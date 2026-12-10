@@ -5,10 +5,16 @@ import de.wortmann.aas2cd.model.CdModel.Association;
 import de.wortmann.aas2cd.model.CdModel.Attribute;
 import de.wortmann.aas2cd.model.CdModel.Card;
 import de.wortmann.aas2cd.model.OdModel;
+import de.wortmann.aas2cd.model.OdModel.Absent;
+import de.wortmann.aas2cd.model.OdModel.ListValue;
+import de.wortmann.aas2cd.model.OdModel.ObjectValue;
 import de.wortmann.aas2cd.model.OdModel.OdAttribute;
 import de.wortmann.aas2cd.model.OdModel.OdLink;
 import de.wortmann.aas2cd.model.OdModel.OdObject;
+import de.wortmann.aas2cd.model.OdModel.Value;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.List;
 
 /**
@@ -18,11 +24,14 @@ import java.util.List;
  * <ul>
  *   <li>every attribute of an object exists in its class,</li>
  *   <li>mandatory attributes (multiplicity {@code 1}) have a value,</li>
+ *   <li>list values are nested as deep as the attribute's type, and objects in them have the
+ *       innermost type of the attribute,</li>
  *   <li>every link instantiates an association of the source's class to the target's class,</li>
  *   <li>the number of links per role respects the multiplicity of the association.</li>
  * </ul>
  *
- * <p>Value types are checked when the values are created ({@link ObjectDiagramBuilder}).
+ * <p>Objects inside attribute values (items of nested lists) are checked like the other
+ * objects. Literal types are checked when the values are created ({@link ObjectDiagramBuilder}).
  * Violations are reported as notes of the object diagram.
  */
 final class OdConformance {
@@ -43,9 +52,17 @@ final class OdConformance {
 
   /** Checks all objects and links. */
   void check() {
-    for (OdObject o : od.objects) {
+    Deque<OdObject> pending = new ArrayDeque<>(od.objects);
+    while (!pending.isEmpty()) {
+      OdObject o = pending.poll();
       checkAttributes(o);
       checkLinkCounts(o);
+      for (OdAttribute value : o.attributes) {
+        Attribute a = o.type.attributes.get(value.name());
+        if (a != null) {
+          checkValue(o, a, value.value(), listDepth(a.type()), pending);
+        }
+      }
     }
     for (OdLink link : od.links) {
       boolean typed = associations(link.source()).stream().anyMatch(a ->
@@ -70,6 +87,50 @@ final class OdConformance {
         od.warn(o.name + ": mandatory attribute " + a.name + " has no value");
       }
     }
+  }
+
+  /**
+   * A value against the attribute's type: lists as deep as {@code depth}, objects at the
+   * innermost level of the innermost type. Objects found are added to {@code pending}, to be
+   * checked in turn.
+   */
+  private void checkValue(OdObject o, Attribute a, Value value, int depth,
+      Deque<OdObject> pending) {
+    String where = o.name + "." + a.name;
+    if (value instanceof ListValue list) {
+      if (depth == 0) {
+        od.warn(where + ": list value for type " + a.type());
+        return;
+      }
+      list.items().forEach(item -> checkValue(o, a, item, depth - 1, pending));
+    } else if (depth > 0 && !(value instanceof Absent)) {
+      od.warn(where + ": single value for type " + a.type());
+    } else if (value instanceof ObjectValue object) {
+      String innermost = innermostType(a.type());
+      if (!object.object().type.name.equals(innermost)) {
+        od.warn(where + ": object of class " + object.object().type.name + " for type "
+            + a.type());
+      }
+      pending.add(object.object());
+    }
+  }
+
+  /** Number of {@code List<...>} around the innermost type. */
+  private static int listDepth(String type) {
+    int depth = 0;
+    for (String t = type; t.startsWith("List<"); t = t.substring("List<".length())) {
+      depth++;
+    }
+    return depth;
+  }
+
+  /** The type inside all {@code List<...>} and {@code Optional<...>}. */
+  private static String innermostType(String type) {
+    String t = type;
+    while (t.startsWith("List<") || t.startsWith("Optional<")) {
+      t = t.substring(t.indexOf('<') + 1, t.length() - 1);
+    }
+    return t;
   }
 
   /** Links per role within the multiplicity of the association. */

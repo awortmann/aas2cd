@@ -9,8 +9,6 @@ der [README](README.md), die Abdeckung der Tests in
 - [ ] **Vererbung.** Erweiterte Templates (eigene Elemente zusätzlich zu einem IDTA-Template)
   werden mit dem Template zusammengeführt. Alternativ: `extends` zwischen Template-Klasse und
   erweiterter Klasse, sowie `derivedFrom` von Shells als Vererbung zwischen Shell-Klassen.
-- [ ] **Objektdiagramme vervollständigen.** Werte von Operationen und Events sowie Listen von
-  Collections in Listen fehlen im Objektdiagramm.
 
 ## 2. Übersetzung: bisher ungenutzte Angaben
 
@@ -62,7 +60,7 @@ der [README](README.md), die Abdeckung der Tests in
 - [ ] **Weitere Prüfungen.** Checkstyle (Formatierung), SpotBugs (Fehlermuster im Bytecode),
   CodeQL (Sicherheit).
 - [ ] **Release.** Versionierung, ausführbares Jar als GitHub-Release, ggf. Maven Central.
-- [ ] **Unit-Tests pro Klasse.** Bisher prüfen die 32 Testfälle die Übersetzung end-to-end; für
+- [ ] **Unit-Tests pro Klasse.** Bisher prüfen die 33 Testfälle die Übersetzung end-to-end; für
   `Naming`, `Qualifiers`, `ConceptDescriptions`, `CliArguments` und `PlantUmlPrinter` fehlen
   gezielte Unit-Tests.
 - [ ] **Kapselung im Zwischenmodell.** `Attribute`, `Association` und `CdClass` haben öffentliche,

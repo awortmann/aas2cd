@@ -68,7 +68,8 @@ final class ElementTranslator {
             ctx.compose(o, occ, structuredClass(e, p, idShort(e), null), idShort(e), c)),
         Map.entry("Capability", (o, occ, e, p, c) ->
             ctx.compose(o, occ, capabilityClass(e, p), idShort(e), c)),
-        Map.entry("BasicEventElement", (o, occ, e, p, c) -> event(o, occ, e, c)),
+        Map.entry("BasicEventElement", (o, occ, e, p, c) ->
+            ctx.compose(o, occ, eventClass(e, p), idShort(e), c)),
         Map.entry("SubmodelElementList", this::list),
         Map.entry("ReferenceElement", (o, occ, e, p, c) ->
             ctx.deferred().add(() -> reference(o, occ, e, c))),
@@ -201,18 +202,36 @@ final class ElementTranslator {
   }
 
   /**
-   * BasicEventElement: an attribute that documents the event. Its stereotypes carry the
-   * direction, state, observed element and message topic.
+   * BasicEventElement: class {@code <<event>>} composed into the owner. The stereotypes carry
+   * what the element states (direction, state, observed element, message topic); the
+   * attributes hold the state of an event at run time, which object diagrams fill in:
+   * {@code observed}, {@code direction} and {@code state} (mandatory), {@code messageTopic},
+   * {@code lastUpdate}, {@code minInterval} and {@code maxInterval}. Intervals are
+   * {@code xs:duration} values and stay strings.
    */
-  private void event(CdClass owner, int occ, JsonNode e, Card card) {
-    Attribute a = ctx.attribute(owner, occ, e, idShort(e), "String", card);
-    a.addStereotype(Stereotype.of("event"));
-    text(e, "direction").ifPresent(d -> a.addStereotype(Stereotype.of("direction", d)));
-    text(e, "state").ifPresent(s -> a.addStereotype(Stereotype.of("state", s)));
+  private CdClass eventClass(JsonNode e, String path) {
+    CdClass c = ctx.classFor(ctx.typeKey(e, TypeKey.path(path)), idShort(e),
+        ctx.parentNameOf(path));
+    c.addStereotype(Stereotype.of("event"));
+    text(e, "direction").ifPresent(d -> c.addStereotype(Stereotype.of("direction", d)));
+    text(e, "state").ifPresent(s -> c.addStereotype(Stereotype.of("state", s)));
     if (!e.path("observed").isMissingNode()) {
-      a.addStereotype(Stereotype.of("observed", describe(e.path("observed"))));
+      c.addStereotype(Stereotype.of("observed", describe(e.path("observed"))));
     }
-    text(e, "messageTopic").ifPresent(t -> a.addStereotype(Stereotype.of("messageTopic", t)));
+    text(e, "messageTopic").ifPresent(t -> c.addStereotype(Stereotype.of("messageTopic", t)));
+    ctx.annotateType(c, e);
+    ctx.register(path, c);
+    int occ = c.nextOccurrence();
+    ctx.attribute(c, occ, null, "observed", "String", Card.ONE);
+    ctx.attribute(c, occ, null, "direction",
+        ctx.sharedEnum("EventDirection", "input", "output").name, Card.ONE);
+    ctx.attribute(c, occ, null, "state", ctx.sharedEnum("EventState", "on", "off").name,
+        Card.ONE);
+    ctx.attribute(c, occ, null, "messageTopic", "String", Card.OPTIONAL);
+    ctx.attribute(c, occ, null, "lastUpdate", "Date", Card.OPTIONAL);
+    ctx.attribute(c, occ, null, "minInterval", "String", Card.OPTIONAL);
+    ctx.attribute(c, occ, null, "maxInterval", "String", Card.OPTIONAL);
+    return c;
   }
 
   /**

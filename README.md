@@ -88,7 +88,7 @@ auf stderr.
 | MultiLanguageProperty | Attribut vom Datentyp `MultiLanguageText { Map<String, String> texts; }`, der das AAS-Konzept benennt |
 | Range | zwei Attribute `<idShort>Min`, `<idShort>Max` (optional) |
 | File, Blob | `<<file>>`/`<<blob>> String` |
-| BasicEventElement | `<<event, direction="…", state="…", observed="…", messageTopic="…">> String` |
+| BasicEventElement | Klasse `<<event, direction="…", state="…", observed="…", messageTopic="…">>` mit Komposition vom Besitzer; Attribute für den Zustand zur Laufzeit: `observed`, `direction` (Enum `EventDirection`), `state` (Enum `EventState`), optional `messageTopic`, `lastUpdate` (`Date`), `minInterval`, `maxInterval` |
 | ReferenceElement (ModelReference, auflösbar) | gerichtete Assoziation `[*] Owner -> (idShort) Ziel [m]` |
 | ReferenceElement (extern / nicht auflösbar) | `<<reference>> String` |
 | RelationshipElement, AnnotatedRelationshipElement | `association <idShort> [*] First -> (idShort) Second [*]`, falls beide Enden auf Klassen auflösbar sind, sonst Kommentar + Hinweis; Annotationen werden nicht übersetzt (Hinweis) |
@@ -285,10 +285,19 @@ objectdiagram NameplateInstances {
 | Range | Werte von `<idShort>Min` und `<idShort>Max` |
 | File | Pfad als Zeichenkette; Blob als `...` (Inhalt weggelassen) |
 | SubmodelElementList von Werten | Liste `["a", "b"]` |
+| Liste von Listen | verschachtelte Liste `[ [1.0, 2.5], [] ]`, Werte im innersten Typ; Collections darin werden benannte Objekte `polygons_0_1:Point { … }` im Listenwert |
+| BasicEventElement | Objekt der Event-Klasse mit Komposition vom Besitzer: `observed`, `direction = EventDirection.OUTPUT`, `state`, `messageTopic`, `lastUpdate`, Intervalle |
+| Operation mit Variablenwerten | Kommentar am Objekt des Besitzers: `// startProgram(program = "P1", counter = 3) : accepted = true, counter = 3` (inoutput-Variablen auf beiden Seiten) |
 | auflösbares ReferenceElement, RelationshipElement | Link mit der Rolle der Assoziation |
 
 Elemente werden Attributen und Rollen über den Namen zugeordnet, ersatzweise über die semanticId
 (so werden in Instanzen umbenannte Template-Elemente gefunden).
+
+Datumswerte (`xs:date`, `xs:dateTime`) bleiben Zeichenketten. Datumsliterale gibt es in MontiCore
+nur in OD4Report; in OD4Development wäre `2022-01-01` die Rechnung 2022 − 1 − 1. Operationen
+erscheinen nur als Kommentar, weil ein Objektdiagramm Zustände zeigt und keine Aufrufe. Weil
+die Lexer-Regeln `[[` und `]]` als eigene Zeichen lesen, stehen verschachtelte Listen mit
+Leerzeichen in den Klammern.
 
 **Prüfung:** Das Objektdiagramm wird zweifach geprüft:
 
@@ -296,7 +305,8 @@ Elemente werden Attributen und Rollen über den Namen zugeordnet, ersatzweise ü
   Objekttypen existieren im Klassendiagramm, Links verweisen auf vorhandene Objekte.
 - aas2cd selbst, weil diese CoCos weder Attribute noch Rollen prüfen: Wert passt zum
   Attributtyp, Attribut existiert, Pflichtattribute (`1`) haben einen Wert, jeder Link gehört zu
-  einer Assoziation, die Multiplizitäten der Rollen stimmen. Verstöße erscheinen als Hinweis
+  einer Assoziation, die Multiplizitäten der Rollen stimmen, verschachtelte Listen sind so tief
+  wie der Attributtyp und enthalten Objekte des innersten Typs. Verstöße erscheinen als Hinweis
   (`note: object diagram: serviceRequest.quantity: value "abc" does not fit type int; kept as
   string`); nicht passende Werte bleiben als Zeichenkette erhalten oder werden weggelassen.
 
@@ -346,7 +356,9 @@ Packages: `de.wortmann.aas2cd` (Übersetzung) und `de.wortmann.aas2cd.model` (Zw
 | `EnumBuilder` | Wertelisten und `FormChoices` → Enums |
 | `InstanceChecker` | prüft Instanz-Submodelle gegen ihr Template und meldet Abweichungen |
 | `ObjectDiagramBuilder` | bildet die Instanzwerte auf Objekte und Links ab |
-| `OdConformance` | prüft das Objektdiagramm gegen die Klassen (Attribute, Pflichtwerte, Links, Multiplizitäten) |
+| `OdLiterals` | Schreibweise der Werte nach Attributtyp (Zahlen, Booleans, Enum-Konstanten, Zeichenketten) |
+| `OperationValues` | Variablenwerte von Operationen als Kommentar am Objekt |
+| `OdConformance` | prüft das Objektdiagramm gegen die Klassen (Attribute, Pflichtwerte, Schachtelung von Listen, Links, Multiplizitäten) |
 | `OdPrinter` | gibt das Objektdiagramm als OD4Development aus |
 | `OdValidator` | prüft das Objektdiagramm mit MontiCore (Parser, Symboltabelle, CoCos) |
 | `model.OdModel` | Zwischenmodell des Objektdiagramms |
@@ -396,8 +408,8 @@ auch nach fehlgeschlagenen Läufen gespeichert.
   V3.1-spezifischen Konstrukte enthalten (getestet am Digital Nameplate, T13).
 - ReferenceElements als Operationsparameter werden zu `String` und nicht zu Assoziationen
   aufgelöst.
-- Objektdiagramme enthalten keine Werte von Operationen und Events; Werte von Listen von
-  Collections in Listen werden nicht abgebildet.
+- Werte von Operationsvariablen stehen im Objektdiagramm nur als Kommentar. Das
+  `messageBroker` eines Events wird nicht übersetzt.
 - Relationen in Templates zeigen meist auf Platzhalter
   (`…/SMT/General/IntentionallyEmpty`). Sie bleiben deshalb Kommentare.
 - Annotationen von AnnotatedRelationshipElements werden nicht übersetzt (Hinweis).
@@ -406,7 +418,7 @@ auch nach fehlgeschlagenen Läufen gespeichert.
 
 ## Tests
 
-`mvn test` führt 32 Testfälle aus (T1 bis T32, 43 Testläufe). Getestet wird mit
+`mvn test` führt 33 Testfälle aus (T1 bis T33, 44 Testläufe). Getestet wird mit
 IDTA-Submodel-Templates als JSON, XML und AASX (Digital Nameplate 3.0.3 und 4.0, Contact
 Information 1.0.4, Hierarchical Structures/BoM 1.1.2, Time Series Data 1.1.3 mit Operationen)
 und mit selbst erstellten Modellen für die übrigen Regeln. Alle Ergebnisse werden mit MontiCore

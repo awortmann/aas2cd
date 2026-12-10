@@ -1,0 +1,121 @@
+package de.wortmann.aas2cd;
+
+import de.wortmann.aas2cd.model.CdModel;
+import de.wortmann.aas2cd.model.CdModel.Attribute;
+import de.wortmann.aas2cd.model.CdModel.CdEnum;
+import de.wortmann.aas2cd.model.OdModel.Literal;
+import de.wortmann.aas2cd.model.OdModel.Value;
+
+import java.math.BigDecimal;
+import java.util.Locale;
+import java.util.Optional;
+
+/**
+ * Values of AAS data elements in the notation of OD4Development, by the type of the attribute
+ * they belong to: numbers and booleans as literals, enum values as {@code Enum.CONSTANT},
+ * everything else as string. Dates stay strings, because OD4Development has no date literals
+ * ({@code 2022-01-01} would be a subtraction; date literals exist only in OD4Report).
+ */
+final class OdLiterals {
+
+  /** Not instantiable: static methods only. */
+  private OdLiterals() {
+  }
+
+  /**
+   * A value in the notation of a type.
+   *
+   * @param cd the class diagram, for the constants of enums
+   * @param type the attribute's innermost type ({@link #leafType})
+   * @param raw the AAS value
+   * @return the value, or empty if it does not fit the type
+   */
+  static Optional<Value> of(CdModel cd, String type, String raw) {
+    return switch (type) {
+      case "int", "long" -> number(raw, true).map(Literal::new);
+      case "double", "float" -> number(raw, false).map(Literal::new);
+      case "boolean" -> bool(raw).map(Literal::new);
+      case "String", "Date" -> Optional.of(quoted(raw));
+      default -> enumConstant(cd, type, raw);
+    };
+  }
+
+  /**
+   * The type of the innermost values of an attribute, without {@code List<...>} and with
+   * primitive types for boxed ones: {@code List<Double>} (in a list) yields {@code double}.
+   *
+   * @param a the attribute
+   * @return the innermost type
+   */
+  static String leafType(Attribute a) {
+    String type = a.baseType;
+    while (type.startsWith("List<") && type.endsWith(">")) {
+      type = type.substring("List<".length(), type.length() - 1);
+    }
+    return switch (type) {
+      case "Integer" -> "int";
+      case "Long" -> "long";
+      case "Double" -> "double";
+      case "Float" -> "float";
+      case "Boolean" -> "boolean";
+      default -> type;
+    };
+  }
+
+  /**
+   * A string literal.
+   *
+   * @param raw the text
+   * @return the text as escaped string literal
+   */
+  static Literal quoted(String raw) {
+    return new Literal(quotedText(raw));
+  }
+
+  /**
+   * A string literal with escaped quotes, backslashes and line breaks.
+   *
+   * @param raw the text
+   * @return the text in double quotes
+   */
+  static String quotedText(String raw) {
+    return "\"" + raw.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n")
+        .replace("\r", "") + "\"";
+  }
+
+  /**
+   * A number in the notation of MontiCore literals, which know neither a leading {@code +} nor
+   * exponents: {@code 2.5e1} becomes {@code 25}, {@code +3} becomes {@code 3}.
+   */
+  private static Optional<String> number(String raw, boolean integral) {
+    try {
+      BigDecimal value = new BigDecimal(raw.strip());
+      if (integral) {
+        return Optional.of(value.toBigIntegerExact().toString());
+      }
+      return Optional.of(value.toPlainString());
+    } catch (NumberFormatException | ArithmeticException e) {
+      return Optional.empty();
+    }
+  }
+
+  /** {@code true} or {@code false}; AAS also writes {@code 1} and {@code 0}. */
+  private static Optional<String> bool(String raw) {
+    return switch (raw.strip().toLowerCase(Locale.ROOT)) {
+      case "true", "1" -> Optional.of("true");
+      case "false", "0" -> Optional.of("false");
+      default -> Optional.empty();
+    };
+  }
+
+  /** {@code Enum.CONSTANT} for a value of an enum, if the type is an enum with that value. */
+  private static Optional<Value> enumConstant(CdModel cd, String enumName, String raw) {
+    for (CdEnum en : cd.enums()) {
+      if (en.name.equals(enumName)) {
+        return en.constants.entrySet().stream().filter(c -> c.getValue().equals(raw))
+            .findFirst().map(c -> new Literal(en.name + "." + c.getKey()));
+      }
+    }
+    return Optional.empty();
+  }
+}

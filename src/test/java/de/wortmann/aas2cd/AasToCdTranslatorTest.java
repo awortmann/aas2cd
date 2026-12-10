@@ -8,6 +8,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import de.wortmann.aas2cd.AasToCdTranslator.NamedEnvironment;
 import de.wortmann.aas2cd.model.CdModel;
 import de.wortmann.aas2cd.model.OdModel;
+import de.wortmann.aas2cd.model.OdModel.ListValue;
+import de.wortmann.aas2cd.model.OdModel.Literal;
+import de.wortmann.aas2cd.model.OdModel.ObjectValue;
+import de.wortmann.aas2cd.model.OdModel.OdAttribute;
+import de.wortmann.aas2cd.model.OdModel.OdObject;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
@@ -504,10 +509,16 @@ class AasToCdTranslatorTest {
     assertContains(cd, "association realizedBy [*] DrillingCapability -> (realizedBy) DrillSkill [*];");
     assertContains(cd, "association requires [*] DrillSkill -> (requires) DrillingCapability [*];");
     assertContains(cd, "Capabilities.Requires: annotations of relationship not translated");
-    // event
+    // event: class with the state of the event, composed into the owner
     assertContains(cd, "<<event, direction=\"output\", state=\"on\", "
         + "observed=\"urn:example:sm:caps/Drilling/MaxDepth\", "
-        + "messageTopic=\"machine/drilling/depth\">> String depthExceeded;");
+        + "messageTopic=\"machine/drilling/depth\">> class DepthExceeded {\n"
+        + "    String observed;\n    EventDirection direction;\n    EventState state;\n"
+        + "    Optional<String> messageTopic;\n    Optional<Date> lastUpdate;\n"
+        + "    Optional<String> minInterval;\n    Optional<String> maxInterval;\n  }");
+    assertContains(cd, "  enum EventDirection {\n    INPUT, OUTPUT;\n  }");
+    assertContains(cd, "  enum EventState {\n    ON, OFF;\n  }");
+    assertContains(cd, "composition Capabilities -> (depthExceeded) DepthExceeded [1];");
   }
 
   /** T23: lists of lists become nested lists. */
@@ -522,6 +533,17 @@ class AasToCdTranslatorTest {
     assertContains(cd, "    List<List<List<Integer>>> cube;");
     assertContains(cd, "    List<List<String>> unknown;");
     assertContains(cd, "Geometry.Unknown: inner list without example; item type String");
+
+    // instance values: nested list values, typed by the innermost type; collections in them
+    // become named objects inside the list value
+    String od = validObjectDiagram(translation("t23-listen-von-listen", "Lists",
+        "lists-instance.json"));
+    assertContains(od, "    matrix = [ [1.0, 2.5], [] ];");
+    assertContains(od, "    polygons = [ [polygons_0_0:Point {\n      x = 0;\n      y = 0;\n"
+        + "    }, polygons_0_1:Point {");
+    assertContains(od, "], [polygons_1_0:Point {\n      x = 5;");
+    assertContains(od, "    cube = [ [ [1, 2] ] ];");
+    assertFalse(od.contains("Notes:"), od);
   }
 
   /** T24: PlantUML rendering, directly and via the command line. */
@@ -889,6 +911,57 @@ class AasToCdTranslatorTest {
     // MontiCore rejects unknown types (negative test of the validator)
     assertFalse(OdValidator.validate("package p;\nimport Machine.*;\nobjectdiagram X {\n"
         + "  x:UnknownType {};\n}\n", Path.of("target", folder, "Machine")).isValid());
+  }
+
+  /**
+   * T33: operation values as comment of the owning object, events as objects with their state,
+   * and the check of nested list values.
+   */
+  @DisplayName("T33: Operationen und Events im Objektdiagramm")
+  @Test
+  void operationsAndEventsInObjectDiagram() throws IOException {
+    String folder = "t33-objektdiagramm-operation-event";
+    AasToCdTranslator.Translation drill = translation(folder, "Drill", "drill-instance.json");
+    String cd = CdPrinter.print(drill.classDiagram());
+    assertValid(cd);
+    assertContains(cd, "<<inout=\"Counter\">> StartProgramResult startProgram(String program, "
+        + "int counter);");
+    String od = validObjectDiagram(drill);
+    // operation: values of all variables, inoutput on both sides; no comment without values
+    assertContains(od, "  drill:Drill {\n"
+        + "    // startProgram(program = \"P1\", counter = 3) : accepted = true, counter = 3\n"
+        + "    speed = 1200;\n  };");
+    assertFalse(od.contains("reset("), od);
+    // event: object with its state, enum values as constants, date and duration as text
+    assertContains(od, "  speedChanged:SpeedChanged {\n"
+        + "    observed = \"urn:example:sm:drill/Speed\";\n"
+        + "    direction = EventDirection.OUTPUT;\n    state = EventState.ON;\n"
+        + "    messageTopic = \"drill/speed\";\n"
+        + "    lastUpdate = \"2026-12-10T08:15:00Z\";\n    minInterval = \"PT1S\";\n  };");
+    assertContains(od, "  composition drill -> (speedChanged) speedChanged;");
+
+    // conformance of nested lists: depth and object types (negative tests)
+    AasToCdTranslator.Translation lists = translation("t23-listen-von-listen", "Lists",
+        "lists-instance.json");
+    CdModel model = lists.classDiagram();
+    OdModel wrong = new OdModel("Wrong", "instances", model.name);
+    OdObject geometry = new OdObject("geometry", model.classByName("Geometry").orElseThrow());
+    OdObject notAPoint = new OdObject("p", model.classByName("Geometry").orElseThrow());
+    geometry.attributes.add(new OdAttribute("matrix",
+        new ListValue(List.of(new Literal("1.0")))));
+    geometry.attributes.add(new OdAttribute("polygons",
+        new ListValue(List.of(new ListValue(List.of(new ObjectValue(notAPoint)))))));
+    geometry.attributes.add(new OdAttribute("cube", new Literal("1")));
+    wrong.objects.add(geometry);
+    new OdConformance(wrong, model).check();
+    assertTrue(wrong.warnings.contains(
+        "geometry.matrix: single value for type List<List<Double>>"), wrong.warnings::toString);
+    assertTrue(wrong.warnings.contains(
+        "geometry.polygons: object of class Geometry for type List<List<Point>>"),
+        wrong.warnings::toString);
+    assertTrue(wrong.warnings.contains(
+        "geometry.cube: single value for type List<List<List<Integer>>>"),
+        wrong.warnings::toString);
   }
 
   /** T32: the command line writes the object diagram by default next to the class diagram. */

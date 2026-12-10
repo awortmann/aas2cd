@@ -59,14 +59,21 @@ public final class OdPrinter {
     return out.toString();
   }
 
-  /** {@code name:Type { attribute = value; ... }}; anonymous objects without name. */
+  /**
+   * {@code name:Type { // comment  attribute = value; ... }}; anonymous objects without name.
+   * Comments are line comments at the start of the body.
+   */
   private static void printObject(StringBuilder out, OdObject o, String indent) {
     out.append(indent).append(o.name).append(':').append(o.type.name).append(" {");
-    if (o.attributes.isEmpty()) {
+    if (o.attributes.isEmpty() && o.comments.isEmpty()) {
       out.append('}');
       return;
     }
     out.append('\n');
+    for (String comment : o.comments) {
+      out.append(indent).append("  // ").append(comment.replaceAll("[\r\n]+", " "))
+          .append('\n');
+    }
     for (OdAttribute a : o.attributes) {
       out.append(indent).append("  ").append(a.name()).append(" = ")
           .append(value(a.value(), indent + "  ")).append(";\n");
@@ -74,13 +81,19 @@ public final class OdPrinter {
     out.append(indent).append('}');
   }
 
-  /** A value in OD4Development notation. */
+  /**
+   * A value in OD4Development notation. Lists that contain lists are printed with spaces inside
+   * the brackets, because the lexer reads {@code [[} and {@code ]]} as single tokens.
+   */
   private static String value(Value value, String indent) {
     return switch (value) {
       case Literal l -> l.text();
       case Absent a -> "...";
-      case ListValue l -> l.items().stream().map(v -> value(v, indent))
-          .collect(Collectors.joining(", ", "[", "]"));
+      case ListValue l -> {
+        boolean nested = l.items().stream().anyMatch(ListValue.class::isInstance);
+        yield l.items().stream().map(v -> value(v, indent))
+            .collect(Collectors.joining(", ", nested ? "[ " : "[", nested ? " ]" : "]"));
+      }
       case ObjectValue o -> {
         StringBuilder nested = new StringBuilder();
         printObject(nested, o.object(), indent);

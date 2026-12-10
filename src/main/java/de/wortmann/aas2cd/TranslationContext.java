@@ -12,6 +12,7 @@ import de.wortmann.aas2cd.model.CdModel.Association;
 import de.wortmann.aas2cd.model.CdModel.Attribute;
 import de.wortmann.aas2cd.model.CdModel.Card;
 import de.wortmann.aas2cd.model.CdModel.CdClass;
+import de.wortmann.aas2cd.model.CdModel.CdEnum;
 import de.wortmann.aas2cd.model.CdModel.Stereotype;
 import de.wortmann.aas2cd.model.TypeKey;
 
@@ -243,6 +244,27 @@ final class TranslationContext {
     c.attributes.put("texts", new Attribute(c.reserveMember("texts", "attr:texts"),
         "Map<String, String>", Card.ONE));
     return c;
+  }
+
+  /**
+   * An enum of fixed values that the AAS metamodel defines, shared by all elements that use
+   * it, e.g. {@code EventDirection} with {@code INPUT} and {@code OUTPUT}.
+   *
+   * @param name enum name
+   * @param values the AAS values, in order
+   * @return the enum, created on first use
+   */
+  CdEnum sharedEnum(String name, String... values) {
+    TypeKey key = TypeKey.builtin(name);
+    Optional<CdEnum> existing = cd.enumByKey(key);
+    if (existing.isPresent()) {
+      return existing.get();
+    }
+    CdEnum en = cd.createEnum(key, uniqueTypeName(name, null));
+    for (String value : values) {
+      en.constants.put(Naming.enumConstant(value), value);
+    }
+    return en;
   }
 
   // ---------------------------------------------------------------------------------------------

@@ -14,6 +14,10 @@ sind, wird deshalb ein Attribut `List<List<T>>`. Der Elementtyp `T` wird rekursi
 Fehlt einer inneren Liste ein Beispielelement, wird `String` angenommen, und es gibt einen
 Hinweis.
 
+Mit der Instanz-Variante prüft der Test auch die Werte im Objektdiagramm: verschachtelte
+Listenwerte im innersten Typ, und Collections in inneren Listen als benannte Objekte im
+Listenwert.
+
 Der Test prüft außerdem die Benennung von Listenelement-Klassen ohne Concept Description. Ist die
 letzte Silbe der semanticId ein Bezeichner, wird die Klasse danach benannt, hier `Point` aus
 `urn:example:cd:Point`.
@@ -29,6 +33,9 @@ letzte Silbe der semanticId ein Bezeichner, wird die Klasse danach benannt, hier
 | `Cube` | Liste von Listen von Listen von `xs:int` |
 | `Unknown` | Liste von Listen ohne Beispielelement |
 
+`lists-instance.json` (selbst erstellt) ist dasselbe Submodel mit `kind = Instance` und Werten:
+`Matrix` = [[1.0, 2.5], []], `Polygons` = [[(0, 0), (1, 0)], [(5, 5)]], `Cube` = [[[1, 2]]].
+
 ## Erwartung
 
 | Fall | erwartete CD4Code-Zeile |
@@ -39,3 +46,12 @@ letzte Silbe der semanticId ein Bezeichner, wird die Klasse danach benannt, hier
 | ohne Beispiel | `List<List<String>> unknown;` und der Hinweis `Geometry.Unknown: inner list without example; item type String` |
 
 Das Diagramm ist gültiges CD4Code.
+
+Objektdiagramm der Instanz (`lists-instance.json`), von MontiCore als gültig akzeptiert und
+ohne Hinweise der Konformitätsprüfung:
+
+| Fall | erwarteter Wert |
+|---|---|
+| zweistufig, primitiv | `matrix = [ [1.0, 2.5], [] ];` (Leerzeichen, weil `[[` und `]]` eigene Token sind) |
+| zweistufig, Collection | `polygons = [ [polygons_0_0:Point { x = 0; y = 0; }, polygons_0_1:Point { … }], [polygons_1_0:Point { x = 5; … }] ];` |
+| dreistufig | `cube = [ [ [1, 2] ] ];` |

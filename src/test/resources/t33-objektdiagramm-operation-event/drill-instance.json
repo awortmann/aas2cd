@@ -1,0 +1,87 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:drill",
+      "idShort": "Drill",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "Speed",
+          "valueType": "xs:double",
+          "value": "1200"
+        },
+        {
+          "modelType": "Operation",
+          "idShort": "StartProgram",
+          "inputVariables": [
+            {
+              "value": {
+                "modelType": "Property",
+                "idShort": "Program",
+                "valueType": "xs:string",
+                "value": "P1"
+              }
+            }
+          ],
+          "inoutputVariables": [
+            {
+              "value": {
+                "modelType": "Property",
+                "idShort": "Counter",
+                "valueType": "xs:int",
+                "value": "3"
+              }
+            }
+          ],
+          "outputVariables": [
+            {
+              "value": {
+                "modelType": "Property",
+                "idShort": "Accepted",
+                "valueType": "xs:boolean",
+                "value": "true"
+              }
+            }
+          ]
+        },
+        {
+          "modelType": "Operation",
+          "idShort": "Reset"
+        },
+        {
+          "modelType": "BasicEventElement",
+          "idShort": "SpeedChanged",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:cd:SpeedChanged"
+              }
+            ]
+          },
+          "observed": {
+            "type": "ModelReference",
+            "keys": [
+              {
+                "type": "Submodel",
+                "value": "urn:example:sm:drill"
+              },
+              {
+                "type": "Property",
+                "value": "Speed"
+              }
+            ]
+          },
+          "direction": "output",
+          "state": "on",
+          "messageTopic": "drill/speed",
+          "lastUpdate": "2026-12-10T08:15:00Z",
+          "minInterval": "PT1S"
+        }
+      ]
+    }
+  ]
+}

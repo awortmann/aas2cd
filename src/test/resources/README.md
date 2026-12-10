@@ -3,7 +3,7 @@
 Jeder Testfall hat einen eigenen Ordner mit seinen Eingabedateien und einer `README.md`, die
 Zweck, Eingabe, Ablauf und erwartetes Ergebnis beschreibt. Die Tests selbst stehen in
 [`AasToCdTranslatorTest`](../java/de/wortmann/aas2cd/AasToCdTranslatorTest.java).
-Ausführen mit `mvn test`. Die Testberichte zeigen die Kennungen T1 bis T32.
+Ausführen mit `mvn test`. Die Testberichte zeigen die Kennungen T1 bis T33.
 
 ## Prüfprinzip
 
@@ -47,8 +47,8 @@ identische Dateien nur einmal.
 | T19 | [t19-iec61360](t19-iec61360/README.md) | IEC 61360: Einheit, Datentyp, Definition | JSON |
 | T20 | [t20-wertelisten-enums](t20-wertelisten-enums/README.md) | Wertelisten und FormChoices werden Enums | JSON |
 | T21 | [t21-qualifier](t21-qualifier/README.md) | Qualifier als Stereotype, ignorierte Qualifier | JSON |
-| T22 | [t22-capability-event](t22-capability-event/README.md) | Capability, BasicEventElement, annotierte Relation | JSON |
-| T23 | [t23-listen-von-listen](t23-listen-von-listen/README.md) | Listen von Listen | JSON |
+| T22 | [t22-capability-event](t22-capability-event/README.md) | Capability, BasicEventElement als Klasse, annotierte Relation | JSON |
+| T23 | [t23-listen-von-listen](t23-listen-von-listen/README.md) | Listen von Listen, auch als Werte im Objektdiagramm | JSON |
 | T24 | [t24-plantuml](t24-plantuml/README.md) | PlantUML-Ausgabe und `--plantuml` | JSON |
 | T25 | [t25-translator-wiederverwendung](t25-translator-wiederverwendung/README.md) | ein Translator für mehrere Diagramme | JSON |
 | T26 | [t26-aasx-json-teil](t26-aasx-json-teil/README.md) | AASX-Pakete mit JSON- statt XML-Teil | AASX (JSON-Teil), JSON |
@@ -58,6 +58,7 @@ identische Dateien nur einmal.
 | T30 | [t30-template-instanz](t30-template-instanz/README.md) | Templates bestimmen den Typ, Instanzen werden geprüft | JSON |
 | T31 | [t31-objektdiagramm](t31-objektdiagramm/README.md) | Objektdiagramm der Instanzwerte, geprüft mit MontiCore und aas2cd | JSON |
 | T32 | [t32-objektdiagramm-cli](t32-objektdiagramm-cli/README.md) | Objektdiagramm auf der Kommandozeile (`--od`, `--no-od`, Standard) | JSON |
+| T33 | [t33-objektdiagramm-operation-event](t33-objektdiagramm-operation-event/README.md) | Operationen als Kommentar, Events als Objekte, Konformität verschachtelter Listen | JSON |
 
 ## Nicht abgedeckt
 

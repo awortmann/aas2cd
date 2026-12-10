@@ -15,7 +15,6 @@ import de.wortmann.aas2cd.model.CdModel;
 import de.wortmann.aas2cd.model.CdModel.Association;
 import de.wortmann.aas2cd.model.CdModel.Attribute;
 import de.wortmann.aas2cd.model.CdModel.CdClass;
-import de.wortmann.aas2cd.model.CdModel.CdEnum;
 import de.wortmann.aas2cd.model.CdModel.Stereotype;
 import de.wortmann.aas2cd.model.OdModel;
 import de.wortmann.aas2cd.model.OdModel.Absent;
@@ -28,12 +27,10 @@ import de.wortmann.aas2cd.model.OdModel.OdObject;
 import de.wortmann.aas2cd.model.OdModel.Value;
 import de.wortmann.aas2cd.model.TypeKey;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -45,15 +42,22 @@ import java.util.stream.Collectors;
  *
  * <p>Instance submodels ({@code kind = Instance} or without {@code kind}) become objects; their
  * collections, entities, capabilities and list items become linked objects, data elements
- * attribute values. Shells that reference instance submodels become objects linked to them;
- * resolvable references and relationships become links. Template submodels are ignored, also
- * their example values.
+ * attribute values. Items of lists of lists become values of nested lists; collections there
+ * become named objects inside the list value, so that links can point to them. Events become
+ * linked objects with their state; the variable values of operations become a comment of the
+ * owning object, as objects have no invocations. Shells that reference instance submodels
+ * become objects linked to them; resolvable references and relationships become links.
+ * Template submodels are ignored, also their example values.
  *
  * <p>Elements are matched to attributes and roles of the class by name, else by semanticId, so
  * that elements renamed in an instance ({@code EditIdShort}) are found. Values that have no
  * place in the class are omitted and reported.
  */
 final class ObjectDiagramBuilder {
+
+  /** Element types whose value becomes an attribute value. */
+  private static final Set<String> DATA_ELEMENTS =
+      Set.of("Property", "MultiLanguageProperty", "Range", "File", "Blob");
 
   private final TranslationContext ctx;
   private final CdModel cd;
@@ -85,14 +89,21 @@ final class ObjectDiagramBuilder {
         && hasValues(submodel.path("submodelElements"));
   }
 
-  /** Whether any of the elements (recursively) carries a value. */
-  private static boolean hasValues(JsonNode elements) {
+  /**
+   * Whether any of the elements (recursively) carries a value.
+   *
+   * @param elements submodel elements
+   * @return true if one of them, or of their children, has a value
+   */
+  static boolean hasValues(JsonNode elements) {
     for (JsonNode e : elements) {
       JsonNode value = e.path("value");
       boolean data = switch (modelType(e)) {
         case "Property", "File", "Blob" -> !value.asText("").isEmpty();
         case "MultiLanguageProperty" -> !value.isEmpty();
         case "Range" -> e.hasNonNull("min") || e.hasNonNull("max");
+        case "BasicEventElement" -> true;
+        case "Operation" -> !OperationValues.call(e).isEmpty();
         default -> false;
       };
       if (data || hasValues(value.isArray() ? value : e.path("statements"))) {
@@ -140,16 +151,20 @@ final class ObjectDiagramBuilder {
     return Optional.of(od);
   }
 
-  /** A named object with a unique name derived from the hint. */
+  /** A named object of the diagram with a unique name derived from the hint. */
   private OdObject object(String nameHint, CdClass type) {
-    String base = memberName(nameHint);
+    OdObject o = new OdObject(uniqueName(memberName(nameHint)), type);
+    od.objects.add(o);
+    return o;
+  }
+
+  /** {@code base}, else {@code base2}, {@code base3}, ...: an object name not used yet. */
+  private String uniqueName(String base) {
     String name = base;
     for (int i = 2; !usedNames.add(name); i++) {
       name = base + i;
     }
-    OdObject o = new OdObject(name, type);
-    od.objects.add(o);
-    return o;
+    return name;
   }
 
   /**
@@ -198,18 +213,26 @@ final class ObjectDiagramBuilder {
 
   /** Dispatches one element: data elements, child objects, lists, references, relationships. */
   private void element(OdObject owner, JsonNode e, String idShort, String path) {
+    if (DATA_ELEMENTS.contains(modelType(e))) {
+      dataElement(owner, e, idShort);
+      return;
+    }
     switch (modelType(e)) {
-      case "Property", "MultiLanguageProperty", "Range", "File", "Blob" ->
-          dataElement(owner, e, idShort);
       case "SubmodelElementCollection", "Entity", "Capability" ->
           child(owner, e, idShort, path, idShort);
       case "SubmodelElementList" -> list(owner, e, idShort, path);
       case "ReferenceElement" -> deferred.add(() -> reference(owner, e, idShort));
       case "RelationshipElement", "AnnotatedRelationshipElement" ->
           deferred.add(() -> relationship(e, idShort));
-      default -> {
-        // operations and events carry no values
+      case "BasicEventElement" -> event(owner, e, idShort, path);
+      case "Operation" -> {
+        String call = OperationValues.call(e);
+        if (!call.isEmpty()) {
+          owner.comments.add(call);
+        }
       }
+      default -> od.warn(where(owner, memberName(idShort)) + ": element of type "
+          + modelType(e) + " omitted");
     }
   }
 
@@ -247,19 +270,50 @@ final class ObjectDiagramBuilder {
 
   /** Collection, entity or capability: linked child object with its own values. */
   private void child(OdObject owner, JsonNode e, String idShort, String path, String role) {
+    part(owner, e, idShort, path, role).ifPresent(child -> fillStructured(child, e, path));
+  }
+
+  /** The values of a collection, entity or capability object. */
+  private void fillStructured(OdObject o, JsonNode e, String path) {
+    if ("Entity".equals(modelType(e))) {
+      text(e, "globalAssetId").ifPresent(v -> attribute(o, e, "globalAssetId")
+          .ifPresent(a -> set(o, a, quoted(v))));
+      fill(o, e.path("statements"), path);
+    } else {
+      fill(o, e.path("value"), path);
+    }
+  }
+
+  /** An object linked to the owner by the composition for the element, if the class has one. */
+  private Optional<OdObject> part(OdObject owner, JsonNode e, String name, String path,
+      String role) {
     Optional<Association> composition = composition(owner, e, role);
     if (composition.isEmpty()) {
-      return;
+      return Optional.empty();
     }
-    OdObject child = object(idShort, composition.get().right);
-    objectAt.put(path, child);
-    od.links.add(new OdLink(true, owner, composition.get().rightRole, child));
-    if ("Entity".equals(modelType(e))) {
-      text(e, "globalAssetId").ifPresent(v -> attribute(child, e, "globalAssetId")
-          .ifPresent(a -> set(child, a, quoted(v))));
-      fill(child, e.path("statements"), path);
-    } else {
-      fill(child, e.path("value"), path);
+    OdObject part = object(name, composition.get().right);
+    objectAt.put(path, part);
+    od.links.add(new OdLink(true, owner, composition.get().rightRole, part));
+    return Optional.of(part);
+  }
+
+  /** Event: linked object with the state of the event (the attributes of its event class). */
+  private void event(OdObject owner, JsonNode e, String idShort, String path) {
+    part(owner, e, idShort, path, idShort).ifPresent(event -> {
+      if (!e.path("observed").isMissingNode()) {
+        eventValue(event, "observed", describe(e.path("observed")));
+      }
+      for (String field : List.of("direction", "state", "messageTopic", "lastUpdate",
+          "minInterval", "maxInterval")) {
+        text(e, field).ifPresent(v -> eventValue(event, field, v));
+      }
+    });
+  }
+
+  private void eventValue(OdObject event, String attribute, String raw) {
+    Attribute a = event.type.attributes.get(attribute);
+    if (a != null) {
+      set(event, a, literal(event, a, raw));
     }
   }
 
@@ -273,7 +327,8 @@ final class ObjectDiagramBuilder {
         child(owner, withListSemantics(list, items.get(i)), itemName, childPath(path, i), idShort);
       }
     } else if (!items.isEmpty()) {
-      attribute(owner, list, idShort).ifPresent(a -> set(owner, a, listValue(owner, a, items)));
+      attribute(owner, list, idShort).ifPresent(a ->
+          set(owner, a, listValue(owner, a, items, path, a.name)));
     }
   }
 
@@ -287,10 +342,23 @@ final class ObjectDiagramBuilder {
     return copy;
   }
 
-  /** Values of the items of a list of data elements (or of lists of them). */
-  private ListValue listValue(OdObject owner, Attribute a, JsonNode items) {
+  /**
+   * Values of the items of a list of data elements, or of a list of lists. Collections and
+   * entities in nested lists become objects named {@code <attribute>_<i>_<j>}, typed by the
+   * innermost type of the attribute; they are registered under their element path, so that
+   * references and relationships can link them.
+   *
+   * @param owner the object whose attribute receives the value
+   * @param a the attribute
+   * @param items the items of the list
+   * @param path element path of the list
+   * @param nameBase name prefix for objects in the list
+   */
+  private ListValue listValue(OdObject owner, Attribute a, JsonNode items, String path,
+      String nameBase) {
     List<Value> values = new ArrayList<>();
-    for (JsonNode item : items) {
+    for (int i = 0; i < items.size(); i++) {
+      JsonNode item = items.get(i);
       switch (modelType(item)) {
         case "Property", "File" -> text(item, "value")
             .ifPresent(v -> values.add(literal(owner, a, v)));
@@ -299,12 +367,31 @@ final class ObjectDiagramBuilder {
             values.add(multiLanguageText(item.path("value")));
           }
         }
-        case "SubmodelElementList" -> values.add(listValue(owner, a, item.path("value")));
+        case "SubmodelElementList" -> values.add(listValue(owner, a, item.path("value"),
+            childPath(path, i), nameBase + "_" + i));
+        case "SubmodelElementCollection", "Entity" ->
+            listItemObject(owner, a, item, childPath(path, i), nameBase + "_" + i)
+                .ifPresent(values::add);
         default -> od.warn(where(owner, a.name) + ": list item of type " + modelType(item)
             + " omitted");
       }
     }
     return new ListValue(values);
+  }
+
+  /** A named object for a collection or entity in a nested list, with its own values. */
+  private Optional<Value> listItemObject(OdObject owner, Attribute a, JsonNode item,
+      String path, String name) {
+    Optional<CdClass> type = cd.classByName(OdLiterals.leafType(a));
+    if (type.isEmpty()) {
+      od.warn(where(owner, a.name) + ": type " + OdLiterals.leafType(a) + " is no class; "
+          + modelType(item) + " omitted");
+      return Optional.empty();
+    }
+    OdObject o = new OdObject(uniqueName(name), type.get());
+    objectAt.put(path, o);
+    fillStructured(o, item, path);
+    return Optional.of(new ObjectValue(o));
   }
 
   // ---------------------------------------------------------------------------------------------
@@ -414,84 +501,33 @@ final class ObjectDiagramBuilder {
    * to {@code MultiLanguageText} attributes, plain values to all others.
    */
   private boolean fits(OdObject owner, Attribute a, boolean multiLanguage) {
-    boolean textAttribute = multiLanguageTextClass().map(c -> c.name.equals(a.baseType))
+    String type = OdLiterals.leafType(a);
+    boolean textAttribute = multiLanguageTextClass().map(c -> c.name.equals(type))
         .orElse(false);
     if (multiLanguage != textAttribute) {
       od.warn(where(owner, a.name) + ": a " + (multiLanguage ? "multi-language" : "plain")
-          + " value does not fit type " + a.baseType + "; value omitted");
+          + " value does not fit type " + type + "; value omitted");
       return false;
     }
     return true;
   }
 
   /**
-   * A value in the notation of the attribute's type: numbers and booleans as literals, enum
-   * values as {@code Enum.CONSTANT}, everything else as string. Values that do not fit the type
-   * are kept as string and reported.
+   * A value in the notation of the attribute's (innermost) type ({@link OdLiterals}); a value
+   * that does not fit the type is kept as string and reported.
    */
   private Value literal(OdObject owner, Attribute a, String raw) {
-    String type = a.baseType;
-    switch (type) {
-      case "int", "long", "double", "float" -> {
-        Optional<String> number = number(raw, "int".equals(type) || "long".equals(type));
-        if (number.isPresent()) {
-          return new Literal(number.get());
-        }
-      }
-      case "boolean" -> {
-        String b = raw.strip().toLowerCase(Locale.ROOT);
-        if ("true".equals(b) || "1".equals(b)) {
-          return new Literal("true");
-        }
-        if ("false".equals(b) || "0".equals(b)) {
-          return new Literal("false");
-        }
-      }
-      case "String", "Date" -> {
-        return quoted(raw);
-      }
-      default -> {
-        Optional<Value> constant = enumConstant(type, raw);
-        if (constant.isPresent()) {
-          return constant.get();
-        }
-      }
-    }
-    od.warn(where(owner, a.name) + ": value \"" + raw + "\" does not fit type " + type
-        + "; kept as string");
-    return quoted(raw);
-  }
-
-  /**
-   * A number in the notation of MontiCore literals, which know neither a leading {@code +} nor
-   * exponents: {@code 2.5e1} becomes {@code 25}, {@code +3} becomes {@code 3}.
-   */
-  private static Optional<String> number(String raw, boolean integral) {
-    try {
-      BigDecimal value = new BigDecimal(raw.strip());
-      if (integral) {
-        return Optional.of(value.toBigIntegerExact().toString());
-      }
-      return Optional.of(value.toPlainString());
-    } catch (NumberFormatException | ArithmeticException e) {
-      return Optional.empty();
-    }
+    String type = OdLiterals.leafType(a);
+    return OdLiterals.of(cd, type, raw).orElseGet(() -> {
+      od.warn(where(owner, a.name) + ": value \"" + raw + "\" does not fit type " + type
+          + "; kept as string");
+      return quoted(raw);
+    });
   }
 
   /** {@code object.member}, to locate a note. */
   private static String where(OdObject owner, String member) {
     return owner.name + "." + member;
-  }
-
-  /** {@code Enum.CONSTANT} for a value of an enum, if the type is an enum with that value. */
-  private Optional<Value> enumConstant(String enumName, String raw) {
-    for (CdEnum en : cd.enums()) {
-      if (en.name.equals(enumName)) {
-        return en.constants.entrySet().stream().filter(c -> c.getValue().equals(raw))
-            .findFirst().map(c -> new Literal(en.name + "." + c.getKey()));
-      }
-    }
-    return Optional.empty();
   }
 
   /**
@@ -506,18 +542,15 @@ final class ObjectDiagramBuilder {
   private Value multiLanguageText(JsonNode langStrings) {
     OdObject texts = new OdObject("", multiLanguageTextClass().orElseThrow());
     String map = AasJson.langStrings(langStrings).entrySet().stream()
-        .map(t -> quotedText(t.getKey()) + " -> " + quotedText(t.getValue()))
+        .map(t -> OdLiterals.quotedText(t.getKey()) + " -> "
+            + OdLiterals.quotedText(t.getValue()))
         .collect(Collectors.joining(", ", "[", "]"));
     texts.attributes.add(new OdAttribute("texts", new Literal(map)));
     return new ObjectValue(texts);
   }
 
   private static Literal quoted(String raw) {
-    return new Literal(quotedText(raw));
+    return OdLiterals.quoted(raw);
   }
 
-  private static String quotedText(String raw) {
-    return "\"" + raw.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n")
-        .replace("\r", "") + "\"";
-  }
 }

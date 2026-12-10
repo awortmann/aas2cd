@@ -46,7 +46,10 @@ public final class OdModel {
    */
   public record OdAttribute(String name, Value value) {}
 
-  /** An object; anonymous if it is used as attribute value. */
+  /**
+   * An object: an element of the diagram, or an attribute value (anonymous, or named if links
+   * may point to it, as items of nested lists).
+   */
   public static final class OdObject {
     /** Object name, unique in the diagram ({@code ""} for anonymous objects). */
     public final String name;
@@ -54,6 +57,8 @@ public final class OdModel {
     public final CdClass type;
     /** Attributes with values, in order. */
     public final List<OdAttribute> attributes = new ArrayList<>();
+    /** Comments printed as first lines of the object body, e.g. operation values. */
+    public final List<String> comments = new ArrayList<>();
 
     /**
      * Creates an object.
