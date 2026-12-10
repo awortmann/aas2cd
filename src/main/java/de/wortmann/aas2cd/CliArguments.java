@@ -70,25 +70,25 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
 
   /** Options without value and their effect. */
   private static final Map<String, Consumer<Builder>> FLAGS = Map.of(
-      "--no-shells", b -> b.shells = false,
-      "--no-semantic-ids", b -> b.semanticIds = false,
-      "--no-merge", b -> b.merge = false,
-      "--no-documentation", b -> b.documentation = false,
+      "--no-shells", b -> { b.shells = false; },
+      "--no-semantic-ids", b -> { b.semanticIds = false; },
+      "--no-merge", b -> { b.merge = false; },
+      "--no-documentation", b -> { b.documentation = false; },
       // former name of --no-documentation, kept for compatibility
-      "--no-concept-descriptions", b -> b.documentation = false,
-      "--no-validate", b -> b.validate = false,
-      "--plantuml-detail", b -> b.detail = PlantUmlPrinter.Detail.DETAILED);
+      "--no-concept-descriptions", b -> { b.documentation = false; },
+      "--no-validate", b -> { b.validate = false; },
+      "--plantuml-detail", b -> { b.detail = PlantUmlPrinter.Detail.DETAILED; });
 
   /** Options with a value and their effect. */
   private static final Map<String, BiConsumer<Builder, String>> VALUED = Map.of(
-      "-o", (b, v) -> b.output = Path.of(v),
-      "--output", (b, v) -> b.output = Path.of(v),
-      "--plantuml", (b, v) -> b.plantUml = Path.of(v),
-      "--svg", (b, v) -> b.svg = Path.of(v),
-      "-n", (b, v) -> b.name = v,
-      "--name", (b, v) -> b.name = v,
-      "-p", (b, v) -> b.packageName = v,
-      "--package", (b, v) -> b.packageName = v);
+      "-o", (b, v) -> { b.output = Path.of(v); },
+      "--output", (b, v) -> { b.output = Path.of(v); },
+      "--plantuml", (b, v) -> { b.plantUml = Path.of(v); },
+      "--svg", (b, v) -> { b.svg = Path.of(v); },
+      "-n", (b, v) -> { b.name = v; },
+      "--name", (b, v) -> { b.name = v; },
+      "-p", (b, v) -> { b.packageName = v; },
+      "--package", (b, v) -> { b.packageName = v; });
 
   /**
    * Parses the command line.

@@ -100,7 +100,7 @@ final class ElementTranslator {
     c.addStereotype(Stereotype.of("submodel"));
     ctx.annotateType(c, sm);
     ctx.register(id, c);
-    members(c, ++c.occurrences, sm.path("submodelElements"), id);
+    members(c, c.nextOccurrence(), sm.path("submodelElements"), id);
   }
 
   /**
@@ -233,7 +233,7 @@ final class ElementTranslator {
     c.addStereotype(Stereotype.of(entity ? "entity" : "collection"));
     ctx.annotateType(c, e);
     ctx.register(path, c);
-    int occ = ++c.occurrences;
+    int occ = c.nextOccurrence();
     if (entity) {
       entityMembers(c, occ, e, path);
     } else {
@@ -266,7 +266,7 @@ final class ElementTranslator {
     c.addStereotype(Stereotype.of("capability"));
     ctx.annotateType(c, e);
     ctx.register(path, c);
-    c.occurrences++;
+    c.nextOccurrence();
     return c;
   }
 
