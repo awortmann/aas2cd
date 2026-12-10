@@ -360,6 +360,16 @@ public final class CdModel {
     }
 
     /**
+     * Starts the translation of a further AAS element merged into this class.
+     *
+     * @return the number of this occurrence, starting at 1
+     */
+    public int nextOccurrence() {
+      occurrences++;
+      return occurrences;
+    }
+
+    /**
      * Reserves a member name for the given identity. Returns the name to use: the preferred one
      * if it is free or already owned by the same identity, otherwise a numbered variant.
      *
@@ -369,9 +379,9 @@ public final class CdModel {
      */
     public String reserveMember(String preferred, String identity) {
       String candidate = preferred;
-      int i = 2;
-      while (members.containsKey(candidate) && !members.get(candidate).equals(identity)) {
-        candidate = preferred + i++;
+      for (int i = 2; members.containsKey(candidate) && !members.get(candidate).equals(identity);
+          i++) {
+        candidate = preferred + i;
       }
       members.put(candidate, identity);
       return candidate;

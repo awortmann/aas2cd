@@ -117,7 +117,7 @@ final class OperationTranslator {
     CdClass result = ctx.classFor(TypeKey.operationResult(owner.key, idShort),
         typeName(idShort) + "Result", owner.name);
     result.addStereotype(Stereotype.of("operationResult"));
-    int occ = ++result.occurrences;
+    int occ = result.nextOccurrence();
     for (JsonNode e : results) {
       elements.member(result, occ, e,
           childPath(childPath(path, "result"), text(e, "idShort").orElse("?")), Card.ONE);
