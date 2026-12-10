@@ -19,6 +19,13 @@ jobs:
   build:
     name: Build and check (JDK ${{ matrix.java }})
     runs-on: ubuntu-latest
+    env:
+      # Maven Central sometimes throttles shared runners with 429 "Too Many Requests":
+      # let the Maven resolver retry such responses more often and with longer pauses
+      MAVEN_ARGS: >-
+        -Daether.connector.http.retryHandler.count=6
+        -Daether.connector.http.retryHandler.interval=10000
+        -Daether.connector.http.retryHandler.serviceUnavailable=429,503
     strategy:
       fail-fast: false
       matrix:
@@ -32,8 +39,12 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.java }}
 
-      # .mvn/maven.config puts the local Maven repository into ./.m2
-      - uses: actions/cache@v6
+      # .mvn/maven.config puts the local Maven repository into ./.m2. Restore and save are
+      # separate steps, so that the cache is also saved when a later step fails; otherwise
+      # every run after a failure downloads everything from Maven Central again.
+      - name: Restore Maven repository
+        id: m2-cache
+        uses: actions/cache/restore@v6
         with:
           path: .m2/repository
           key: m2-${{ runner.os }}-${{ hashFiles('pom.xml') }}
@@ -45,9 +56,7 @@ jobs:
       - name: Javadoc (doclint, warnings fail)
         run: mvn -B javadoc:javadoc
 
-      # PMD 7.7 cannot read the class files of JDK 25 yet
       - name: PMD gate and copy-paste detection
-        if: matrix.java == 21
         run: mvn -B pmd:check pmd:cpd-check
 
       - name: Smoke test of the command line
@@ -67,6 +76,13 @@ jobs:
                     "${{ matrix.java }}", 100 * lc / (lc + lm), 100 * bc / (bc + bm) }' \
               target/site/jacoco/jacoco.csv >> "$GITHUB_STEP_SUMMARY"
           fi
+
+      - name: Save Maven repository
+        if: always() && steps.m2-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: .m2/repository
+          key: m2-${{ runner.os }}-${{ hashFiles('pom.xml') }}
 
       - name: Upload reports
         if: always()

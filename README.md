@@ -372,8 +372,8 @@ Prüfungen lässt den Lauf scheitern:
 |---|---|---|
 | Build und Tests | `mvn verify` | alle Testfälle; Testabdeckung mit JaCoCo mindestens 90 % der Zeilen und 75 % der Verzweigungen (gemessen: 94 % und 81 %) |
 | Javadoc | `mvn javadoc:javadoc` | Doclint: alle Klassen und Member, auch paketinterne, dokumentiert; jede Warnung ist ein Fehler |
-| PMD-Schranke (nur JDK 21) | `mvn pmd:check` | Regelsatz [`config/pmd/gate.xml`](config/pmd/gate.xml): zyklomatische Komplexität ≤ 15 pro Methode, kognitive ≤ 20, NPath ≤ 200, keine fehleranfälligen Muster und schlechten Praktiken |
-| Copy-Paste (nur JDK 21) | `mvn pmd:cpd-check` | keine duplizierten Codeblöcke (ab 100 Token) |
+| PMD-Schranke | `mvn pmd:check` | Regelsatz [`config/pmd/gate.xml`](config/pmd/gate.xml): zyklomatische Komplexität ≤ 15 pro Methode, kognitive ≤ 20, NPath ≤ 200, keine fehleranfälligen Muster und schlechten Praktiken |
+| Copy-Paste | `mvn pmd:cpd-check` | keine duplizierten Codeblöcke (ab 100 Token) |
 | Smoke-Test | `java -jar target/aas2cd-cli.jar …` | die CLI übersetzt ein IDTA-AASX-Paket in CD4Code und PlantUML |
 
 Die Zusammenfassung des Laufs zeigt die Testabdeckung. Die Berichte (JaCoCo, PMD, CPD, Surefire,
@@ -384,8 +384,11 @@ Versionen der Maven-Abhängigkeiten und der Actions.
 Zum Messen statt Prüfen berichtet
 `mvn pmd:pmd -Dpmd.ruleset=config/pmd/measure.xml` die Komplexität jeder Methode und
 Design-Smells nach `target/pmd.xml`; den Abdeckungsbericht schreibt `mvn verify` nach
-`target/site/jacoco/index.html`. PMD 7 läuft mit einem JDK bis Version 23 (die Klassendateien
-von JDK 25 kann es noch nicht lesen).
+`target/site/jacoco/index.html`.
+
+Gegen gelegentliche Drosselung durch Maven Central (429 „Too Many Requests“) wiederholt der
+Maven-Resolver in der CI solche Anfragen bis zu sechsmal mit Pausen, und der Maven-Cache wird
+auch nach fehlgeschlagenen Läufen gespeichert.
 
 ## Grenzen
 

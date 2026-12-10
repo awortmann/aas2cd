@@ -6,9 +6,11 @@ der [README](README.md), die Abdeckung der Tests in
 
 ## 1. Übersetzung: Werte und Instanzen
 
-- [ ] **Vererbung.** Instanzen und erweiterte Templates werden heute mit dem Template
-  zusammengeführt. Alternativ: `extends` zwischen Template-Klasse und erweiterter Klasse, sowie
-  `derivedFrom` von Shells als Vererbung zwischen Shell-Klassen.
+- [ ] **Vererbung.** Erweiterte Templates (eigene Elemente zusätzlich zu einem IDTA-Template)
+  werden mit dem Template zusammengeführt. Alternativ: `extends` zwischen Template-Klasse und
+  erweiterter Klasse, sowie `derivedFrom` von Shells als Vererbung zwischen Shell-Klassen.
+- [ ] **Objektdiagramme vervollständigen.** Werte von Operationen und Events sowie Listen von
+  Collections in Listen fehlen im Objektdiagramm.
 
 ## 2. Übersetzung: bisher ungenutzte Angaben
 
@@ -54,15 +56,13 @@ der [README](README.md), die Abdeckung der Tests in
 
 ## 5. Qualität und Betrieb
 
-- [ ] **`main` schützen.** Unter Settings → Branches festlegen, dass die CI-Jobs grün sein
-  müssen und Änderungen über Pull Requests laufen; erst dann erzwingt die CI die Qualität.
 - [ ] **PMD-Befunde im Pull Request.** PMD als SARIF ausgeben und mit
   `github/codeql-action/upload-sarif` hochladen, damit Befunde als Anmerkungen an den Zeilen
   erscheinen.
 - [ ] **Weitere Prüfungen.** Checkstyle (Formatierung), SpotBugs (Fehlermuster im Bytecode),
   CodeQL (Sicherheit).
 - [ ] **Release.** Versionierung, ausführbares Jar als GitHub-Release, ggf. Maven Central.
-- [ ] **Unit-Tests pro Klasse.** Bisher prüfen die 25 Testfälle die Übersetzung end-to-end; für
+- [ ] **Unit-Tests pro Klasse.** Bisher prüfen die 32 Testfälle die Übersetzung end-to-end; für
   `Naming`, `Qualifiers`, `ConceptDescriptions`, `CliArguments` und `PlantUmlPrinter` fehlen
   gezielte Unit-Tests.
 - [ ] **Kapselung im Zwischenmodell.** `Attribute`, `Association` und `CdClass` haben öffentliche,
@@ -71,7 +71,5 @@ der [README](README.md), die Abdeckung der Tests in
 - [ ] **Verbleibende PMD-Befunde.** „Too many methods“ bei `CdModel`, `TranslationContext`,
   `ElementTranslator` und `CdPrinter`; `CliArguments.parse` und `ElementTranslator.list` mit
   zyklomatischer Komplexität 13.
-- [ ] **PMD mit JDK 25.** PMD 7.7 liest die Klassendateien von JDK 25 nicht; auf eine neuere
-  PMD-Version aktualisieren, sobald verfügbar.
 - [ ] **Jar-Größe.** Das CLI-Jar ist durch Apache POI und AAS4J ca. 50 MB groß; nicht benötigte
   Abhängigkeiten ausschließen (shade `minimizeJar`, prüfen).
