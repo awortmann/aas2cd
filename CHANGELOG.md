@@ -7,7 +7,7 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-10
+## [0.1.0] - 2026-12-11
 
 Erste veröffentlichte Version.
 
