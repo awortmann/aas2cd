@@ -3,6 +3,7 @@ package de.wortmann.aas2cd;
 import de.se_rwth.commons.logging.Finding;
 import de.wortmann.aas2cd.AasToCdTranslator.NamedEnvironment;
 import de.wortmann.aas2cd.model.CdModel;
+import de.wortmann.aas2cd.model.OdModel;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -46,8 +47,14 @@ public final class Aas2CdCli {
             --no-shells             omit classes for the asset administration shells
             --no-semantic-ids       omit <<semanticId="...">> stereotypes
             --no-merge              do not merge elements with equal semanticId into one class
+            --merge-instances       merge instance submodels into their template's class
+                                    instead of checking them against the template
             --no-documentation      omit descriptions, display names and IEC 61360
                                     information (unit, data type, definition)
+            --od <file>             write the object diagram with the instance values to
+                                    <file> (default: next to -o, Name.od, if the input
+                                    contains instance values)
+            --no-od                 never write an object diagram
             --no-validate           skip MontiCore validation
         -h, --help                  show this help
       """;
@@ -91,14 +98,68 @@ public final class Aas2CdCli {
       System.err.println("error: " + e.getMessage());
       return INPUT_ERROR;
     }
-    CdModel cd = new AasToCdTranslator(arguments.options())
-        .translate(arguments.diagramName(), environments);
-    cd.packageName = arguments.packageName();
+    AasToCdTranslator.Translation translation = new AasToCdTranslator(arguments.options())
+        .translateAll(arguments.diagramName(), arguments.packageName(), environments);
+    CdModel cd = translation.classDiagram();
     String text = CdPrinter.print(cd);
     cd.warnings.forEach(w -> System.err.println("note: " + w));
     boolean valid = !arguments.validate() || validate(text);
     writeOutputs(arguments, cd, text);
+    if (translation.objectDiagram().isPresent()) {
+      valid &= writeObjectDiagram(arguments, cd, text, translation.objectDiagram().get());
+    } else if (arguments.outputs().od() != null) {
+      System.err.println("note: no instance values, no object diagram written");
+    }
     return valid ? OK : INVALID;
+  }
+
+  /**
+   * Writes the object diagram (by default next to the class diagram, {@code Name.od}) and the
+   * class diagram's symbol file it imports, and validates it.
+   *
+   * @return false if the object diagram is invalid
+   */
+  private static boolean writeObjectDiagram(CliArguments arguments, CdModel cd, String cdText,
+      OdModel od) throws IOException {
+    CliArguments.Outputs outputs = arguments.outputs();
+    if (!outputs.objectDiagram()) {
+      return true;
+    }
+    Path target = outputs.od() != null ? outputs.od() : siblingOd(outputs.cd());
+    if (target == null) {
+      System.err.println("note: the input contains instance values; use -o or --od <file> to "
+          + "write the object diagram");
+      return true;
+    }
+    String odText = OdPrinter.print(od, cd.sources);
+    od.warnings.forEach(w -> System.err.println("note: object diagram: " + w));
+    write(target, odText);
+    System.err.println("Wrote " + target + " (" + od.objects.size() + " objects, "
+        + od.links.size() + " links)");
+    Path folder = target.toAbsolutePath().getParent();
+    Path symbols = folder.resolve(od.classDiagram.replace('.', '/') + ".cdsym");
+    Files.createDirectories(symbols.getParent());
+    CdValidator.validateAndStoreSymbols(cdText, symbols);
+    System.err.println("Wrote " + symbols + " (class diagram symbols for the object diagram)");
+    if (!arguments.validate()) {
+      return true;
+    }
+    OdValidator.Result result = OdValidator.validate(odText, folder);
+    result.findings().forEach(f ->
+        System.err.println((f.isError() ? "error: " : "warning: ") + f));
+    if (!result.isValid()) {
+      System.err.println("The generated object diagram is not valid OD4Development (see above).");
+    }
+    return result.isValid();
+  }
+
+  /** {@code out/Name.od} for {@code out/Name.cd}; null without class diagram file. */
+  private static Path siblingOd(Path cdFile) {
+    if (cdFile == null) {
+      return null;
+    }
+    String name = cdFile.getFileName().toString().replaceFirst("\\.[^.]*$", "");
+    return cdFile.resolveSibling(name + ".od");
   }
 
   /** Loads all input files; the first unreadable file aborts. */

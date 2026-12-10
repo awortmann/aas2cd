@@ -2,6 +2,8 @@ package de.wortmann.aas2cd;
 
 import de.monticore.cd4code.CD4CodeMill;
 import de.monticore.cd4code._symboltable.CD4CodeSymbolTableCompleter;
+import de.monticore.cd4code._symboltable.CD4CodeSymbols2Json;
+import de.monticore.cd4code._symboltable.ICD4CodeArtifactScope;
 import de.monticore.cd4code.cocos.CD4CodeCoCosDelegator;
 import de.monticore.cd4code.trafo.CD4CodeAfterParseTrafo;
 import de.monticore.cdbasis._ast.ASTCDCompilationUnit;
@@ -12,6 +14,7 @@ import de.se_rwth.commons.logging.Finding;
 import de.se_rwth.commons.logging.Log;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -48,8 +51,11 @@ public final class CdValidator {
   /** Not instantiable: static methods only. */
   private CdValidator() {}
 
-  /** Guards MontiCore's global state (mill, log) against concurrent validations. */
-  private static final Object MONTICORE_LOCK = new Object();
+  /**
+   * Guards MontiCore's global state (mills, log) against concurrent use; shared with
+   * {@link OdValidator}.
+   */
+  static final Object MONTICORE_LOCK = new Object();
 
   /**
    * Validates CD4Code text. MontiCore keeps global state (mill, log), hence validations are
@@ -60,12 +66,28 @@ public final class CdValidator {
    */
   public static Result validate(String cdText) {
     synchronized (MONTICORE_LOCK) {
-      return validateExclusively(cdText);
+      return validateExclusively(cdText, null);
+    }
+  }
+
+  /**
+   * Validates CD4Code text and, if it is valid, stores its symbol table as symbol file, so that
+   * object diagrams can import the classes ({@code import Diagram.*;}). The file must be named
+   * after the class diagram and lie in the folder of its package, e.g.
+   * {@code <dir>/my/pkg/Nameplate.cdsym}.
+   *
+   * @param cdText the class diagram as CD4Code text
+   * @param symbolFile the symbol file to write
+   * @return the parsed AST and all findings
+   */
+  public static Result validateAndStoreSymbols(String cdText, Path symbolFile) {
+    synchronized (MONTICORE_LOCK) {
+      return validateExclusively(cdText, symbolFile);
     }
   }
 
   /** The validation chain; callers hold {@link #MONTICORE_LOCK}. */
-  private static Result validateExclusively(String cdText) {
+  private static Result validateExclusively(String cdText, Path symbolFile) {
     Log.init();
     Log.enableFailQuick(false);
     CD4CodeMill.reset();
@@ -88,10 +110,13 @@ public final class CdValidator {
     if (ast.isPresent() && Log.getErrorCount() == 0) {
       ASTCDCompilationUnit cu = ast.get();
       new CD4CodeAfterParseTrafo().transform(cu);
-      CD4CodeMill.scopesGenitorDelegator().createFromAST(cu);
+      ICD4CodeArtifactScope scope = CD4CodeMill.scopesGenitorDelegator().createFromAST(cu);
       cu.accept(new CD4CodeSymbolTableCompleter(cu).getTraverser());
       if (Log.getErrorCount() == 0) {
         new CD4CodeCoCosDelegator().getCheckerForAllCoCos().checkAll(cu);
+      }
+      if (symbolFile != null && Log.getErrorCount() == 0) {
+        new CD4CodeSymbols2Json().store(scope, symbolFile.toString());
       }
     }
     List<Finding> findings = new ArrayList<>(Log.getFindings());

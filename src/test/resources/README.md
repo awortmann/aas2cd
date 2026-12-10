@@ -3,7 +3,7 @@
 Jeder Testfall hat einen eigenen Ordner mit seinen Eingabedateien und einer `README.md`, die
 Zweck, Eingabe, Ablauf und erwartetes Ergebnis beschreibt. Die Tests selbst stehen in
 [`AasToCdTranslatorTest`](../java/de/wortmann/aas2cd/AasToCdTranslatorTest.java).
-Ausführen mit `mvn test`. Die Testberichte zeigen die Kennungen T1 bis T29.
+Ausführen mit `mvn test`. Die Testberichte zeigen die Kennungen T1 bis T32.
 
 ## Prüfprinzip
 
@@ -55,6 +55,9 @@ identische Dateien nur einmal.
 | T27 | [t27-description-displayname](t27-description-displayname/README.md) | description und displayName der Elemente | JSON |
 | T28 | [t28-plantuml-detail](t28-plantuml-detail/README.md) | ausführliche PlantUML-Ausgabe (`--plantuml-detail`) | JSON |
 | T29 | [t29-svg](t29-svg/README.md) | SVG-Ausgabe (`--svg`) | JSON |
+| T30 | [t30-template-instanz](t30-template-instanz/README.md) | Templates bestimmen den Typ, Instanzen werden geprüft | JSON |
+| T31 | [t31-objektdiagramm](t31-objektdiagramm/README.md) | Objektdiagramm der Instanzwerte, geprüft mit MontiCore und aas2cd | JSON |
+| T32 | [t32-objektdiagramm-cli](t32-objektdiagramm-cli/README.md) | Objektdiagramm auf der Kommandozeile (`--od`, `--no-od`, Standard) | JSON |
 
 ## Nicht abgedeckt
 

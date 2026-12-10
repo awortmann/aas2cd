@@ -55,7 +55,10 @@ gleicher semanticId werden dabei zu einer Klasse zusammengeführt.
 | `--no-shells` | keine Klassen für die Verwaltungsschalen selbst |
 | `--no-semantic-ids` | keine `<<semanticId="…">>`-Stereotype |
 | `--no-merge` | Klassen nicht über die semanticId zusammenführen, sondern pro Fundstelle |
+| `--merge-instances` | Instanz-Submodelle in die Klasse ihres Templates zusammenführen, statt sie gegen das Template zu prüfen (siehe [Templates und Instanzen](#templates-und-instanzen)) |
 | `--no-documentation` | keine Dokumentation: weder Beschreibungen und Definitionen als Kommentar noch displayName- und IEC-61360-Stereotype (früherer Name `--no-concept-descriptions` gilt weiter) |
+| `--od <file>` | Objektdiagramm mit den Instanzwerten nach `<file>` schreiben (Standard: neben `-o`, siehe [Objektdiagramme](#objektdiagramme)) |
+| `--no-od` | nie ein Objektdiagramm schreiben |
 | `--no-validate` | MontiCore-Validierung überspringen |
 
 Hinweise zur Übersetzung (verlustbehaftete Stellen) stehen im Kopfkommentar des Diagramms und
@@ -108,6 +111,26 @@ mehrere Vorkommen zu einer Klasse zusammengeführt (Listenelemente, gleiche Subm
 mehreren Dateien, rekursive Entities), ist das Ergebnis die Vereinigung aller Member. Ein Member,
 das nicht in allen Vorkommen auftritt, wird optional. Ein Enum enthält die Vereinigung aller
 Werte.
+
+### Templates und Instanzen
+
+Submodel-Templates (`kind = Template`) bestimmen den Typ. Ein Instanz-Submodel (`kind =
+Instance` oder ohne `kind`) mit der semanticId eines Templates verändert die Klasse nicht,
+sondern wird gegen das Template geprüft. Abweichungen erscheinen als Hinweis:
+
+| Abweichung | Hinweis |
+|---|---|
+| Pflichtelement fehlt (auch in Collections und Listenelementen) | `Instance <id>: AddressInformation/PostalCode is missing (cardinality 1)` |
+| Element gibt es im Template nicht | `Instance <id>: RatedVoltage is not part of the template` |
+| anderer Elementtyp | `Instance <id>: SerialNumber is a MultiLanguageProperty, the template has a Property` |
+| zu häufig | `Instance <id>: HardwareVersion occurs 2 times (cardinality 0..1)` |
+
+Instanz-Elemente werden über die semanticId zugeordnet, erst dann über den idShort; so werden
+umbenannte Elemente (`EditIdShort`) erkannt. Shells, die auf eine geprüfte Instanz verweisen,
+zeigen auf die Klasse des Templates. Instanzen ohne Template bestimmen den Typ wie bisher selbst.
+Mit `--merge-instances` werden Instanzen wie früher in die Template-Klasse zusammengeführt; eine
+unvollständige Instanz macht dann z. B. ein Pflichtelement optional. Die Prüfung greift nur bei
+Identifikation über die semanticId (nicht mit `--no-merge`).
 
 ### Datentypen
 
@@ -212,6 +235,76 @@ werden benannt nach (1) der Concept Description ihrer semanticId, (2) der letzte
 semanticId, wenn sie ein Bezeichner ist (`urn:example:cd:Point` → `Point`), oder (3) dem
 Singular des Listen-idShorts (`Markings` → `Marking`).
 
+## Objektdiagramme
+
+Enthält die Eingabe Instanzwerte, schreibt aas2cd neben das Klassendiagramm ein UML/P-
+Objektdiagramm in der MontiCore-Sprache OD4Development (Artefakt `de.monticore.lang:od`). Als
+Instanzwert zählt jeder Wert in einem Submodel mit `kind = Instance` (oder ohne `kind`);
+Beispielwerte in Templates zählen nicht. Mit `-o out/Nameplate.cd` entstehen:
+
+| Datei | Inhalt |
+|---|---|
+| `out/Nameplate.cd` | Klassendiagramm (CD4Code) |
+| `out/Nameplate.od` | Objektdiagramm mit allen Instanzen der Eingabe |
+| `out/<Diagrammname>.cdsym` | Symboltabelle des Klassendiagramms, die das Objektdiagramm per `import <Diagrammname>.*;` einbindet |
+
+`--od <file>` wählt einen anderen Ort (die Symboldatei landet daneben), `--no-od` schaltet das
+Objektdiagramm ab. Steht das Klassendiagramm auf stdout, gibt es nur einen Hinweis.
+
+```
+package instances;
+
+import Nameplate.*;
+
+objectdiagram NameplateInstances {
+
+  nameplate:Nameplate {
+    serialNumber = "12345678";
+    manufacturerName = :MultiLanguageText {
+      texts = ["en" -> "Muster AG"];
+    };
+  };
+
+  addressInformation:AddressInformation {
+    postalCode = "10719";
+  };
+
+  digitalNameplateAAS:DigitalNameplateAAS {};
+
+  composition nameplate -> (addressInformation) addressInformation;
+  link digitalNameplateAAS -> (nameplate) nameplate;
+}
+```
+
+| AAS | Objektdiagramm |
+|---|---|
+| Instanz-Submodel, Collection, Entity, Capability, Listenelement | Objekt der zugehörigen Klasse, Komposition vom Besitzer |
+| Shell, die auf ein Instanz-Submodel verweist | Objekt mit Link zum Submodel-Objekt |
+| Property | Attributwert in der Schreibweise des Attributtyps: Zahlen (ohne Exponent, z. B. `2.5e1` → `25`), `true`/`false` (auch `1`/`0`), Enum-Werte als `Priority.VERY_HIGH`, sonst Zeichenkette |
+| MultiLanguageProperty | anonymes Objekt `:MultiLanguageText { texts = ["en" -> "…"]; }` |
+| Range | Werte von `<idShort>Min` und `<idShort>Max` |
+| File | Pfad als Zeichenkette; Blob als `...` (Inhalt weggelassen) |
+| SubmodelElementList von Werten | Liste `["a", "b"]` |
+| auflösbares ReferenceElement, RelationshipElement | Link mit der Rolle der Assoziation |
+
+Elemente werden Attributen und Rollen über den Namen zugeordnet, ersatzweise über die semanticId
+(so werden in Instanzen umbenannte Template-Elemente gefunden).
+
+**Prüfung:** Das Objektdiagramm wird zweifach geprüft:
+
+- MontiCore (Parser, Symboltabelle, Default-CoCos von OD4Development gegen die `.cdsym`): die
+  Objekttypen existieren im Klassendiagramm, Links verweisen auf vorhandene Objekte.
+- aas2cd selbst, weil diese CoCos weder Attribute noch Rollen prüfen: Wert passt zum
+  Attributtyp, Attribut existiert, Pflichtattribute (`1`) haben einen Wert, jeder Link gehört zu
+  einer Assoziation, die Multiplizitäten der Rollen stimmen. Verstöße erscheinen als Hinweis
+  (`note: object diagram: serviceRequest.quantity: value "abc" does not fit type int; kept as
+  string`); nicht passende Werte bleiben als Zeichenkette erhalten oder werden weggelassen.
+
+Ein ungültiges Objektdiagramm (MontiCore-Fehler) führt zu Exit-Code 1. od 7.9.0 verlangt eine
+`package`-Deklaration; aas2cd schreibt `package instances;` bzw. das Package des
+Klassendiagramms. Die GPL-Ausgabe von PlantUML, die `od` mitbringt, ist ausgeschlossen
+(aas2cd nutzt `plantuml-mit`).
+
 ## PlantUML und SVG
 
 `--plantuml <file>` schreibt das Diagramm zusätzlich als PlantUML-Text, `--svg <file>` rendert
@@ -251,6 +344,12 @@ Packages: `de.wortmann.aas2cd` (Übersetzung) und `de.wortmann.aas2cd.model` (Zw
 | `ElementTranslator` | Shells, Submodelle und Submodell-Elemente; eine Verteilertabelle ordnet jedem `modelType` einen Handler zu |
 | `OperationTranslator` | Operationen → Methoden, Parameter, Ergebnisklassen |
 | `EnumBuilder` | Wertelisten und `FormChoices` → Enums |
+| `InstanceChecker` | prüft Instanz-Submodelle gegen ihr Template und meldet Abweichungen |
+| `ObjectDiagramBuilder` | bildet die Instanzwerte auf Objekte und Links ab |
+| `OdConformance` | prüft das Objektdiagramm gegen die Klassen (Attribute, Pflichtwerte, Links, Multiplizitäten) |
+| `OdPrinter` | gibt das Objektdiagramm als OD4Development aus |
+| `OdValidator` | prüft das Objektdiagramm mit MontiCore (Parser, Symboltabelle, CoCos) |
+| `model.OdModel` | Zwischenmodell des Objektdiagramms |
 | `ConceptDescriptions` | Index der Concept Descriptions und ihrer IEC-61360-Angaben |
 | `Qualifiers` | Auswertung der Template-Qualifier |
 | `ValueTypes` | Tabelle der XSD-Werttypen |
@@ -294,8 +393,8 @@ von JDK 25 kann es noch nicht lesen).
   V3.1-spezifischen Konstrukte enthalten (getestet am Digital Nameplate, T13).
 - ReferenceElements als Operationsparameter werden zu `String` und nicht zu Assoziationen
   aufgelöst.
-- Werte (Instanzdaten) fallen weg. Eine Übersetzung in Objektdiagramme (OD4A) wäre die
-  natürliche Ergänzung.
+- Objektdiagramme enthalten keine Werte von Operationen und Events; Werte von Listen von
+  Collections in Listen werden nicht abgebildet.
 - Relationen in Templates zeigen meist auf Platzhalter
   (`…/SMT/General/IntentionallyEmpty`). Sie bleiben deshalb Kommentare.
 - Annotationen von AnnotatedRelationshipElements werden nicht übersetzt (Hinweis).
@@ -304,7 +403,7 @@ von JDK 25 kann es noch nicht lesen).
 
 ## Tests
 
-`mvn test` führt 29 Testfälle aus (T1 bis T29, 40 Testläufe). Getestet wird mit
+`mvn test` führt 32 Testfälle aus (T1 bis T32, 43 Testläufe). Getestet wird mit
 IDTA-Submodel-Templates als JSON, XML und AASX (Digital Nameplate 3.0.3 und 4.0, Contact
 Information 1.0.4, Hierarchical Structures/BoM 1.1.2, Time Series Data 1.1.3 mit Operationen)
 und mit selbst erstellten Modellen für die übrigen Regeln. Alle Ergebnisse werden mit MontiCore

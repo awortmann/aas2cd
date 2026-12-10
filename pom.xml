@@ -75,6 +75,19 @@
       <artifactId>aas4j-dataformat-aasx</artifactId>
       <version>${aas4j.version}</version>
     </dependency>
+    <!-- MontiCore object diagrams (OD4Development): validation of the generated object diagram -->
+    <dependency>
+      <groupId>de.monticore.lang</groupId>
+      <artifactId>od</artifactId>
+      <version>${monticore.version}</version>
+      <exclusions>
+        <!-- od brings the GPL edition of PlantUML; aas2cd uses plantuml-mit (same classes) -->
+        <exclusion>
+          <groupId>net.sourceforge.plantuml</groupId>
+          <artifactId>plantuml</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
     <!-- PlantUML (MIT edition) renders the PlantUML diagram as SVG for -\-svg -->
     <dependency>
       <groupId>net.sourceforge.plantuml</groupId>

@@ -6,12 +6,6 @@ der [README](README.md), die Abdeckung der Tests in
 
 ## 1. Übersetzung: Werte und Instanzen
 
-- [ ] **Objektdiagramme (OD4A).** Bisher fallen alle Werte weg. Ein Objektdiagramm zum
-  Klassendiagramm würde jede Shell, jedes Submodel und jede Collection als Objekt mit seinen
-  Property-Werten zeigen. Erst damit wird die Übersetzung verlustfrei, und MontiCore könnte die
-  Instanzen gegen das Klassendiagramm prüfen.
-- [ ] **Template vs. Instanz (`kind`).** `Submodel.kind` (`Template`/`Instance`) wird ignoriert.
-  Templates könnten den Typ, Instanzen die Objekte liefern.
 - [ ] **Vererbung.** Instanzen und erweiterte Templates werden heute mit dem Template
   zusammengeführt. Alternativ: `extends` zwischen Template-Klasse und erweiterter Klasse, sowie
   `derivedFrom` von Shells als Vererbung zwischen Shell-Klassen.

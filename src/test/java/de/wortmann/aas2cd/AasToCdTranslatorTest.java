@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.wortmann.aas2cd.AasToCdTranslator.NamedEnvironment;
 import de.wortmann.aas2cd.model.CdModel;
+import de.wortmann.aas2cd.model.OdModel;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
@@ -726,5 +727,218 @@ class AasToCdTranslatorTest {
     assertContains(fromCli, "</svg>");
     assertContains(fromCli, "Translation notes:");
     assertContains(err.toString(StandardCharsets.UTF_8), "Wrote " + svgFile + " (SVG)");
+  }
+
+  /** Entries of the normal form that belong to the given class declarations. */
+  private static TreeSet<String> classEntries(String cd, String... classNames) {
+    TreeSet<String> result = new TreeSet<>();
+    for (String entry : normalForm(cd)) {
+      for (String name : classNames) {
+        if (entry.contains(" class " + name + " {")) {
+          result.add(entry);
+        }
+      }
+    }
+    return result;
+  }
+
+  /** T30: templates define the type; instances are checked against them, not merged. */
+  @DisplayName("T30: Template vs. Instanz")
+  @Test
+  void templateVersusInstance() throws IOException {
+    String folder = "t30-template-instanz";
+    String template = translate(folder, "nameplate-4-0-template.json");
+    String withExample = translate(folder, "nameplate-4-0-template.json",
+        "nameplate-4-0-example.json");
+    String withVariant = translate(folder, "nameplate-4-0-template.json",
+        "nameplate-4-0-instance-variant.json");
+    assertValid(withVariant);
+
+    // the instances do not change the classes of the template
+    String[] types = {"Nameplate", "AddressInformation", "Marking"};
+    assertEquals(3, classEntries(template, types).size(), template);
+    assertEquals(classEntries(template, types), classEntries(withExample, types));
+    assertEquals(classEntries(template, types), classEntries(withVariant, types));
+    assertContains(withVariant, "MultiLanguageText manufacturerName;");
+    assertFalse(withVariant.contains("ratedVoltage"), withVariant);
+
+    // the IDTA example conforms to the template
+    assertFalse(withExample.contains("Instance https://"), withExample);
+
+    // deviations of the variant are reported
+    String label = "Instance https://admin-shell.io/idta/SubmodelTemplate/DigitalNameplate/4/0/"
+        + "variant: ";
+    assertContains(withVariant, label + "ManufacturerName is missing (cardinality 1)");
+    assertContains(withVariant, label + "AddressInformation/PostalCode is missing (cardinality 1)");
+    assertContains(withVariant, label + "Markings[0]/MarkingFile is missing (cardinality 1)");
+    assertContains(withVariant, label + "RatedVoltage is not part of the template");
+    assertContains(withVariant, label
+        + "SerialNumber is a MultiLanguageProperty, the template has a Property");
+    assertContains(withVariant, label + "HardwareVersion occurs 2 times (cardinality 0..1)");
+    // renamed element with the template's semanticId is recognized
+    assertFalse(withVariant.contains(label + "Origin"), withVariant);
+    // the shell of the instance points to the template's class
+    assertContains(withVariant,
+        "association [*] NameplateVariantAAS -> (nameplate) Nameplate [1];");
+
+    // with mergeInstances, the instance changes the class as before
+    String merged = translate("Test", new AasToCdTranslator.Options(true, true, true, true, true),
+        folder, "nameplate-4-0-template.json", "nameplate-4-0-instance-variant.json");
+    assertValid(merged);
+    assertContains(merged, "Optional<MultiLanguageText> manufacturerName;");
+    assertContains(merged, "Optional<Double> ratedVoltage;");
+    assertContains(merged, "Optional<String> origin;");
+
+    Path out = Files.createDirectories(Path.of("target", folder));
+    PrintStream originalErr = System.err;
+    System.setErr(new PrintStream(new ByteArrayOutputStream(), true, StandardCharsets.UTF_8));
+    try {
+      assertEquals(0, Aas2CdCli.run("--merge-instances", "-o", out.resolve("merged.cd").toString(),
+          file(folder, "nameplate-4-0-template.json").toString(),
+          file(folder, "nameplate-4-0-instance-variant.json").toString()));
+    } finally {
+      System.setErr(originalErr);
+    }
+    assertContains(Files.readString(out.resolve("merged.cd")), "Optional<Double> ratedVoltage;");
+  }
+
+  /** Translates the files of a test folder into class diagram and optional object diagram. */
+  private static AasToCdTranslator.Translation translation(String testFolder, String name,
+      String... fileNames) throws IOException {
+    List<NamedEnvironment> envs = new ArrayList<>();
+    for (String f : fileNames) {
+      envs.add(new NamedEnvironment(f, AasLoader.load(file(testFolder, f))));
+    }
+    return new AasToCdTranslator(AasToCdTranslator.Options.defaults()).translateAll(name, envs);
+  }
+
+  /**
+   * Prints the object diagram of a translation, stores the class diagram's symbols in the
+   * build directory and asserts that MontiCore accepts the object diagram.
+   */
+  private static String validObjectDiagram(AasToCdTranslator.Translation t) throws IOException {
+    OdModel od = t.objectDiagram().orElseThrow();
+    String text = OdPrinter.print(od, t.classDiagram().sources);
+    Path folder = Files.createDirectories(Path.of("target", "t31-objektdiagramm",
+        t.classDiagram().name));
+    assertTrue(CdValidator.validateAndStoreSymbols(CdPrinter.print(t.classDiagram()),
+        folder.resolve(t.classDiagram().name + ".cdsym")).isValid());
+    OdValidator.Result result = OdValidator.validate(text, folder);
+    assertTrue(result.isValid(), () -> "invalid OD4Development:\n" + result.findings() + "\n"
+        + text);
+    return text;
+  }
+
+  /** T31: object diagram with the instance values, valid for MontiCore and checked by aas2cd. */
+  @DisplayName("T31: Objektdiagramm der Instanzwerte")
+  @Test
+  void objectDiagram() throws IOException {
+    String folder = "t31-objektdiagramm";
+    // instance model: objects, values, compositions, references, relationships, shell
+    AasToCdTranslator.Translation machine = translation(folder, "Machine", "milling-machine.json");
+    String od = validObjectDiagram(machine);
+    assertContains(od, "package instances;\n\nimport Machine.*;\n\nobjectdiagram MachineInstances {");
+    assertContains(od, "  axis:Axis {\n    name = \"X\";\n    position = 12.5;\n"
+        + "    travelMin = 0;\n    travelMax = 600;\n  };");
+    assertContains(od, "  axis2:Axis {\n    name = \"Y\";\n    position = 3.0;\n    homed = true;");
+    assertContains(od, "    state = :MultiLanguageText {\n      texts = [\"en\" -> \"running\", "
+        + "\"de\" -> \"läuft\"];\n    };");
+    assertContains(od, "    globalAssetId = \"urn:example:asset:twincat-ipc\";");
+    assertContains(od, "    manual = \"https://example.org/manual.pdf\";");
+    assertContains(od, "  composition axes -> (axes) axis;\n  composition axes -> (axes) axis2;");
+    assertContains(od, "  link millingMachine -> (axes) axes;");
+    assertContains(od, "  link operation -> (activeAxis) axis;");
+    assertContains(od, "  link axes -> (controlledBy) controller;");
+    assertContains(od, "controller: mandatory attribute configuration has no value");
+
+    // value notation by type: enums, booleans, numbers, lists, blobs, ranges, escaping
+    String service = validObjectDiagram(translation(folder, "Service", "service-instance.json"));
+    assertContains(service, "    priority = Priority.VERY_HIGH;");
+    assertContains(service, "    mode = Mode.MANUAL;");
+    assertContains(service, "    enabled = true;");
+    assertContains(service, "    weight = 25;");
+    assertContains(service, "    note = \"Say \\\"hello\\\"\";");
+    assertContains(service, "    tags = [\"urgent\", \"remote\"];");
+    assertContains(service, "    attachment = ...;");
+    assertContains(service, "    windowMin = 8;\n    windowMax = 17;");
+    assertContains(service, "  link service -> (serviceRequest) serviceRequest;");
+    assertContains(service, "serviceRequest.quantity: value \"abc\" does not fit type int; "
+        + "kept as string");
+    assertContains(service, "serviceRequest.code: value \"unknown\" does not fit type Code; "
+        + "kept as string");
+
+    // instance of a template: renamed element by semanticId, deviations reported
+    String nameplate = validObjectDiagram(translation(folder, "Nameplate",
+        "nameplate-4-0-template.json", "nameplate-4-0-instance-variant.json"));
+    assertContains(nameplate, "    countryOfOrigin = \"DE\";");
+    assertFalse(nameplate.contains("ratedVoltage ="), nameplate);
+    assertContains(nameplate, "nameplate.ratedVoltage: class Nameplate has no such attribute; "
+        + "value omitted");
+    assertContains(nameplate, "nameplate.serialNumber: a multi-language value does not fit type "
+        + "String; value omitted");
+    assertContains(nameplate, "nameplate.hardwareVersion: more than one value; only the first "
+        + "is kept");
+    assertContains(nameplate, "nameplate: mandatory attribute manufacturerName has no value");
+    // only the shell of the instance becomes an object
+    assertEquals(1, nameplate.split(":DigitalNameplateAAS \\{", -1).length - 1
+        + nameplate.split(":NameplateVariantAAS \\{", -1).length - 1, nameplate);
+
+    // a template alone has no instance values
+    assertTrue(translation(folder, "Nameplate", "nameplate-4-0-template.json")
+        .objectDiagram().isEmpty());
+    // MontiCore rejects unknown types (negative test of the validator)
+    assertFalse(OdValidator.validate("package p;\nimport Machine.*;\nobjectdiagram X {\n"
+        + "  x:UnknownType {};\n}\n", Path.of("target", folder, "Machine")).isValid());
+  }
+
+  /** T32: the command line writes the object diagram by default next to the class diagram. */
+  @DisplayName("T32: Objektdiagramm auf der Kommandozeile")
+  @Test
+  void objectDiagramCommandLine() throws IOException {
+    String folder = "t32-objektdiagramm-cli";
+    String machine = file(folder, "milling-machine.json").toString();
+    String template = file(folder, "nameplate-4-0-template.json").toString();
+    Path out = Files.createDirectories(Path.of("target", folder));
+    for (String f : List.of("Machine.cd", "Machine.od", "MillingMachine.cdsym", "NoOd.cd",
+        "NoOd.od", "custom/instances.od", "custom/MillingMachine.cdsym", "Template.cd",
+        "Template.od")) {
+      Files.deleteIfExists(out.resolve(f));
+    }
+    PrintStream originalErr = System.err;
+    PrintStream originalOut = System.out;
+    ByteArrayOutputStream err = new ByteArrayOutputStream();
+    System.setErr(new PrintStream(err, true, StandardCharsets.UTF_8));
+    System.setOut(new PrintStream(new ByteArrayOutputStream(), true, StandardCharsets.UTF_8));
+    try {
+      // default: instance values -> Name.od and symbols next to -o
+      assertEquals(0, Aas2CdCli.run("-o", out.resolve("Machine.cd").toString(), machine));
+      // --no-od
+      assertEquals(0, Aas2CdCli.run("--no-od", "-o", out.resolve("NoOd.cd").toString(), machine));
+      // explicit --od
+      assertEquals(0, Aas2CdCli.run("-o", out.resolve("NoOd.cd").toString(), "--no-validate",
+          "--od", out.resolve("custom/instances.od").toString(), "--no-od", machine));
+      assertEquals(0, Aas2CdCli.run("--od", out.resolve("custom/instances.od").toString(),
+          machine));
+      // class diagram on stdout: no place for the object diagram
+      assertEquals(0, Aas2CdCli.run(machine));
+      // no instance values
+      assertEquals(0, Aas2CdCli.run("-o", out.resolve("Template.cd").toString(), "--od",
+          out.resolve("Template.od").toString(), template));
+    } finally {
+      System.setErr(originalErr);
+      System.setOut(originalOut);
+    }
+    String messages = err.toString(StandardCharsets.UTF_8);
+    assertTrue(Files.exists(out.resolve("Machine.od")), messages);
+    assertTrue(Files.exists(out.resolve("MillingMachine.cdsym")), messages);
+    assertContains(Files.readString(out.resolve("Machine.od")), "objectdiagram MillingMachineInstances {");
+    assertContains(messages, "Wrote " + out.resolve("Machine.od") + " (6 objects, 7 links)");
+    assertFalse(Files.exists(out.resolve("NoOd.od")), messages);
+    assertTrue(Files.exists(out.resolve("custom/instances.od")), messages);
+    assertTrue(Files.exists(out.resolve("custom/MillingMachine.cdsym")), messages);
+    assertContains(messages, "note: the input contains instance values; use -o or --od <file> "
+        + "to write the object diagram");
+    assertFalse(Files.exists(out.resolve("Template.od")), messages);
+    assertContains(messages, "note: no instance values, no object diagram written");
   }
 }

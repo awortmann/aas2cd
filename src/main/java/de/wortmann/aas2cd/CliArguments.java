@@ -30,8 +30,11 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
    * @param plantUml PlantUML output file, {@code null} for none
    * @param svg SVG output file, {@code null} for none
    * @param detail level of detail of the PlantUML and SVG diagrams
+   * @param od object diagram file, {@code null} for the default next to {@code cd}
+   * @param objectDiagram whether to write an object diagram if there are instance values
    */
-  record Outputs(Path cd, Path plantUml, Path svg, PlantUmlPrinter.Detail detail) {}
+  record Outputs(Path cd, Path plantUml, Path svg, PlantUmlPrinter.Detail detail, Path od,
+      boolean objectDiagram) {}
 
   /** The command line cannot be run: help was requested or the arguments are wrong. */
   static final class UsageException extends Exception {
@@ -58,6 +61,8 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
     private Path output;
     private Path plantUml;
     private Path svg;
+    private Path od;
+    private boolean objectDiagram = true;
     private PlantUmlPrinter.Detail detail = PlantUmlPrinter.Detail.COMPACT;
     private String name;
     private String packageName;
@@ -65,6 +70,7 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
     private boolean semanticIds = true;
     private boolean merge = true;
     private boolean documentation = true;
+    private boolean mergeInstances;
     private boolean validate = true;
   }
 
@@ -74,9 +80,11 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
       "--no-semantic-ids", b -> { b.semanticIds = false; },
       "--no-merge", b -> { b.merge = false; },
       "--no-documentation", b -> { b.documentation = false; },
+      "--no-od", b -> { b.objectDiagram = false; },
       // former name of --no-documentation, kept for compatibility
       "--no-concept-descriptions", b -> { b.documentation = false; },
       "--no-validate", b -> { b.validate = false; },
+      "--merge-instances", b -> { b.mergeInstances = true; },
       "--plantuml-detail", b -> { b.detail = PlantUmlPrinter.Detail.DETAILED; });
 
   /** Options with a value and their effect. */
@@ -85,6 +93,7 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
       "--output", (b, v) -> { b.output = Path.of(v); },
       "--plantuml", (b, v) -> { b.plantUml = Path.of(v); },
       "--svg", (b, v) -> { b.svg = Path.of(v); },
+      "--od", (b, v) -> { b.od = Path.of(v); },
       "-n", (b, v) -> { b.name = v; },
       "--name", (b, v) -> { b.name = v; },
       "-p", (b, v) -> { b.packageName = v; },
@@ -122,8 +131,10 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
       throw new UsageException("No input file", Aas2CdCli.USAGE_ERROR);
     }
     return new CliArguments(List.copyOf(b.inputs),
-        new Outputs(b.output, b.plantUml, b.svg, b.detail), b.name, b.packageName,
-        new AasToCdTranslator.Options(b.shells, b.semanticIds, b.merge, b.documentation),
+        new Outputs(b.output, b.plantUml, b.svg, b.detail, b.od, b.objectDiagram), b.name,
+        b.packageName,
+        new AasToCdTranslator.Options(b.shells, b.semanticIds, b.merge, b.documentation,
+            b.mergeInstances),
         b.validate);
   }
 

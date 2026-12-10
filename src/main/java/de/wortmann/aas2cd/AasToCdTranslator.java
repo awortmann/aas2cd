@@ -10,8 +10,14 @@ import de.wortmann.aas2cd.model.CdModel.Association;
 import de.wortmann.aas2cd.model.CdModel.Attribute;
 import de.wortmann.aas2cd.model.CdModel.Card;
 import de.wortmann.aas2cd.model.CdModel.CdClass;
+import de.wortmann.aas2cd.model.OdModel;
+import de.wortmann.aas2cd.model.TypeKey;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * Translates AAS V3.0 environments (JSON tree, see {@link AasLoader}) into a CD4Code class
@@ -23,6 +29,12 @@ import java.util.List;
  * and relationships become associations; operations become methods; value lists become enums.
  * Classes are identified by their semanticId, so that equal semantics in different places,
  * instances or files yield one class whose members are the union of all occurrences.
+ *
+ * <p>Submodel templates ({@code kind = Template}) define types. An instance submodel with the
+ * semanticId of a template does not change the type; it is checked against the template
+ * ({@link InstanceChecker}) and deviations are reported as notes. Instances without template
+ * define the type themselves. With {@link Options#mergeInstances()} instances are merged into
+ * the template's class as before.
  *
  * <p>The translation runs in phases: (1) submodels and their elements
  * ({@link ElementTranslator}), (2) shells, (3) operations ({@link OperationTranslator}), which may
@@ -41,9 +53,24 @@ public final class AasToCdTranslator {
    * @param mergeBySemanticId identify classes by semanticId (else by element path)
    * @param documentation add documentation: descriptions and IEC 61360 definitions as comments,
    *     display names and IEC 61360 unit, data type and value format as stereotypes
+   * @param mergeInstances merge instance submodels into the class of their template instead of
+   *     checking them against it
    */
   public record Options(boolean includeShells, boolean semanticIdStereotypes,
-      boolean mergeBySemanticId, boolean documentation) {
+      boolean mergeBySemanticId, boolean documentation, boolean mergeInstances) {
+
+    /**
+     * Options that check instances against their templates.
+     *
+     * @param includeShells translate asset administration shells into classes
+     * @param semanticIdStereotypes add {@code <<semanticId="...">>} stereotypes
+     * @param mergeBySemanticId identify classes by semanticId (else by element path)
+     * @param documentation add documentation (see {@link Options})
+     */
+    public Options(boolean includeShells, boolean semanticIdStereotypes,
+        boolean mergeBySemanticId, boolean documentation) {
+      this(includeShells, semanticIdStereotypes, mergeBySemanticId, documentation, false);
+    }
 
     /**
      * All options enabled.
@@ -82,7 +109,42 @@ public final class AasToCdTranslator {
    * @return the class diagram
    */
   public CdModel translate(String diagramName, List<NamedEnvironment> environments) {
+    return translateAll(diagramName, environments).classDiagram();
+  }
+
+  /**
+   * Class diagram and, if the environments contain instance values, object diagram.
+   *
+   * @param classDiagram the class diagram
+   * @param objectDiagram the object diagram with the values of the instance submodels; empty if
+   *     no instance submodel has values
+   */
+  public record Translation(CdModel classDiagram, Optional<OdModel> objectDiagram) {}
+
+  /**
+   * Translates one or more AAS environments into a class diagram and, if they contain instance
+   * values, an object diagram typed by it ({@link ObjectDiagramBuilder}).
+   *
+   * @param diagramName name of the class diagram (converted into an identifier)
+   * @param environments the environments to translate
+   * @return class diagram and optional object diagram
+   */
+  public Translation translateAll(String diagramName, List<NamedEnvironment> environments) {
+    return translateAll(diagramName, null, environments);
+  }
+
+  /**
+   * Like {@link #translateAll(String, List)}, with a package for both diagrams.
+   *
+   * @param diagramName name of the class diagram (converted into an identifier)
+   * @param packageName package of the class diagram, {@code null} for none
+   * @param environments the environments to translate
+   * @return class diagram and optional object diagram
+   */
+  public Translation translateAll(String diagramName, String packageName,
+      List<NamedEnvironment> environments) {
     CdModel cd = new CdModel(typeName(diagramName));
+    cd.packageName = packageName;
     TranslationContext ctx = new TranslationContext(options, cd);
     for (NamedEnvironment env : environments) {
       cd.sources.add(env.name());
@@ -95,7 +157,7 @@ public final class AasToCdTranslator {
     ElementTranslator elements = new ElementTranslator(ctx, enums);
     OperationTranslator operations = new OperationTranslator(ctx, elements, enums);
 
-    environments.forEach(env -> env.json().path("submodels").forEach(elements::submodel));
+    translateSubmodels(ctx, elements, environments);
     if (options.includeShells()) {
       environments.forEach(
           env -> env.json().path("assetAdministrationShells").forEach(elements::shell));
@@ -108,7 +170,49 @@ public final class AasToCdTranslator {
       ctx.deferred().poll().run();
     }
     cd.classes().forEach(c -> relaxPartialMembers(cd, c));
-    return cd;
+    return new Translation(cd, new ObjectDiagramBuilder(ctx).build(environments));
+  }
+
+  /**
+   * Phase 1: templates and all submodels without template become classes; instances of a
+   * template are checked against it afterwards (unless instances are merged). The id of a
+   * checked instance is registered for the template's class, so that shells and references
+   * still resolve to it.
+   */
+  private void translateSubmodels(TranslationContext ctx, ElementTranslator elements,
+      List<NamedEnvironment> environments) {
+    Map<TypeKey, JsonNode> templates = new LinkedHashMap<>();
+    if (!options.mergeInstances()) {
+      environments.forEach(env -> env.json().path("submodels").forEach(sm -> {
+        if (isTemplate(sm)) {
+          templates.putIfAbsent(submodelKey(ctx, sm), sm);
+        }
+      }));
+    }
+    List<JsonNode> instances = new ArrayList<>();
+    environments.forEach(env -> env.json().path("submodels").forEach(sm -> {
+      if (!isTemplate(sm) && templates.containsKey(submodelKey(ctx, sm))) {
+        instances.add(sm);
+      } else {
+        elements.submodel(sm);
+      }
+    }));
+    InstanceChecker checker = new InstanceChecker(ctx.cd());
+    for (JsonNode instance : instances) {
+      TypeKey key = submodelKey(ctx, instance);
+      checker.check(templates.get(key), instance);
+      ctx.cd().classByKey(key).ifPresent(c -> ctx.register(text(instance, "id").orElse("?"), c));
+    }
+  }
+
+  /** Whether a submodel is a template; submodels without {@code kind} are instances. */
+  private static boolean isTemplate(JsonNode submodel) {
+    return "Template".equals(text(submodel, "kind").orElse("Instance"));
+  }
+
+  /** The key of a submodel's class, as used by {@link ElementTranslator#submodel}. */
+  private static TypeKey submodelKey(TranslationContext ctx, JsonNode submodel) {
+    return ctx.typeKey(submodel, TypeKey.submodel(text(submodel, "id").orElse("?")));
   }
 
   /**
