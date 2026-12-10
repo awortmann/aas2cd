@@ -65,15 +65,12 @@ der [README](README.md), die Abdeckung der Tests in
 - [ ] **Release.** Versionierung, ausführbares Jar als GitHub-Release, ggf. Maven Central.
 - [ ] **Unit-Tests pro Klasse.** Bisher prüfen die 33 Testfälle die Übersetzung end-to-end; für
   `Naming`, `Qualifiers`, `ConceptDescriptions`, `CliArguments`, `PlantUmlPrinter`,
-  `OdLiterals` und `OperationValues` fehlen gezielte Unit-Tests.
+  `OdLiterals`, `OperationValues` und `InstanceValues` fehlen gezielte Unit-Tests.
 - [ ] **Kapselung im Zwischenmodell.** `Attribute`, `Association` und `CdClass` haben öffentliche,
   veränderbare Felder (`baseType`, `card`, `rightCard`, `occurrences`). Setter mit Invarianten
   oder unveränderliche Builder wären robuster.
-- [ ] **`ObjectDiagramBuilder` aufteilen.** PMD stuft ihn als „God Class“ ein; mit einer
-  Gesamtkomplexität von 109 liegt er knapp unter der Schranke von 120. Kandidaten zum
-  Auslagern: Listenwerte und das Auflösen von Referenzen und Relationen.
 - [ ] **Verbleibende PMD-Befunde.** „Too many methods“ bei `CdModel`, `TranslationContext`,
-  `ElementTranslator`, `CdPrinter` und `AasJson`; `TranslationContext` als „God Class“;
+  `ElementTranslator`, `CdPrinter`, `AasJson`, `ObjectDiagramBuilder` und `OdContext`; `TranslationContext` als „God Class“;
   `CliArguments.parse` und `ElementTranslator.list` mit zyklomatischer Komplexität 13,
   `Naming.singular` mit kognitiver Komplexität 15.
 - [ ] **Jar-Größe.** Das CLI-Jar ist durch Apache POI und AAS4J ca. 50 MB groß; nicht benötigte

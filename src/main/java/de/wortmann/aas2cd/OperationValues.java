@@ -66,7 +66,7 @@ final class OperationValues {
           : Optional.empty();
       default -> {
         JsonNode children = e.path("value").isArray() ? e.path("value") : e.path("statements");
-        yield ObjectDiagramBuilder.hasValues(children) ? Optional.of("...") : Optional.empty();
+        yield InstanceValues.anyValue(children) ? Optional.of("...") : Optional.empty();
       }
     };
   }

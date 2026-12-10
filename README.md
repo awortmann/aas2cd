@@ -355,7 +355,11 @@ Packages: `de.wortmann.aas2cd` (Übersetzung) und `de.wortmann.aas2cd.model` (Zw
 | `OperationTranslator` | Operationen → Methoden, Parameter, Ergebnisklassen |
 | `EnumBuilder` | Wertelisten und `FormChoices` → Enums |
 | `InstanceChecker` | prüft Instanz-Submodelle gegen ihr Template und meldet Abweichungen |
-| `ObjectDiagramBuilder` | bildet die Instanzwerte auf Objekte und Links ab |
+| `ObjectDiagramBuilder` | durchläuft die Instanzen und bildet ihre Elemente auf Objekte und Attributwerte ab |
+| `InstanceValues` | entscheidet, welche Submodels und Elemente Instanzwerte tragen |
+| `OdContext` | Zustand eines Objektdiagramms (Objektnamen, Objekte je Elementpfad) und Zuordnung von Elementen zu Attributen und Rollen |
+| `OdListValues` | Werte von Listen und Listen von Listen, Objekte in inneren Listen |
+| `OdLinks` | Links aus Referenzen, Relationen und Shells |
 | `OdLiterals` | Schreibweise der Werte nach Attributtyp (Zahlen, Booleans, Enum-Konstanten, Zeichenketten) |
 | `OperationValues` | Variablenwerte von Operationen als Kommentar am Objekt |
 | `OdConformance` | prüft das Objektdiagramm gegen die Klassen (Attribute, Pflichtwerte, Schachtelung von Listen, Links, Multiplizitäten) |
