@@ -13,7 +13,15 @@ die konkreten Property-Werte fallen weg.
 
 ## Bauen und benutzen
 
-Voraussetzungen: JDK 21+ (MontiCore 7.9 ist für Java 21 kompiliert) und Maven. MontiCore wird
+**Ohne eigenen Build:** Das ausführbare Jar jeder Version liegt unter
+[Releases](https://github.com/awortmann/aas2cd/releases), samt SHA-256-Prüfsumme. Es braucht
+Java 21 oder neuer:
+
+```bash
+java -jar aas2cd-0.1.0.jar --version
+```
+
+**Selbst bauen:** Voraussetzungen: JDK 21+ (MontiCore 7.9 ist für Java 21 kompiliert) und Maven. MontiCore wird
 aus dem SE-Nexus der RWTH geladen.
 `.mvn/maven.config` legt das lokale Repository nach `./.m2`.
 
@@ -60,6 +68,8 @@ gleicher semanticId werden dabei zu einer Klasse zusammengeführt.
 | `--od <file>` | Objektdiagramm mit den Instanzwerten nach `<file>` schreiben (Standard: neben `-o`, siehe [Objektdiagramme](#objektdiagramme)) |
 | `--no-od` | nie ein Objektdiagramm schreiben |
 | `--no-validate` | MontiCore-Validierung überspringen |
+| `-V, --version` | Version ausgeben (z. B. `aas2cd 0.1.0`) |
+| `-h, --help` | Hilfe ausgeben |
 
 Hinweise zur Übersetzung (verlustbehaftete Stellen) stehen im Kopfkommentar des Diagramms und
 auf stderr.
@@ -405,6 +415,23 @@ Design-Smells nach `target/pmd.xml`; den Abdeckungsbericht schreibt `mvn verify`
 Gegen gelegentliche Drosselung durch Maven Central (429 „Too Many Requests“) wiederholt der
 Maven-Resolver in der CI solche Anfragen bis zu sechsmal mit Pausen, und der Maven-Cache wird
 auch nach fehlgeschlagenen Läufen gespeichert.
+
+## Releases
+
+Ein Release entsteht aus einem Git-Tag `v<major>.<minor>.<patch>`. Der Workflow
+[`.github/workflows/release.yml`](.github/workflows/release.yml) baut genau diese Version
+(`mvn -Drevision=<version>`), führt alle Prüfungen der CI aus, testet das Jar
+(`--version` muss die Version des Tags ausgeben) und veröffentlicht `aas2cd-<version>.jar` mit
+Prüfsumme als GitHub-Release. Der Text des Releases ist der Abschnitt der Version in
+[CHANGELOG.md](CHANGELOG.md); fehlt er, bricht der Release ab.
+
+1. In `CHANGELOG.md` den Abschnitt `[Unreleased]` in `[<version>] - <Datum>` umbenennen und einen
+   neuen, leeren `[Unreleased]` darüber anlegen.
+2. Committen und pushen, dann taggen: `git tag v0.1.0 && git push origin v0.1.0`.
+3. Danach `revision` in der `pom.xml` auf die nächste Version setzen, z. B. `0.2.0-SNAPSHOT`.
+
+Ohne `-Drevision` baut Maven die Version aus der `pom.xml` (`<revision>`), z. B.
+`0.1.0-SNAPSHOT`; `java -jar target/aas2cd-cli.jar --version` zeigt sie an.
 
 ## Grenzen
 

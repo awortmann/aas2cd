@@ -1,0 +1,87 @@
+# Release of aas2cd: pushing a tag v<major>.<minor>.<patch> builds that version with all checks
+# of the CI and publishes the executable jar as a GitHub release. The release notes are the
+# section of that version in CHANGELOG.md.
+#
+#   git tag v0.1.0 && git push origin v0.1.0
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Release ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    env:
+      # see ci.yml: retry throttled downloads from Maven Central
+      MAVEN_ARGS: >-
+        -Daether.connector.http.retryHandler.count=6
+        -Daether.connector.http.retryHandler.interval=10000
+        -Daether.connector.http.retryHandler.serviceUnavailable=429,503
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Version from the tag
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::tag $GITHUB_REF_NAME is not v<major>.<minor>.<patch>"
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Release notes from CHANGELOG.md
+        run: |
+          # the lines between "## [<version>]" and the next "## " heading, without the
+          # link definitions at the end of the file
+          awk -v v="$VERSION" '/^## /{ p = index($0, "[" v "]") > 0; next }
+            /^\[[^]]*\]: /{ next } p' CHANGELOG.md \
+            > "$RUNNER_TEMP/notes.md"
+          if ! grep -q "[^[:space:]]" "$RUNNER_TEMP/notes.md"; then
+            echo "::error::CHANGELOG.md has no section for $VERSION"
+            exit 1
+          fi
+
+      # MontiCore 7.9 needs Java 21; the jar runs on Java 21 and newer
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Restore Maven repository
+        uses: actions/cache/restore@v6
+        with:
+          path: .m2/repository
+          key: m2-${{ runner.os }}-${{ hashFiles('pom.xml') }}
+          restore-keys: m2-${{ runner.os }}-
+
+      - name: Build and check (tests, coverage, Javadoc, PMD, copy-paste detection)
+        run: |
+          mvn -B -Drevision="$VERSION" verify
+          mvn -B -Drevision="$VERSION" javadoc:javadoc pmd:check pmd:cpd-check
+
+      - name: Smoke test of the jar
+        run: |
+          test "$(java -jar target/aas2cd-cli.jar --version)" = "aas2cd $VERSION"
+          java -jar target/aas2cd-cli.jar -o target/smoke/nameplate.cd \
+            src/test/resources/t12-aasx-templates/nameplate-3-0-3.aasx
+          grep -q "classdiagram Nameplate_3_0_3" target/smoke/nameplate.cd
+
+      - name: Jar and checksum
+        run: |
+          mkdir -p target/release
+          cp target/aas2cd-cli.jar "target/release/aas2cd-$VERSION.jar"
+          cd target/release
+          sha256sum "aas2cd-$VERSION.jar" > "aas2cd-$VERSION.jar.sha256"
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "target/release/aas2cd-$VERSION.jar" "target/release/aas2cd-$VERSION.jar.sha256" \
+            --title "aas2cd $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag

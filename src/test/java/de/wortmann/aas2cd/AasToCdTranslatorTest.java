@@ -357,6 +357,20 @@ class AasToCdTranslatorTest {
     } finally {
       System.setErr(originalErr);
     }
+    // --version: the version Maven filled into aas2cd.properties
+    PrintStream originalOut = System.out;
+    ByteArrayOutputStream stdout = new ByteArrayOutputStream();
+    System.setOut(new PrintStream(stdout, true, StandardCharsets.UTF_8));
+    try {
+      assertEquals(0, Aas2CdCli.run("--version"));
+      assertEquals(0, Aas2CdCli.run("-V", input));
+    } finally {
+      System.setOut(originalOut);
+    }
+    String version = stdout.toString(StandardCharsets.UTF_8);
+    assertTrue(version.matches("(aas2cd \\d+\\.\\d+\\.\\d+(-SNAPSHOT)?\\R){2}"), version);
+    assertEquals(Aas2CdCli.version(), version.lines().findFirst().orElseThrow()
+        .substring("aas2cd ".length()));
     String messages = err.toString(StandardCharsets.UTF_8);
     assertContains(messages, "Wrote " + out);
     assertContains(messages, "error: ");

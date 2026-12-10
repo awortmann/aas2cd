@@ -21,6 +21,7 @@ Fehler.
 | `--unbekannt hsebom-1-1-2.aasx` | 2 | stderr enthält `Unknown option --unbekannt` |
 | ohne Argumente | 2 | Hilfetext auf stderr |
 | `hsebom-1-1-2.aasx -o` (Wert fehlt) | 2 | stderr enthält `Option -o needs a value` |
+| `--version` und `-V hsebom-1-1-2.aasx` | 0 | stdout enthält zweimal `aas2cd <Version>`, z. B. `aas2cd 0.1.0-SNAPSHOT`; die Version stammt aus `aas2cd.properties`, die Maven beim Bauen füllt. Die Eingabedatei wird nicht übersetzt. |
 
 Die Ausgabe landet unter `target/`, damit der Test auch dort läuft, wo kein System-Temp-
 Verzeichnis beschreibbar ist.

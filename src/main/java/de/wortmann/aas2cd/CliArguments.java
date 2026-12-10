@@ -40,13 +40,17 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
   static final class UsageException extends Exception {
     private static final long serialVersionUID = 1L;
 
+    /** Message of a request for the version ({@code -V}, {@code --version}). */
+    static final String VERSION = "--version";
+
     /** Exit code to return: {@link Aas2CdCli#OK} for help, else the usage error code. */
     final int exitCode;
 
     /**
      * Creates the exception.
      *
-     * @param message text for the user (printed before the usage), empty for help
+     * @param message text for the user (printed before the usage), empty for help,
+     *     {@link #VERSION} for the version
      * @param exitCode exit code to return
      */
     UsageException(String message, int exitCode) {
@@ -73,6 +77,10 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
     private boolean mergeInstances;
     private boolean validate = true;
   }
+
+  /** Options that only print information: help (empty message) and version. */
+  private static final Map<String, String> INFO = Map.of(
+      "-h", "", "--help", "", "-V", UsageException.VERSION, "--version", UsageException.VERSION);
 
   /** Options without value and their effect. */
   private static final Map<String, Consumer<Builder>> FLAGS = Map.of(
@@ -104,7 +112,8 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
    *
    * @param args command line arguments
    * @return the parsed arguments
-   * @throws UsageException for {@code -h}/{@code --help}, unknown options, options without
+   * @throws UsageException for {@code -h}/{@code --help}, {@code -V}/{@code --version},
+   *     unknown options, options without
    *     value, and a missing input file
    */
   static CliArguments parse(String... args) throws UsageException {
@@ -112,8 +121,8 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
     Deque<String> rest = new ArrayDeque<>(List.of(args));
     while (!rest.isEmpty()) {
       String arg = rest.poll();
-      if ("-h".equals(arg) || "--help".equals(arg)) {
-        throw new UsageException("", Aas2CdCli.OK);
+      if (INFO.containsKey(arg)) {
+        throw new UsageException(INFO.get(arg), Aas2CdCli.OK);
       } else if (FLAGS.containsKey(arg)) {
         FLAGS.get(arg).accept(b);
       } else if (VALUED.containsKey(arg)) {

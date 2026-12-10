@@ -62,7 +62,8 @@ der [README](README.md), die Abdeckung der Tests in
   erscheinen.
 - [ ] **Weitere Prüfungen.** Checkstyle (Formatierung), SpotBugs (Fehlermuster im Bytecode),
   CodeQL (Sicherheit).
-- [ ] **Release.** Versionierung, ausführbares Jar als GitHub-Release, ggf. Maven Central.
+- [ ] **Maven Central.** Veröffentlichung der Bibliothek (Signatur, Sources- und Javadoc-Jar),
+  damit aas2cd als Abhängigkeit nutzbar ist. GitHub-Releases mit dem CLI-Jar gibt es bereits.
 - [ ] **Unit-Tests pro Klasse.** Bisher prüfen die 33 Testfälle die Übersetzung end-to-end; für
   `Naming`, `Qualifiers`, `ConceptDescriptions`, `CliArguments`, `PlantUmlPrinter`,
   `OdLiterals`, `OperationValues` und `InstanceValues` fehlen gezielte Unit-Tests.
@@ -73,5 +74,5 @@ der [README](README.md), die Abdeckung der Tests in
   `ElementTranslator`, `CdPrinter`, `AasJson`, `ObjectDiagramBuilder` und `OdContext`; `TranslationContext` als „God Class“;
   `CliArguments.parse` und `ElementTranslator.list` mit zyklomatischer Komplexität 13,
   `Naming.singular` mit kognitiver Komplexität 15.
-- [ ] **Jar-Größe.** Das CLI-Jar ist durch Apache POI und AAS4J ca. 50 MB groß; nicht benötigte
+- [ ] **Jar-Größe.** Das CLI-Jar ist durch Apache POI, AAS4J und MontiCore ca. 70 MB groß; nicht benötigte
   Abhängigkeiten ausschließen (shade `minimizeJar`, prüfen).

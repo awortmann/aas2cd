@@ -6,11 +6,13 @@ import de.wortmann.aas2cd.model.CdModel;
 import de.wortmann.aas2cd.model.OdModel;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Properties;
 
 /**
  * Command line entry point: {@code aas2cd [options] <aas-file>...}.
@@ -56,11 +58,29 @@ public final class Aas2CdCli {
                                     contains instance values)
             --no-od                 never write an object diagram
             --no-validate           skip MontiCore validation
+        -V, --version               show the version
         -h, --help                  show this help
       """;
 
   /** Not instantiable: static methods only. */
   private Aas2CdCli() {}
+
+  /**
+   * The version of aas2cd, from {@code aas2cd.properties}, which Maven fills in when building.
+   *
+   * @return the version, e.g. {@code 0.1.0}, or {@code unknown} outside a Maven build
+   */
+  static String version() {
+    Properties properties = new Properties();
+    try (InputStream in = Aas2CdCli.class.getResourceAsStream("/aas2cd.properties")) {
+      if (in != null) {
+        properties.load(in);
+      }
+      return properties.getProperty("version", "unknown");
+    } catch (IOException e) {
+      return "unknown";
+    }
+  }
 
   /**
    * Runs the command line and exits with its exit code.
@@ -84,7 +104,9 @@ public final class Aas2CdCli {
     try {
       arguments = CliArguments.parse(args);
     } catch (CliArguments.UsageException e) {
-      if (e.exitCode == OK) {
+      if (CliArguments.UsageException.VERSION.equals(e.getMessage())) {
+        System.out.println("aas2cd " + version());
+      } else if (e.exitCode == OK) {
         System.out.print(USAGE);
       } else {
         System.err.println(e.getMessage() + "\n\n" + USAGE);

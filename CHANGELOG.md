@@ -1,0 +1,55 @@
+# Changelog
+
+Alle wesentlichen Änderungen an aas2cd. Das Format folgt
+[Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionen folgen
+[Semantic Versioning](https://semver.org/lang/de/). Der Abschnitt einer Version ist zugleich der
+Text ihres GitHub-Releases (siehe [README](README.md#releases)).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-10
+
+Erste veröffentlichte Version.
+
+### Eingabe
+
+- AAS-Environments nach Metamodell V3.0 als JSON, XML und AASX-Paket, auch gemischt. Mehrere
+  Dateien ergeben ein gemeinsames Diagramm.
+
+### Klassendiagramm (CD4Code)
+
+- Submodels, Collections und Entities werden Klassen, Shells Klassen mit Assoziationen zu ihren
+  Submodels.
+- Properties, MultiLanguageProperties, Ranges, Files und Blobs werden Attribute.
+  MultiLanguageProperties bekommen den Datentyp `MultiLanguageText`.
+- Listen werden Attribute `List<T>`, Kompositionen mit `[*]` oder verschachtelte Listen.
+- ReferenceElements und Relationen werden Assoziationen, sofern ihr Ziel auflösbar ist.
+- Operationen werden Methoden, mit Ergebnisklassen bei mehreren Ausgaben.
+- Capabilities und Events werden Klassen; Events tragen ihren Zustand als Attribute.
+- Multiplizitäten kommen aus `SMT/Cardinality`, weitere Qualifier werden Stereotype.
+- Wertelisten (IEC 61360, FormChoices) werden Enums.
+- Concept Descriptions (IEC 61360), `description` und `displayName` werden Kommentare und
+  Stereotype.
+- Elemente mit gleicher semanticId werden zu einer Klasse zusammengeführt.
+- Instanzen werden gegen ihr Template geprüft, statt seinen Typ zu verändern.
+- Jedes Klassendiagramm wird mit MontiCore (Parser, Symboltabelle, CoCos) validiert.
+
+### Objektdiagramm (OD4Development)
+
+- Instanzwerte ergeben ein Objektdiagramm, typisiert durch das Klassendiagramm: Objekte,
+  Attributwerte, Links aus Kompositionen, Referenzen und Relationen.
+- Werte in Listen von Listen; Events als Objekte mit ihrem Zustand; Werte von Operationen als
+  Kommentar.
+- Validierung mit MontiCore und eine eigene Konformitätsprüfung (Attribute, Pflichtwerte,
+  Schachtelung, Links, Multiplizitäten).
+
+### Weitere Ausgaben und Werkzeug
+
+- PlantUML-Text und SVG-Grafik des Klassendiagramms.
+- Kommandozeile mit Exit-Codes für Erfolg, ungültiges Diagramm, Bedienfehler und unlesbare
+  Eingabe; `--version` zeigt die Version.
+- CI mit Tests (Mindestabdeckung), Javadoc-Prüfung, PMD-Schranke und Copy-Paste-Prüfung auf
+  JDK 21 und 25; Releases per Git-Tag.
+
+[Unreleased]: https://github.com/awortmann/aas2cd/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/awortmann/aas2cd/releases/tag/v0.1.0
