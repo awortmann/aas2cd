@@ -31,6 +31,9 @@ der [README](README.md), die Abdeckung der Tests in
 - [ ] **`SMT/AllowedValue`** ist ein regulärer Ausdruck und bleibt Stereotyp. Einfache
   Alternativen wie `good | bad` könnten zusätzlich als Enum angeboten werden.
 - [ ] **Data Specifications außer IEC 61360** werden ignoriert.
+- [ ] **Events.** `messageBroker` wird nicht übersetzt. `observed` ist ein String; es könnte im
+  Klassendiagramm eine Assoziation zur beobachteten Klasse und im Objektdiagramm ein Link zum
+  beobachteten Objekt werden.
 
 ## 3. Eingabe
 
@@ -61,13 +64,17 @@ der [README](README.md), die Abdeckung der Tests in
   CodeQL (Sicherheit).
 - [ ] **Release.** Versionierung, ausführbares Jar als GitHub-Release, ggf. Maven Central.
 - [ ] **Unit-Tests pro Klasse.** Bisher prüfen die 33 Testfälle die Übersetzung end-to-end; für
-  `Naming`, `Qualifiers`, `ConceptDescriptions`, `CliArguments` und `PlantUmlPrinter` fehlen
-  gezielte Unit-Tests.
+  `Naming`, `Qualifiers`, `ConceptDescriptions`, `CliArguments`, `PlantUmlPrinter`,
+  `OdLiterals` und `OperationValues` fehlen gezielte Unit-Tests.
 - [ ] **Kapselung im Zwischenmodell.** `Attribute`, `Association` und `CdClass` haben öffentliche,
   veränderbare Felder (`baseType`, `card`, `rightCard`, `occurrences`). Setter mit Invarianten
   oder unveränderliche Builder wären robuster.
+- [ ] **`ObjectDiagramBuilder` aufteilen.** PMD stuft ihn als „God Class“ ein; mit einer
+  Gesamtkomplexität von 109 liegt er knapp unter der Schranke von 120. Kandidaten zum
+  Auslagern: Listenwerte und das Auflösen von Referenzen und Relationen.
 - [ ] **Verbleibende PMD-Befunde.** „Too many methods“ bei `CdModel`, `TranslationContext`,
-  `ElementTranslator` und `CdPrinter`; `CliArguments.parse` und `ElementTranslator.list` mit
-  zyklomatischer Komplexität 13.
+  `ElementTranslator`, `CdPrinter` und `AasJson`; `TranslationContext` als „God Class“;
+  `CliArguments.parse` und `ElementTranslator.list` mit zyklomatischer Komplexität 13,
+  `Naming.singular` mit kognitiver Komplexität 15.
 - [ ] **Jar-Größe.** Das CLI-Jar ist durch Apache POI und AAS4J ca. 50 MB groß; nicht benötigte
   Abhängigkeiten ausschließen (shade `minimizeJar`, prüfen).
