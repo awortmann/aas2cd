@@ -1,9 +1,17 @@
 # Testfälle
 
 Jeder Testfall hat einen eigenen Ordner mit seinen Eingabedateien und einer `README.md`, die
-Zweck, Eingabe, Ablauf und erwartetes Ergebnis beschreibt. Die Tests selbst stehen in
-[`AasToCdTranslatorTest`](../java/de/wortmann/aas2cd/AasToCdTranslatorTest.java).
-Ausführen mit `mvn test`. Die Testberichte zeigen die Kennungen T1 bis T33.
+Zweck, Eingabe, Ablauf und erwartetes Ergebnis beschreibt. Es gibt zwei Arten:
+
+- **Ende-zu-Ende-Tests T1 bis T33** in
+  [`AasToCdTranslatorTest`](../java/de/wortmann/aas2cd/AasToCdTranslatorTest.java): übersetzen
+  ganze AAS-Modelle und prüfen das Ergebnis.
+- **Unit-Tests U1 bis U8**, je eine Testklasse pro geprüfter Klasse (`<Klasse>Test`): prüfen
+  einzelne Hilfsklassen mit kleinen, im Test stehenden JSON-Bausteinen, auch Grenzfälle, die in
+  keinem IDTA-Template vorkommen. Ihre Ordner enthalten nur die README.
+
+Ausführen mit `mvn test` (189 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T33 und
+U1 bis U8.
 
 ## Prüfprinzip
 
@@ -59,6 +67,19 @@ identische Dateien nur einmal.
 | T31 | [t31-objektdiagramm](t31-objektdiagramm/README.md) | Objektdiagramm der Instanzwerte, geprüft mit MontiCore und aas2cd | JSON |
 | T32 | [t32-objektdiagramm-cli](t32-objektdiagramm-cli/README.md) | Objektdiagramm auf der Kommandozeile (`--od`, `--no-od`, Standard) | JSON |
 | T33 | [t33-objektdiagramm-operation-event](t33-objektdiagramm-operation-event/README.md) | Operationen als Kommentar, Events als Objekte, Konformität verschachtelter Listen | JSON |
+
+## Unit-Tests
+
+| Test | Ordner | geprüfte Klasse | Thema |
+|---|---|---|---|
+| U1 | [u01-naming](u01-naming/README.md) | `Naming` | Typ-, Member- und Enum-Namen, Singular von Listennamen |
+| U2 | [u02-qualifiers](u02-qualifiers/README.md) | `Qualifiers` | Kardinalität, FormChoices, Stereotype aus Qualifiern |
+| U3 | [u03-concept-descriptions](u03-concept-descriptions/README.md) | `ConceptDescriptions` | IEC-61360-Angaben, Vorrang eingebetteter Data Specifications |
+| U4 | [u04-cli-arguments](u04-cli-arguments/README.md) | `CliArguments` | Optionen, Standardwerte, Hilfe, Version, Aufruffehler |
+| U5 | [u05-plantuml-printer](u05-plantuml-printer/README.md) | `PlantUmlPrinter` | kompakte und ausführliche PlantUML-Ausgabe |
+| U6 | [u06-od-literals](u06-od-literals/README.md) | `OdLiterals` | Schreibweise der Werte im Objektdiagramm |
+| U7 | [u07-operation-values](u07-operation-values/README.md) | `OperationValues` | Kommentar mit den Werten einer Operation |
+| U8 | [u08-instance-values](u08-instance-values/README.md) | `InstanceValues` | was als Instanzwert zählt |
 
 ## Nicht abgedeckt
 

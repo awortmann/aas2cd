@@ -396,7 +396,7 @@ Prüfungen lässt den Lauf scheitern:
 
 | Schritt | Befehl | prüft |
 |---|---|---|
-| Build und Tests | `mvn verify` | alle Testfälle; Testabdeckung mit JaCoCo mindestens 90 % der Zeilen und 75 % der Verzweigungen (gemessen: 94 % und 81 %) |
+| Build und Tests | `mvn verify` | alle Testfälle; Testabdeckung mit JaCoCo mindestens 92 % der Zeilen und 82 % der Verzweigungen (gemessen: 95 % und 85 %) |
 | Javadoc | `mvn javadoc:javadoc` | Doclint: alle Klassen und Member, auch paketinterne, dokumentiert; jede Warnung ist ein Fehler |
 | PMD-Schranke | `mvn pmd:check` | Regelsatz [`config/pmd/gate.xml`](config/pmd/gate.xml): zyklomatische Komplexität ≤ 15 pro Methode, kognitive ≤ 20, NPath ≤ 200, keine fehleranfälligen Muster und schlechten Praktiken |
 | Copy-Paste | `mvn pmd:cpd-check` | keine duplizierten Codeblöcke (ab 100 Token) |
@@ -449,15 +449,19 @@ Ohne `-Drevision` baut Maven die Version aus der `pom.xml` (`<revision>`), z. B.
 
 ## Tests
 
-`mvn test` führt 33 Testfälle aus (T1 bis T33, 44 Testläufe). Getestet wird mit
+`mvn test` führt 33 Ende-zu-Ende-Testfälle (T1 bis T33) und 8 Unit-Tests (U1 bis U8) aus,
+zusammen 189 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
 IDTA-Submodel-Templates als JSON, XML und AASX (Digital Nameplate 3.0.3 und 4.0, Contact
 Information 1.0.4, Hierarchical Structures/BoM 1.1.2, Time Series Data 1.1.3 mit Operationen)
 und mit selbst erstellten Modellen für die übrigen Regeln. Alle Ergebnisse werden mit MontiCore
 validiert und gezielt auf die Abbildungsregeln geprüft. XML und AASX werden zusätzlich gegen die
-JSON-Übersetzung verglichen.
+JSON-Übersetzung verglichen. Die Unit-Tests prüfen Hilfsklassen einzeln mit kleinen
+JSON-Bausteinen und Grenzfällen: Namensregeln, Qualifier, Concept Descriptions, Kommandozeile,
+PlantUML-Ausgabe, Wertschreibweise und Operationswerte im Objektdiagramm sowie die Frage, was als
+Instanzwert zählt.
 
-Jeder Testfall hat unter `src/test/resources/tNN-…/` einen eigenen Ordner mit seinen
-Eingabedateien und einer README. Die Übersicht steht in
+Jeder Testfall hat unter `src/test/resources/tNN-…/` bzw. `uNN-…/` einen eigenen Ordner mit
+seinen Eingabedateien (falls vorhanden) und einer README. Die Übersicht steht in
 [src/test/resources/README.md](src/test/resources/README.md).
 
 ## Lizenz

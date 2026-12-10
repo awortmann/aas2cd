@@ -64,9 +64,8 @@ der [README](README.md), die Abdeckung der Tests in
   CodeQL (Sicherheit).
 - [ ] **Maven Central.** Veröffentlichung der Bibliothek (Signatur, Sources- und Javadoc-Jar),
   damit aas2cd als Abhängigkeit nutzbar ist. GitHub-Releases mit dem CLI-Jar gibt es bereits.
-- [ ] **Unit-Tests pro Klasse.** Bisher prüfen die 33 Testfälle die Übersetzung end-to-end; für
-  `Naming`, `Qualifiers`, `ConceptDescriptions`, `CliArguments`, `PlantUmlPrinter`,
-  `OdLiterals`, `OperationValues` und `InstanceValues` fehlen gezielte Unit-Tests.
+- [ ] **Weitere Unit-Tests.** `OdContext`, `OdListValues`, `OdLinks`, `OdConformance` und
+  `EnumBuilder` werden bisher nur über die Ende-zu-Ende-Tests geprüft.
 - [ ] **Kapselung im Zwischenmodell.** `Attribute`, `Association` und `CdClass` haben öffentliche,
   veränderbare Felder (`baseType`, `card`, `rightCard`, `occurrences`). Setter mit Invarianten
   oder unveränderliche Builder wären robuster.

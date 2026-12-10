@@ -184,6 +184,8 @@ final class Naming {
   /**
    * Naive English singular of a list idShort, used to name the class of its elements: first the
    * irregular plurals, then the suffix rules; without a matching rule {@code Item} is appended.
+   * An irregular plural counts only as a whole word, also as the last word of a camel-case name
+   * ({@code SubAxes} becomes {@code SubAxis}, but {@code Taxes} becomes {@code Tax}).
    *
    * @param plural an idShort, may be null
    * @return the singular, or {@code <plural>Item} if no rule applies
@@ -194,8 +196,9 @@ final class Naming {
     }
     String lower = plural.toLowerCase(Locale.ROOT);
     for (Map.Entry<String, String> irregular : IRREGULAR_PLURALS.entrySet()) {
-      if (lower.endsWith(irregular.getKey())) {
-        String stem = plural.substring(0, plural.length() - irregular.getKey().length());
+      int start = plural.length() - irregular.getKey().length();
+      if (lower.endsWith(irregular.getKey()) && startsWord(plural, start)) {
+        String stem = plural.substring(0, start);
         String sing = irregular.getValue();
         boolean upper = Character.isUpperCase(plural.charAt(stem.length()));
         return stem + (upper ? Character.toUpperCase(sing.charAt(0)) + sing.substring(1) : sing);
@@ -209,5 +212,11 @@ final class Naming {
       }
     }
     return plural + "Item";
+  }
+
+  /** Whether a word starts at {@code index}: at the start, after a non-letter, or in capitals. */
+  private static boolean startsWord(String s, int index) {
+    return index == 0 || Character.isUpperCase(s.charAt(index))
+        || !Character.isLetter(s.charAt(index - 1));
   }
 }

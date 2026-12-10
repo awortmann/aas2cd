@@ -7,6 +7,18 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
 
 ## [Unreleased]
 
+### Behoben
+
+- Listen, deren idShort auf einen unregelmäßigen Plural endet, ohne dass er ein eigenes Wort ist,
+  ergeben jetzt den richtigen Klassennamen: `Taxes` → `Tax` statt `Taxis`, `Metadata` →
+  `MetadataItem` statt `Metadatum`.
+
+### Geändert
+
+- Unit-Tests für `Naming`, `Qualifiers`, `ConceptDescriptions`, `CliArguments`,
+  `PlantUmlPrinter`, `OdLiterals`, `OperationValues` und `InstanceValues`; die
+  Mindestabdeckung steigt auf 92 % der Zeilen und 82 % der Verzweigungen.
+
 ## [0.1.0] - 2026-12-11
 
 Erste veröffentlichte Version.
