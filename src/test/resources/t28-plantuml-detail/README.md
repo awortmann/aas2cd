@@ -24,7 +24,7 @@ Alle drei Dateien werden zum Diagramm `Demo` übersetzt.
 
 | Fall | erwartete PlantUML-Zeilen |
 |---|---|
-| Einheit in eckigen, weitere Werte in geschweiften Klammern | `shankDiameter : double [mm] {dataType=REAL_MEASURE} {valueFormat=NR2..3.3}` |
+| Einheit in eckigen, weitere Werte in geschweiften Klammern | `shankDiameter : double [mm] {dataType=REAL_MEASURE} {valueFormat=NR2..3.3} {preferredName=shank diameter}` |
 | Werttyp-Stereotyp am Attribut | `cycleTime : String {valueType=xs:duration}` |
 | kurzer Klassen-Stereotyp mit Wert | `class Controller <<entity>> <<entityType: SelfManagedEntity>> {` |
 | Dokumentation als Notiz | `note top of Tool` / `Werkzeug einer Werkzeugmaschine.` / `end note` |

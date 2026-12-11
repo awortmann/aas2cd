@@ -63,6 +63,40 @@ class QualifiersTest {
   }
 
   /**
+   * SMT/AllowedValue: only a pattern of plain alternatives yields values, anchored or grouped
+   * or not; any other regular-expression syntax, a single alternative, an empty alternative or
+   * unbalanced parentheses yield nothing.
+   */
+  @DisplayName("AllowedValue als Alternativen")
+  @ParameterizedTest(name = "{0}")
+  @CsvSource(delimiter = ';', value = {
+      "good|bad; good,bad",
+      "^(good|bad)$; good,bad",
+      "^(?:in progress|done|in progress)$; in progress,done",
+      "(very high| low ); very high,low",
+      "good; ",
+      "^[a-z]+$; ",
+      "a|b*; ",
+      "a||b; ",
+      "(a|b; ",
+      "a.b|c; "})
+  void allowedValueAlternatives(String pattern, String expected) {
+    Optional<List<String>> values =
+        Qualifiers.allowedValueAlternatives(json(qualified("SMT/AllowedValue", pattern)));
+    assertEquals(expected == null ? Optional.empty()
+        : Optional.of(List.of(expected.split(","))), values);
+  }
+
+  /** Other qualifiers than SMT/AllowedValue yield no alternatives. */
+  @DisplayName("AllowedValue: nur dieser Qualifier")
+  @Test
+  void allowedValueOnlyFromItsQualifier() {
+    assertEquals(Optional.empty(),
+        Qualifiers.allowedValueAlternatives(json(qualified("FormChoices", "a|b"))));
+    assertEquals(Optional.empty(), Qualifiers.allowedValueAlternatives(json("{}")));
+  }
+
+  /**
    * Constraint and default qualifiers become stereotypes in qualifier order; qualifiers of the
    * same type are joined, qualifiers without value become stereotypes without value, unknown
    * qualifiers are ignored.

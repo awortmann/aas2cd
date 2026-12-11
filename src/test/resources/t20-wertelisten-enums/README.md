@@ -39,7 +39,7 @@ Prüft, dass Properties mit festen Werten zu Enums werden:
 
 | Fall | erwartete CD4Code-Zeilen |
 |---|---|
-| Attribut mit Enum-Typ | `<<semanticId="urn:example:cd:Priority">> Priority priority;` |
+| Attribut mit Enum-Typ | `<<semanticId="urn:example:cd:Priority", preferredName="Priority">> Priority priority;` |
 | Vereinigung aller Werte, ein einziges Enum | `enum Priority { LOW, MEDIUM, VERY_HIGH, HIGH, CRITICAL; }` (genau einmal) |
 | Originalwert als Kommentar | `// Priority: VERY_HIGH = "Very high"` |
 | Liste und Operationsparameter | `List<Priority> priorities;`, `void escalate(Priority newPriority);` |

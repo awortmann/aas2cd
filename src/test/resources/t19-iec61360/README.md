@@ -33,9 +33,9 @@ Diagramm übernommen werden:
 
 | Fall | erwartete CD4Code-Zeilen |
 |---|---|
-| alle Felder, englische Definition umbrochen | `// Diameter of the cylindrical tool shank … used to` / `// select a matching collet …` / `<<semanticId="urn:example:cd:ShankDiameter", unit="mm", unitId="0173-1#05-AAA480#002", dataType="REAL_MEASURE", valueFormat="NR2..3.3">> double shankDiameter;` |
-| nur eingebettete Data Specification | `<<unit="kg", dataType="REAL_MEASURE">> double weight;` |
-| eingebettet überschreibt Concept Description | `// Overall length of the tool.` / `<<semanticId="urn:example:cd:Length", unit="mm", dataType="REAL_MEASURE">> double length;` |
+| alle Felder, englische Definition umbrochen | `// Diameter of the cylindrical tool shank … used to` / `// select a matching collet …` / `<<semanticId="urn:example:cd:ShankDiameter", unit="mm", unitId="0173-1#05-AAA480#002", dataType="REAL_MEASURE", valueFormat="NR2..3.3", preferredName="shank diameter">> double shankDiameter;` |
+| nur eingebettete Data Specification | `<<unit="kg", dataType="REAL_MEASURE", preferredName="Weight">> double weight;` |
+| eingebettet überschreibt Concept Description | `// Overall length of the tool.` / `<<semanticId="urn:example:cd:Length", unit="mm", dataType="REAL_MEASURE", preferredName="Length">> double length;` |
 | deutsche Definition an der Klasse | `// Tool: Werkzeug einer Werkzeugmaschine.` |
 
 Mit `documentation = false` (CLI: `--no-documentation`):

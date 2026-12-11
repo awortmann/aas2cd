@@ -12,6 +12,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Index of the concept descriptions of the input environments and of the IEC 61360 data
@@ -33,13 +35,29 @@ final class ConceptDescriptions {
    * @param dataType IEC 61360 data type, e.g. {@code REAL_MEASURE}
    * @param valueFormat value format, e.g. {@code NR2..3.3}
    * @param valueList allowed values (empty if there is no value list)
+   * @param preferredName preferred name in the preferred language
+   * @param shortName short name in the preferred language
+   * @param symbol formula symbol, e.g. {@code d_max}
+   * @param levelType the levels a value is given for, e.g. {@code min,max}
    */
   record Concept(Optional<String> idShort, Optional<String> definition, Optional<String> unit,
       Optional<String> unitId, Optional<String> dataType, Optional<String> valueFormat,
-      List<String> valueList) {
+      List<String> valueList, Optional<String> preferredName, Optional<String> shortName,
+      Optional<String> symbol, Optional<String> levelType) {
 
-    static final Concept NONE = new Concept(Optional.empty(), Optional.empty(), Optional.empty(),
-        Optional.empty(), Optional.empty(), Optional.empty(), List.of());
+    static final Concept NONE = withIdShort(Optional.empty());
+
+    /**
+     * A concept without IEC 61360 information.
+     *
+     * @param idShort idShort of the concept description
+     * @return the concept
+     */
+    static Concept withIdShort(Optional<String> idShort) {
+      return new Concept(idShort, Optional.empty(), Optional.empty(), Optional.empty(),
+          Optional.empty(), Optional.empty(), List.of(), Optional.empty(), Optional.empty(),
+          Optional.empty(), Optional.empty());
+    }
 
     /**
      * Fields of {@code override} replace those of this concept where present.
@@ -52,7 +70,9 @@ final class ConceptDescriptions {
           override.definition.or(() -> definition), override.unit.or(() -> unit),
           override.unitId.or(() -> unitId), override.dataType.or(() -> dataType),
           override.valueFormat.or(() -> valueFormat),
-          override.valueList.isEmpty() ? valueList : override.valueList);
+          override.valueList.isEmpty() ? valueList : override.valueList,
+          override.preferredName.or(() -> preferredName), override.shortName.or(() -> shortName),
+          override.symbol.or(() -> symbol), override.levelType.or(() -> levelType));
     }
   }
 
@@ -108,11 +128,23 @@ final class ConceptDescriptions {
         }
         return new Concept(idShort, langString(content.path("definition")),
             nonBlank(content, "unit"), lastKeyValue(content.path("unitId")),
-            nonBlank(content, "dataType"), nonBlank(content, "valueFormat"), values);
+            nonBlank(content, "dataType"), nonBlank(content, "valueFormat"), values,
+            langString(content.path("preferredName")), langString(content.path("shortName")),
+            nonBlank(content, "symbol"), levelType(content.path("levelType")));
       }
     }
-    return new Concept(idShort, Optional.empty(), Optional.empty(), Optional.empty(),
-        Optional.empty(), Optional.empty(), List.of());
+    return Concept.withIdShort(idShort);
+  }
+
+  /**
+   * The levels set in an IEC 61360 {@code levelType}, in the order min, nom, typ, max, joined by
+   * commas; empty if none is set.
+   */
+  private static Optional<String> levelType(JsonNode levelType) {
+    String levels = Stream.of("min", "nom", "typ", "max")
+        .filter(l -> levelType.path(l).asBoolean(false))
+        .collect(Collectors.joining(","));
+    return levels.isEmpty() ? Optional.empty() : Optional.of(levels);
   }
 
   /** Stripped text of {@code field}, empty if missing or blank. */

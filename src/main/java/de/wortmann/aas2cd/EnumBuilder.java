@@ -56,13 +56,18 @@ final class EnumBuilder {
     return Optional.of(en);
   }
 
-  /** The IEC 61360 value list of the property's concept, else its FormChoices. */
+  /**
+   * The IEC 61360 value list of the property's concept, else its FormChoices, else the
+   * alternatives of its {@code SMT/AllowedValue}.
+   */
   private Optional<ValueList> valueList(JsonNode property) {
     List<String> fromConcept = ctx.concepts().of(property).valueList();
     if (!fromConcept.isEmpty()) {
       return Optional.of(new ValueList(fromConcept, "IEC 61360 value list"));
     }
-    return Qualifiers.formChoices(property).map(v -> new ValueList(v, "FormChoices"));
+    return Qualifiers.formChoices(property).map(v -> new ValueList(v, "FormChoices"))
+        .or(() -> Qualifiers.allowedValueAlternatives(property)
+            .map(v -> new ValueList(v, "SMT/AllowedValue")));
   }
 
   /**

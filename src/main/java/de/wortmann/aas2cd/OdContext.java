@@ -242,11 +242,8 @@ final class OdContext {
    */
   Value multiLanguageText(JsonNode langStrings) {
     OdObject texts = new OdObject("", multiLanguageTextClass().orElseThrow());
-    String map = AasJson.langStrings(langStrings).entrySet().stream()
-        .map(t -> OdLiterals.quotedText(t.getKey()) + " -> "
-            + OdLiterals.quotedText(t.getValue()))
-        .collect(Collectors.joining(", ", "[", "]"));
-    texts.attributes.add(new OdAttribute("texts", new Literal(map)));
+    texts.attributes.add(
+        new OdAttribute("texts", OdLiterals.stringMap(AasJson.langStrings(langStrings))));
     return new ObjectValue(texts);
   }
 

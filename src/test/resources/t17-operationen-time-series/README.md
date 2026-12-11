@@ -29,7 +29,7 @@ gleichnamige Klassen prüfen.
 
 | Abbildungsregel | erwartete CD4Code-Zeile |
 |---|---|
-| Operation → Methode mit semanticId-Stereotyp; Range → zwei Parameter | `<<semanticId="https://admin-shell.io/idta/TimeSeries/ReadSegments/1/1">> Segment readSegments(Date timespanMin, Date timespanMax);` |
+| Operation → Methode mit semanticId-Stereotyp; Range → zwei Parameter | `<<semanticId="https://admin-shell.io/idta/TimeSeries/ReadSegments/1/1", preferredName="ReadSegments", shortName="ReadSegments">> Segment readSegments(Date timespanMin, Date timespanMax);` |
 | mehrere Eingaben unterschiedlicher Elementtypen | `Segments deriveSegment(Date timespanMin, Date timespanMax, String samplingInterval, String aggregationMethod);` |
 | Ausgabe-SMC ohne semanticId → vorhandene Klasse gleichen Namens | `Records readRecords(Date timespanMin, Date timespanMax);` |
 | keine doppelten Klassen | `class Segments` und `class Records` kommen je genau einmal vor |

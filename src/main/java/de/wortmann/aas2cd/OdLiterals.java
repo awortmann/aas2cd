@@ -8,7 +8,9 @@ import de.wortmann.aas2cd.model.OdModel.Value;
 
 import java.math.BigDecimal;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * Values of AAS data elements in the notation of OD4Development, by the type of the attribute
@@ -70,6 +72,18 @@ final class OdLiterals {
    */
   static Literal quoted(String raw) {
     return new Literal(quotedText(raw));
+  }
+
+  /**
+   * A map from strings to strings, e.g. {@code ["en" -> "Drill"]}.
+   *
+   * @param map the entries in output order
+   * @return the literal
+   */
+  static Literal stringMap(Map<String, String> map) {
+    return new Literal(map.entrySet().stream()
+        .map(t -> quotedText(t.getKey()) + " -> " + quotedText(t.getValue()))
+        .collect(Collectors.joining(", ", "[", "]")));
   }
 
   /**

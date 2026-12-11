@@ -13,6 +13,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Interpretation of the qualifiers of IDTA submodel templates (IDTA-01001, SMT specification).
@@ -46,6 +48,16 @@ final class Qualifiers {
 
   /** Qualifier types that list the allowed values of a property, separated by {@code ;}. */
   private static final Set<String> FORM_CHOICE_TYPES = Set.of("FormChoices", "SMT/FormChoices");
+
+  /** Qualifier types whose value is a regular expression for the allowed values. */
+  private static final Set<String> ALLOWED_VALUE_TYPES = Set.of("SMT/AllowedValue");
+
+  /**
+   * A regular expression that only lists alternatives: optionally anchored and grouped, the
+   * alternatives without regular-expression syntax, e.g. {@code ^(good|bad)$}.
+   */
+  private static final Pattern ALTERNATIVES =
+      Pattern.compile("\\^?(?:\\((?:\\?:)?)?([^.*+?\\[\\](){}^$\\\\]+)\\)?\\$?");
 
   /** Not instantiable: static methods only. */
   private Qualifiers() {}
@@ -89,6 +101,38 @@ final class Qualifiers {
       }
     }
     return Optional.empty();
+  }
+
+  /**
+   * Allowed values from an {@code SMT/AllowedValue} qualifier whose regular expression only
+   * lists alternatives, e.g. {@code ^(good|bad)$} or {@code good|bad}. A pattern with any other
+   * syntax, or with a single alternative, yields nothing.
+   *
+   * @param element an AAS element
+   * @return the distinct alternatives, or empty
+   */
+  static Optional<List<String>> allowedValueAlternatives(JsonNode element) {
+    for (JsonNode q : element.path("qualifiers")) {
+      if (ALLOWED_VALUE_TYPES.contains(text(q, "type").orElse(""))) {
+        Optional<List<String>> values = alternatives(text(q, "value").orElse("").strip());
+        if (values.isPresent()) {
+          return values;
+        }
+      }
+    }
+    return Optional.empty();
+  }
+
+  /** The alternatives of a pattern that only lists at least two non-empty ones. */
+  private static Optional<List<String>> alternatives(String pattern) {
+    Matcher m = ALTERNATIVES.matcher(pattern);
+    if (!m.matches() || pattern.contains("(") != pattern.contains(")")) {
+      return Optional.empty();
+    }
+    List<String> values = Arrays.stream(m.group(1).split("\\|", -1))
+        .map(String::strip).distinct().toList();
+    return values.size() > 1 && values.stream().noneMatch(String::isEmpty)
+        ? Optional.of(values) : Optional.empty();
   }
 
   /**

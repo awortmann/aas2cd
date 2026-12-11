@@ -168,7 +168,9 @@ class AasToCdTranslatorTest {
     assertContains(cd, "composition Nameplate -> (markings) Marking [*];");
     assertContains(cd, "composition Nameplate -> (assetSpecificProperties) "
         + "AssetSpecificProperties [0..1];");
-    assertContains(cd, "<<aas, assetKind=\"Type\">> class DigitalNameplateAAS;");
+    // asset type as stereotype, global asset id as attribute
+    assertContains(cd, "<<aas, assetKind=\"Type\", assetType=\"Type\">> class DigitalNameplateAAS "
+        + "{\n    String globalAssetId;\n  }");
     assertContains(cd, "association [*] DigitalNameplateAAS -> (nameplate) Nameplate [1];");
   }
 
@@ -212,7 +214,7 @@ class AasToCdTranslatorTest {
     assertContains(cd, "composition Axes -> (axes) Axis [*] {ordered};");
     assertContains(cd, "List<Integer> alarmCodes;");
     assertContains(cd, "<<entity, entityType=\"SelfManagedEntity\">> class Controller {");
-    assertContains(cd, "<<blob>> String configuration;");
+    assertContains(cd, "<<blob, contentType=\"application/xml\">> String configuration;");
     assertContains(cd, "<<valueType=\"xs:duration\">> String cycleTime;");
     assertContains(cd, "association [*] Operation -> (activeAxis) Axis [1];");
     assertContains(cd, "<<reference>> String manual;");
@@ -396,7 +398,8 @@ class AasToCdTranslatorTest {
   void timeSeriesOperations() throws IOException {
     String cd = translate("t17-operationen-time-series", "time-series-data-1-1-3.json");
     assertValid(cd);
-    assertContains(cd, "<<semanticId=\"https://admin-shell.io/idta/TimeSeries/ReadSegments/1/1\">> "
+    assertContains(cd, "<<semanticId=\"https://admin-shell.io/idta/TimeSeries/ReadSegments/1/1\", "
+        + "preferredName=\"ReadSegments\", shortName=\"ReadSegments\">> "
         + "Segment readSegments(Date timespanMin, Date timespanMax);");
     assertContains(cd, "Segments deriveSegment(Date timespanMin, Date timespanMax, "
         + "String samplingInterval, String aggregationMethod);");
@@ -448,13 +451,14 @@ class AasToCdTranslatorTest {
     assertContains(cd, "    // Diameter of the cylindrical tool shank measured perpendicular to "
         + "the axis of rotation, used to\n    // select a matching collet or tool holder in the "
         + "machine tool spindle.\n    <<semanticId=\"urn:example:cd:ShankDiameter\", unit=\"mm\", "
-        + "unitId=\"0173-1#05-AAA480#002\", dataType=\"REAL_MEASURE\", valueFormat=\"NR2..3.3\">> "
-        + "double shankDiameter;");
+        + "unitId=\"0173-1#05-AAA480#002\", dataType=\"REAL_MEASURE\", valueFormat=\"NR2..3.3\", "
+        + "preferredName=\"shank diameter\">> double shankDiameter;");
     // embedded data specification without concept description
-    assertContains(cd, "<<unit=\"kg\", dataType=\"REAL_MEASURE\">> double weight;");
+    assertContains(cd, "<<unit=\"kg\", dataType=\"REAL_MEASURE\", preferredName=\"Weight\">> "
+        + "double weight;");
     // embedded data specification overrides the concept description (mm instead of m)
     assertContains(cd, "    // Overall length of the tool.\n    <<semanticId=\"urn:example:cd:Length\", "
-        + "unit=\"mm\", dataType=\"REAL_MEASURE\">> double length;");
+        + "unit=\"mm\", dataType=\"REAL_MEASURE\", preferredName=\"Length\">> double length;");
     // German definition if there is no English one, as comment above the class
     assertContains(cd, "  // Tool: Werkzeug einer Werkzeugmaschine.\n  <<submodel");
 
@@ -473,7 +477,8 @@ class AasToCdTranslatorTest {
     String cd = translate("t20-wertelisten-enums", "enums.json");
     assertValid(cd);
     // IEC 61360 value list, merged over all properties with the same semanticId
-    assertContains(cd, "<<semanticId=\"urn:example:cd:Priority\">> Priority priority;");
+    assertContains(cd, "<<semanticId=\"urn:example:cd:Priority\", preferredName=\"Priority\">> "
+        + "Priority priority;");
     assertContains(cd, "  enum Priority {\n    LOW, MEDIUM, VERY_HIGH, HIGH, CRITICAL;\n  }");
     assertContains(cd, "  // Priority: VERY_HIGH = \"Very high\"");
     assertEquals(1, cd.split("enum Priority \\{", -1).length - 1, cd);
@@ -671,11 +676,13 @@ class AasToCdTranslatorTest {
         + "<<displayName=\"serial number\", displayName_de=\"Seriennummer\", "
         + "displayName_en_us=\"serial no.\">> String serialNumber;");
     // description equal to the definition (up to case and final period): printed once
-    assertContains(cd, "    // nominal power\n    <<semanticId=\"urn:example:cd:Power\">> double power;");
+    assertContains(cd, "    // nominal power\n    <<semanticId=\"urn:example:cd:Power\", "
+        + "preferredName=\"Power\">> double power;");
     assertFalse(cd.contains("Nominal power."), cd);
     // description and different definition: both, the definition marked
     assertContains(cd, "    // Torque used for roughing.\n    // Definition: Maximum torque of the "
-        + "spindle.\n    <<semanticId=\"urn:example:cd:Torque\">> double torque;");
+        + "spindle.\n    <<semanticId=\"urn:example:cd:Torque\", preferredName=\"Torque\">> "
+        + "double torque;");
     // only a German display name: it is the preferred one
     assertContains(cd, "    <<displayName=\"Bezeichnung\">> String bezeichnung;");
     // merged list items: the first occurrence with documentation wins
@@ -717,7 +724,7 @@ class AasToCdTranslatorTest {
     String detailed = PlantUmlPrinter.print(model, PlantUmlPrinter.Detail.DETAILED);
     // units in brackets, other short stereotype values in braces
     assertContains(detailed, "  shankDiameter : double [mm] {dataType=REAL_MEASURE} "
-        + "{valueFormat=NR2..3.3}\n");
+        + "{valueFormat=NR2..3.3} {preferredName=shank diameter}\n");
     assertContains(detailed, "  cycleTime : String {valueType=xs:duration}\n");
     // short class stereotypes with value
     assertContains(detailed, "class Controller <<entity>> <<entityType: SelfManagedEntity>> {");
@@ -1022,6 +1029,51 @@ class AasToCdTranslatorTest {
     assertTrue(model.warnings.contains(
         "Area.Borders: relationship ends not resolvable to classes, kept as comment"),
         model.warnings::toString);
+  }
+
+  /**
+   * T35: domain information that was ignored so far: IEC 61360 preferred and short name, symbol
+   * and level type; supplemental semanticIds; content types of files; valueIds of templates (in
+   * the class diagram) and instances (comment in the object diagram); asset type, asset ids and
+   * thumbnail of shells; specific asset ids of entities; SMT/AllowedValue alternatives as enum.
+   */
+  @DisplayName("T35: fachliche Angaben (IEC 61360, valueId, Asset-Informationen, AllowedValue)")
+  @Test
+  void domainInformation() throws IOException {
+    AasToCdTranslator.Translation t = translation("t35-fachliche-angaben", "Pump", "pump.json");
+    String cd = CdPrinter.print(t.classDiagram());
+    assertValid(cd);
+    // IEC 61360 and supplemental semanticIds
+    assertContains(cd, "<<semanticId=\"urn:cd:MaxPressure\", supplementalSemanticIds="
+        + "\"0173-1#02-AAA123#001, urn:other:Pressure\", unit=\"bar\", dataType=\"REAL_MEASURE\", "
+        + "preferredName=\"Maximum pressure\", shortName=\"MaxPressure\", symbol=\"p_max\", "
+        + "levelType=\"max\">> double maxPressure;");
+    // simple alternatives of SMT/AllowedValue: enum, the pattern stays as stereotype
+    assertContains(cd, "<<allowedValue=\"^(good|bad)$\">> Condition condition;");
+    assertContains(cd, "// Condition: values of Condition (SMT/AllowedValue)");
+    assertContains(cd, "  enum Condition {\n    GOOD, BAD;\n  }");
+    // valueId: stereotype only in templates
+    assertContains(cd, "  <<submodel>> class MaterialSpec {\n"
+        + "    <<valueId=\"0173-1#07-STEEL#001\">> String material;\n  }");
+    assertContains(cd, "    String material;\n");
+    // content type of a file
+    assertContains(cd, "<<file, contentType=\"application/pdf\">> String manual;");
+    // specific asset ids of a self-managed entity
+    assertContains(cd, "class Motor {\n    String globalAssetId;\n"
+        + "    Map<String, String> specificAssetIds;\n  }");
+    // asset information of the shell
+    assertContains(cd, "<<aas, assetKind=\"Instance\", assetType=\"urn:type:pump\">> class PumpAAS "
+        + "{\n    String globalAssetId;\n    Map<String, String> specificAssetIds;\n"
+        + "    <<file, contentType=\"image/png\">> String defaultThumbnail;\n  }");
+
+    String od = validObjectDiagram(t);
+    assertContains(od, "  pump:Pump {\n    // valueId of material: 0173-1#07-STEEL#001\n"
+        + "    maxPressure = 10.5;\n    condition = Condition.GOOD;\n    material = \"steel\";\n");
+    assertContains(od, "  motor:Motor {\n    globalAssetId = \"urn:asset:motor\";\n"
+        + "    specificAssetIds = [\"serialNumber\" -> \"M-42\"];\n  };");
+    assertContains(od, "  pumpAAS:PumpAAS {\n    globalAssetId = \"urn:asset:pump\";\n"
+        + "    specificAssetIds = [\"serialNumber\" -> \"P-1\", \"manufacturerId\" -> \"ACME\"];\n"
+        + "    defaultThumbnail = \"/aasx/pump.png\";\n  };");
   }
 
   /** T32: the command line writes the object diagram by default next to the class diagram. */

@@ -106,6 +106,20 @@ final class AasJson {
   }
 
   /**
+   * Specific asset ids as name to value, in input order; the first value of a name wins.
+   *
+   * @param specificAssetIds array of {@code {name, value}} objects
+   * @return the values by name
+   */
+  static Map<String, String> specificAssetIds(JsonNode specificAssetIds) {
+    Map<String, String> ids = new LinkedHashMap<>();
+    for (JsonNode id : specificAssetIds) {
+      text(id, "name").ifPresent(n -> ids.putIfAbsent(n, text(id, "value").orElse("")));
+    }
+    return ids;
+  }
+
+  /**
    * The preferred language among the keys: English, else German, else the first one. Regional
    * variants count ({@code en-US} is English).
    *

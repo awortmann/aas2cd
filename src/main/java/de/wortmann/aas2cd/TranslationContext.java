@@ -329,14 +329,23 @@ final class TranslationContext {
   // ---------------------------------------------------------------------------------------------
 
   /**
-   * Stereotypes and documentation of a class or enum: semanticId, qualifiers, description and
-   * definition, display name.
+   * Stereotypes and documentation of a class or enum: semanticId and supplemental semanticIds,
+   * qualifiers, description and definition, display name.
    *
    * @param target the annotated element
    * @param e the AAS element it was translated from
    */
   void annotateType(Annotated target, JsonNode e) {
     semanticStereotype(target, semanticId(e));
+    if (options.semanticIdStereotypes()) {
+      List<String> supplemental = new ArrayList<>();
+      e.path("supplementalSemanticIds")
+          .forEach(r -> AasJson.lastKeyValue(r).ifPresent(supplemental::add));
+      if (!supplemental.isEmpty()) {
+        target.addStereotype(
+            Stereotype.of("supplementalSemanticIds", String.join(", ", supplemental)));
+      }
+    }
     Qualifiers.stereotypes(e).forEach(target::addStereotype);
     if (options.documentation()) {
       target.documentIfUndocumented(documentation(e));
@@ -348,7 +357,8 @@ final class TranslationContext {
 
   /**
    * Stereotypes and documentation of an attribute or method: those of {@link #annotateType},
-   * plus the IEC 61360 unit, unit id, data type and value format.
+   * plus the IEC 61360 unit, unit id, data type, value format, preferred and short name, symbol
+   * and level type.
    *
    * @param member the attribute or method
    * @param e the AAS element it was translated from
@@ -361,6 +371,10 @@ final class TranslationContext {
       c.unitId().ifPresent(u -> member.addStereotype(Stereotype.of("unitId", u)));
       c.dataType().ifPresent(t -> member.addStereotype(Stereotype.of("dataType", t)));
       c.valueFormat().ifPresent(f -> member.addStereotype(Stereotype.of("valueFormat", f)));
+      c.preferredName().ifPresent(n -> member.addStereotype(Stereotype.of("preferredName", n)));
+      c.shortName().ifPresent(n -> member.addStereotype(Stereotype.of("shortName", n)));
+      c.symbol().ifPresent(y -> member.addStereotype(Stereotype.of("symbol", y)));
+      c.levelType().ifPresent(l -> member.addStereotype(Stereotype.of("levelType", l)));
     }
   }
 

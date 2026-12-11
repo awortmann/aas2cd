@@ -1,0 +1,210 @@
+{
+  "assetAdministrationShells": [
+    {
+      "modelType": "AssetAdministrationShell",
+      "id": "urn:aas:pump",
+      "idShort": "PumpAAS",
+      "assetInformation": {
+        "assetKind": "Instance",
+        "globalAssetId": "urn:asset:pump",
+        "specificAssetIds": [
+          {
+            "name": "serialNumber",
+            "value": "P-1"
+          },
+          {
+            "name": "manufacturerId",
+            "value": "ACME"
+          }
+        ],
+        "assetType": "urn:type:pump",
+        "defaultThumbnail": {
+          "path": "/aasx/pump.png",
+          "contentType": "image/png"
+        }
+      },
+      "submodels": [
+        {
+          "type": "ModelReference",
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "urn:sm:pump"
+            }
+          ]
+        },
+        {
+          "type": "ModelReference",
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "urn:sm:matspec"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:sm:pump",
+      "idShort": "Pump",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "MaxPressure",
+          "valueType": "xs:double",
+          "value": "10.5",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:cd:MaxPressure"
+              }
+            ]
+          },
+          "supplementalSemanticIds": [
+            {
+              "type": "ExternalReference",
+              "keys": [
+                {
+                  "type": "GlobalReference",
+                  "value": "0173-1#02-AAA123#001"
+                }
+              ]
+            },
+            {
+              "type": "ExternalReference",
+              "keys": [
+                {
+                  "type": "GlobalReference",
+                  "value": "urn:other:Pressure"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Condition",
+          "valueType": "xs:string",
+          "value": "good",
+          "qualifiers": [
+            {
+              "type": "SMT/AllowedValue",
+              "valueType": "xs:string",
+              "value": "^(good|bad)$"
+            }
+          ]
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Material",
+          "valueType": "xs:string",
+          "value": "steel",
+          "valueId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "0173-1#07-STEEL#001"
+              }
+            ]
+          }
+        },
+        {
+          "modelType": "File",
+          "idShort": "Manual",
+          "value": "/aasx/manual.pdf",
+          "contentType": "application/pdf"
+        },
+        {
+          "modelType": "Entity",
+          "idShort": "Motor",
+          "entityType": "SelfManagedEntity",
+          "globalAssetId": "urn:asset:motor",
+          "specificAssetIds": [
+            {
+              "name": "serialNumber",
+              "value": "M-42"
+            }
+          ],
+          "statements": []
+        }
+      ]
+    },
+    {
+      "modelType": "Submodel",
+      "id": "urn:sm:matspec",
+      "idShort": "MaterialSpec",
+      "kind": "Template",
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "Material",
+          "valueType": "xs:string",
+          "valueId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "0173-1#07-STEEL#001"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "conceptDescriptions": [
+    {
+      "modelType": "ConceptDescription",
+      "id": "urn:cd:MaxPressure",
+      "idShort": "MaxPressure",
+      "embeddedDataSpecifications": [
+        {
+          "dataSpecification": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://admin-shell.io/DataSpecificationTemplates/DataSpecificationIEC61360/3/0"
+              }
+            ]
+          },
+          "dataSpecificationContent": {
+            "modelType": "DataSpecificationIec61360",
+            "preferredName": [
+              {
+                "language": "de",
+                "text": "Maximaler Druck"
+              },
+              {
+                "language": "en",
+                "text": "Maximum pressure"
+              }
+            ],
+            "shortName": [
+              {
+                "language": "en",
+                "text": "MaxPressure"
+              }
+            ],
+            "unit": "bar",
+            "symbol": "p_max",
+            "dataType": "REAL_MEASURE",
+            "levelType": {
+              "min": false,
+              "nom": false,
+              "typ": false,
+              "max": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

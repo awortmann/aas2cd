@@ -26,6 +26,10 @@ class ConceptDescriptionsTest {
             'definition': [{'language': 'de', 'text': 'Tiefe'},
                            {'language': 'en', 'text': 'Depth   of\\n the hole'}],
             'unit': ' mm ', 'dataType': 'REAL_MEASURE', 'valueFormat': '',
+            'preferredName': [{'language': 'de', 'text': 'Tiefe'},
+                              {'language': 'en', 'text': 'Hole depth'}],
+            'shortName': [{'language': 'en', 'text': 'Depth'}], 'symbol': ' d ',
+            'levelType': {'min': true, 'nom': false, 'typ': false, 'max': true},
             'unitId': {'type': 'ExternalReference',
                        'keys': [{'type': 'GlobalReference', 'value': '0173-1#05-AAA480#003'}]},
             'valueList': {'valueReferencePairs': [
@@ -46,7 +50,8 @@ class ConceptDescriptionsTest {
 
   /**
    * All fields of the concept by semanticId: English definition with collapsed whitespace,
-   * stripped unit, unit id, data type, no value format (blank), distinct non-blank values.
+   * stripped unit, unit id, data type, no value format (blank), distinct non-blank values,
+   * English preferred and short name, stripped symbol, the set levels.
    */
   @DisplayName("Concept über die semanticId")
   @Test
@@ -54,7 +59,24 @@ class ConceptDescriptionsTest {
     Concept depth = index().of(json(element("urn:cd:Depth", "")));
     assertEquals(new Concept(Optional.of("Depth"), Optional.of("Depth of the hole"),
         Optional.of("mm"), Optional.of("0173-1#05-AAA480#003"), Optional.of("REAL_MEASURE"),
-        Optional.empty(), List.of("low", "high")), depth);
+        Optional.empty(), List.of("low", "high"), Optional.of("Hole depth"),
+        Optional.of("Depth"), Optional.of("d"), Optional.of("min,max")), depth);
+  }
+
+  /** levelType lists the set levels in the order min, nom, typ, max; none set means empty. */
+  @DisplayName("levelType")
+  @Test
+  void levelType() {
+    ConceptDescriptions none = new ConceptDescriptions();
+    String all = "'embeddedDataSpecifications': [{'dataSpecificationContent': {"
+        + "'modelType': 'DataSpecificationIec61360', "
+        + "'levelType': {'max': true, 'typ': true, 'nom': true, 'min': true}}}]";
+    String unset = "'embeddedDataSpecifications': [{'dataSpecificationContent': {"
+        + "'modelType': 'DataSpecificationIec61360', "
+        + "'levelType': {'min': false, 'nom': false, 'typ': false, 'max': false}}}]";
+    assertEquals(Optional.of("min,nom,typ,max"),
+        none.of(json(element("x", all))).levelType());
+    assertEquals(Optional.empty(), none.of(json(element("x", unset))).levelType());
   }
 
   /** The first description of an id wins; descriptions without IEC 61360 keep their idShort. */

@@ -44,6 +44,10 @@ final class ElementTranslator {
   private final EnumBuilder enums;
   /** Handler per {@code modelType}. */
   private final Map<String, Handler> handlers;
+  /** Type of specific asset ids: name to value. */
+  static final String SPECIFIC_ASSET_IDS = "Map<String, String>";
+  /** Whether the submodel being translated is a template; only templates state a valueId. */
+  private boolean template;
 
   /**
    * Creates an element translator.
@@ -57,8 +61,8 @@ final class ElementTranslator {
     this.enums = enums;
     this.handlers = Map.ofEntries(
         Map.entry("Property", this::property),
-        Map.entry("MultiLanguageProperty", (o, occ, e, p, c) ->
-            ctx.attribute(o, occ, e, idShort(e), ctx.multiLanguageText().name, c)),
+        Map.entry("MultiLanguageProperty", (o, occ, e, p, c) -> valueId(
+            ctx.attribute(o, occ, e, idShort(e), ctx.multiLanguageText().name, c), e)),
         Map.entry("Range", (o, occ, e, p, c) -> range(o, occ, e, c)),
         Map.entry("File", (o, occ, e, p, c) -> fileOrBlob(o, occ, e, c)),
         Map.entry("Blob", (o, occ, e, p, c) -> fileOrBlob(o, occ, e, c)),
@@ -101,11 +105,35 @@ final class ElementTranslator {
     c.addStereotype(Stereotype.of("submodel"));
     ctx.annotateType(c, sm);
     ctx.register(id, c);
+    template = "Template".equals(text(sm, "kind").orElse(""));
     members(c, c.nextOccurrence(), sm.path("submodelElements"), id);
   }
 
   /**
-   * Shell: class with associations to its submodels.
+   * Attributes of a shell for the asset information it states: {@code globalAssetId},
+   * {@code specificAssetIds} (name to value) and {@code defaultThumbnail} ({@code <<file>>},
+   * with its content type).
+   */
+  private void assetAttributes(CdClass shell, JsonNode info) {
+    int occ = shell.nextOccurrence();
+    if (text(info, "globalAssetId").isPresent()) {
+      ctx.attribute(shell, occ, null, "globalAssetId", "String", Card.ONE);
+    }
+    if (!info.path("specificAssetIds").isEmpty()) {
+      ctx.attribute(shell, occ, null, "specificAssetIds", SPECIFIC_ASSET_IDS, Card.ONE);
+    }
+    JsonNode thumbnail = info.path("defaultThumbnail");
+    if (text(thumbnail, "path").isPresent()) {
+      Attribute a = ctx.attribute(shell, occ, null, "defaultThumbnail", "String", Card.ONE);
+      a.addStereotype(Stereotype.of("file"));
+      text(thumbnail, "contentType")
+          .ifPresent(t -> a.addStereotype(Stereotype.of("contentType", t)));
+    }
+  }
+
+  /**
+   * Shell: class with associations to its submodels; asset type as stereotype, asset ids and
+   * thumbnail as attributes.
    *
    * @param aas the asset administration shell
    */
@@ -113,8 +141,10 @@ final class ElementTranslator {
     String name = text(aas, "idShort").orElse("Shell");
     CdClass shell = ctx.classFor(TypeKey.shell(text(aas, "id").orElse("?")), name, null);
     shell.addStereotype(Stereotype.of("aas"));
-    text(aas.path("assetInformation"), "assetKind")
-        .ifPresent(k -> shell.addStereotype(Stereotype.of("assetKind", k)));
+    JsonNode info = aas.path("assetInformation");
+    text(info, "assetKind").ifPresent(k -> shell.addStereotype(Stereotype.of("assetKind", k)));
+    text(info, "assetType").ifPresent(t -> shell.addStereotype(Stereotype.of("assetType", t)));
+    assetAttributes(shell, info);
     for (JsonNode ref : aas.path("submodels")) {
       String smId = lastKeyValue(ref).orElse(null);
       JsonNode sm = smId == null ? null : ctx.submodelsById().get(smId);
@@ -181,6 +211,17 @@ final class ElementTranslator {
     if (valueEnum.isEmpty() && ValueTypes.isLossy(vt)) {
       a.addStereotype(Stereotype.of("valueType", vt));
     }
+    valueId(a, e);
+  }
+
+  /**
+   * The {@code valueId} of a property in a template as stereotype (the first one wins when
+   * elements are merged); instance values carry theirs into the object diagram instead.
+   */
+  private void valueId(Attribute a, JsonNode e) {
+    if (template && !a.hasStereotypeKey("valueId")) {
+      lastKeyValue(e.path("valueId")).ifPresent(v -> a.addStereotype(Stereotype.of("valueId", v)));
+    }
   }
 
   /** Range: two optional attributes {@code <idShort>Min} and {@code <idShort>Max}. */
@@ -197,8 +238,11 @@ final class ElementTranslator {
 
   /** File or Blob: {@code <<file>>}/{@code <<blob>> String}. */
   private void fileOrBlob(CdClass owner, int occ, JsonNode e, Card card) {
-    ctx.attribute(owner, occ, e, idShort(e), "String", card)
-        .addStereotype(Stereotype.of(modelType(e).toLowerCase(Locale.ROOT)));
+    Attribute a = ctx.attribute(owner, occ, e, idShort(e), "String", card);
+    a.addStereotype(Stereotype.of(modelType(e).toLowerCase(Locale.ROOT)));
+    if (!a.hasStereotypeKey("contentType")) {
+      text(e, "contentType").ifPresent(t -> a.addStereotype(Stereotype.of("contentType", t)));
+    }
   }
 
   /**
@@ -265,12 +309,18 @@ final class ElementTranslator {
     return c;
   }
 
-  /** Entity type, global asset id of self-managed entities, and the statements. */
+  /**
+   * Entity type, global and specific asset ids of self-managed entities (specific asset ids also
+   * where an entity states them), and the statements.
+   */
   private void entityMembers(CdClass c, int occ, JsonNode e, String path) {
     String entityType = text(e, "entityType").orElse("CoManagedEntity");
     c.addStereotype(Stereotype.of("entityType", entityType));
     if ("SelfManagedEntity".equals(entityType)) {
       ctx.attribute(c, occ, null, "globalAssetId", "String", Card.ONE);
+      ctx.attribute(c, occ, null, "specificAssetIds", SPECIFIC_ASSET_IDS, Card.ONE);
+    } else if (!e.path("specificAssetIds").isEmpty()) {
+      ctx.attribute(c, occ, null, "specificAssetIds", SPECIFIC_ASSET_IDS, Card.ONE);
     }
     members(c, occ, e.path("statements"), path);
   }

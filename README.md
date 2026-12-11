@@ -86,10 +86,10 @@ auf stderr.
 | AAS-Element | CD4Code |
 |---|---|
 | Environment (eine oder mehrere Dateien) | `classdiagram` mit `import java.util.*; import java.lang.*;` |
-| AssetAdministrationShell | `<<aas, assetKind="…">> class`, Assoziation `[*] Shell -> (submodel) Submodel [1]` |
+| AssetAdministrationShell | `<<aas, assetKind="…", assetType="…">> class`, Assoziation `[*] Shell -> (submodel) Submodel [1]`; aus den Asset-Informationen, soweit angegeben, die Attribute `String globalAssetId`, `Map<String, String> specificAssetIds` (Name → Wert) und `<<file, contentType="…">> String defaultThumbnail` |
 | Submodel | `<<submodel>> class` |
 | SubmodelElementCollection | `<<collection>> class` + `composition Parent -> (idShort) Child [m]` |
-| Entity | `<<entity, entityType="…">> class`; `statements` werden Member; SelfManagedEntity erhält `String globalAssetId` |
+| Entity | `<<entity, entityType="…">> class`; `statements` werden Member; SelfManagedEntity erhält `String globalAssetId` und `Map<String, String> specificAssetIds`, andere Entities letzteres, wenn sie specificAssetIds angeben |
 | Capability | `<<capability>> class` + `composition Parent -> (idShort) Capability [m]`; damit sind Relationen auf Capabilities auflösbar |
 | SubmodelElementList von SMC/Entity | eine Klasse für alle Listenelemente, `composition … [*]` bzw. `[1..*]`, `{ordered}` falls `orderRelevant` |
 | SubmodelElementList von Property/MLP/File/Blob | Attribut `List<T>` |
@@ -97,7 +97,9 @@ auf stderr.
 | Property | Attribut, Typ nach `valueType` (siehe unten) oder ein Enum (siehe [Wertelisten](#wertelisten--enums)) |
 | MultiLanguageProperty | Attribut vom Datentyp `MultiLanguageText { Map<String, String> texts; }`, der das AAS-Konzept benennt |
 | Range | zwei Attribute `<idShort>Min`, `<idShort>Max` (optional) |
-| File, Blob | `<<file>>`/`<<blob>> String` |
+| File, Blob | `<<file>>`/`<<blob>> String`, mit `contentType="…"`, falls angegeben (bei zusammengeführten Elementen der erste) |
+| `valueId` einer Property oder MultiLanguageProperty | in Templates Stereotyp `valueId="…"` am Attribut; Instanzwerte siehe [Objektdiagramme](#objektdiagramme) |
+| `supplementalSemanticIds` | Stereotyp `supplementalSemanticIds="…, …"` neben `semanticId`; beim Zusammenführen zählt nur die semanticId |
 | BasicEventElement | Klasse `<<event, direction="…", state="…", observed="…", messageTopic="…">>` mit Komposition vom Besitzer; Attribute für den Zustand zur Laufzeit: `observed`, `direction` (Enum `EventDirection`), `state` (Enum `EventState`), optional `messageTopic`, `lastUpdate` (`Date`), `minInterval`, `maxInterval` |
 | ReferenceElement (ModelReference, auflösbar) | gerichtete Assoziation `[*] Owner -> (idShort) Ziel [m]` |
 | ReferenceElement (extern / nicht auflösbar) | `<<reference>> String` |
@@ -167,7 +169,7 @@ Jedes Element kann eine eigene Beschreibung (`description`) und einen lesbaren N
 | `description` des Elements | Kommentar über der Klasse, dem Attribut oder der Methode |
 | `definition` (IEC 61360) | Kommentar darunter, mit `Definition:` markiert, wenn es auch eine description gibt; entfällt, wenn sie der description gleicht (bis auf Groß-/Kleinschreibung und Schlusspunkt) |
 | `displayName` des Elements | Stereotyp `displayName="…"` in der bevorzugten Sprache, jede weitere Sprache als `displayName_<sprache>`, z. B. `displayName_de`, `displayName_en_us` |
-| `unit`, `unitId`, `dataType`, `valueFormat` (IEC 61360) | Stereotype am Attribut bzw. an der Methode, z. B. `<<unit="mm", dataType="REAL_MEASURE">>` |
+| `unit`, `unitId`, `dataType`, `valueFormat`, `preferredName`, `shortName`, `symbol`, `levelType` (IEC 61360) | Stereotype am Attribut bzw. an der Methode, z. B. `<<unit="mm", dataType="REAL_MEASURE", preferredName="Shank diameter", symbol="d", levelType="min,max">>`; Namen in der bevorzugten Sprache (Englisch, Deutsch, erste), `levelType` als die gesetzten Stufen in der Reihenfolge min, nom, typ, max |
 | `valueList` (IEC 61360) | Enum (siehe unten) |
 | `idShort` der Concept Description | Name von Listenelement-Klassen |
 
@@ -180,7 +182,7 @@ ersten Vorkommens, das eine hat.
   <<submodel, displayName="Machine", displayName_de="Maschine">> class Machine {
     // Torque used for roughing.
     // Definition: Maximum torque of the spindle.
-    <<semanticId="urn:example:cd:Torque">> double torque;
+    <<semanticId="urn:example:cd:Torque", preferredName="Torque">> double torque;
 ```
 
 `--no-documentation` schaltet Kommentare, displayName- und IEC-61360-Stereotype ab.
@@ -188,8 +190,9 @@ ersten Vorkommens, das eine hat.
 ### Wertelisten → Enums
 
 Properties mit festen Werten werden zu Enums. Die Werte kommen aus der IEC-61360-`valueList`,
-ersatzweise aus dem Qualifier `FormChoices` (z. B. `Full;OneDown;OneUp`). Boolean-Properties
-bleiben `boolean`.
+ersatzweise aus dem Qualifier `FormChoices` (z. B. `Full;OneDown;OneUp`), sonst aus einem
+`SMT/AllowedValue`, dessen regulärer Ausdruck nur Alternativen aufzählt (`good|bad`,
+`^(good|bad)$`). Boolean-Properties bleiben `boolean`.
 
 ```
   // ArcheType: values of ArcheType (FormChoices)
@@ -212,6 +215,7 @@ mit derselben semanticId.
 |---|---|
 | `SMT/Cardinality`, `Cardinality`, `Multiplicity` | Multiplizität |
 | `FormChoices` | Enum |
+| `SMT/AllowedValue` aus reinen Alternativen (`^(good|bad)$`) | Enum, zusätzlich der Stereotyp `allowedValue` |
 | `SMT/AllowedValue`, `SMT/AllowedRange`, `SMT/RequiredLang`, `SMT/DefaultValue`, `SMT/InitialValue`, `SMT/EitherOr`, `SMT/AccessMode` | Stereotyp `allowedValue`, `allowedRange`, `requiredLang`, `defaultValue`, `initialValue`, `eitherOr`, `accessMode`; mehrere gleichen Typs werden mit `, ` verbunden |
 | `SMT/ExampleValue`, `FormInfo`, `FormTitle`, `EditIdShort`, `PresetIdShort`, … | ignoriert: Beispiele und Editorhinweise beschreiben das Ausfüllen eines Templates, nicht den Typ |
 
@@ -294,6 +298,8 @@ objectdiagram NameplateInstances {
 | MultiLanguageProperty | anonymes Objekt `:MultiLanguageText { texts = ["en" -> "…"]; }` |
 | Range | Werte von `<idShort>Min` und `<idShort>Max` |
 | File | Pfad als Zeichenkette; Blob als `...` (Inhalt weggelassen) |
+| `valueId` einer Property oder MultiLanguageProperty | Kommentar am Objekt: `// valueId of material: 0173-1#07-…` |
+| Asset-Informationen der Shell, specificAssetIds einer Entity | `globalAssetId = "…"`, `specificAssetIds = ["serialNumber" -> "P-1"]`, `defaultThumbnail = "/aasx/…"` |
 | SubmodelElementList von Werten | Liste `["a", "b"]` |
 | Liste von Listen | verschachtelte Liste `[ [1.0, 2.5], [] ]`, Werte im innersten Typ; Collections darin werden benannte Objekte `polygons_0_1:Point { … }` im Listenwert |
 | BasicEventElement | Objekt der Event-Klasse mit Komposition vom Besitzer: `observed`, `direction = EventDirection.OUTPUT`, `state`, `messageTopic`, `lastUpdate`, Intervalle |
@@ -343,7 +349,7 @@ Attributen steht nur im CD4Code-Text.
 
 ```
 class Tool <<submodel>> {
-  shankDiameter : double [mm] {dataType=REAL_MEASURE} {valueFormat=NR2..3.3}
+  shankDiameter : double [mm] {dataType=REAL_MEASURE} {valueFormat=NR2..3.3} {preferredName=shank diameter}
 }
 note top of Tool
   Werkzeug einer Werkzeugmaschine.
@@ -363,7 +369,7 @@ Packages: `de.wortmann.aas2cd` (Übersetzung) und `de.wortmann.aas2cd.model` (Zw
 | `TranslationContext` | Zustand eines Laufs (pro Aufruf neu) und gemeinsame Bausteine: Typidentität, Namen, Attribute, Kompositionen, Annotationen |
 | `ElementTranslator` | Shells, Submodelle und Submodell-Elemente; eine Verteilertabelle ordnet jedem `modelType` einen Handler zu |
 | `OperationTranslator` | Operationen → Methoden, Parameter, Ergebnisklassen |
-| `EnumBuilder` | Wertelisten und `FormChoices` → Enums |
+| `EnumBuilder` | Wertelisten, `FormChoices` und Alternativen aus `SMT/AllowedValue` → Enums |
 | `PlaceholderEnds` | leitet die Enden von Relationen mit Platzhalter-Enden aus dem Entity-Baum ab |
 | `InstanceChecker` | prüft Instanz-Submodelle gegen ihr Template und meldet Abweichungen |
 | `ObjectDiagramBuilder` | durchläuft die Instanzen und bildet ihre Elemente auf Objekte und Attributwerte ab |
@@ -446,13 +452,13 @@ Ohne `-Drevision` baut Maven die Version aus der `pom.xml` (`<revision>`), z. B.
   aufgelöst. Die Regel kennt die Bedeutung der Relation nicht; `<<derivedEnds>>` markiert das
   Ergebnis (siehe T34).
 - Annotationen von AnnotatedRelationshipElements werden nicht übersetzt (Hinweis).
-- `SMT/AllowedValue` ist laut IDTA ein regulärer Ausdruck und bleibt deshalb ein Stereotyp, auch
-  wenn er wie eine Aufzählung aussieht (`good | bad`).
+- `SMT/AllowedValue` ist laut IDTA ein regulärer Ausdruck. Nur reine Alternativen werden ein
+  Enum; jeder andere Ausdruck bleibt ein Stereotyp.
 
 ## Tests
 
-`mvn test` führt 34 Ende-zu-Ende-Testfälle (T1 bis T34) und 15 Unit-Tests (U1 bis U15) aus,
-zusammen 244 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
+`mvn test` führt 35 Ende-zu-Ende-Testfälle (T1 bis T35) und 15 Unit-Tests (U1 bis U15) aus,
+zusammen 257 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
 IDTA-Submodel-Templates als JSON, XML und AASX (Digital Nameplate 3.0.3 und 4.0, Contact
 Information 1.0.4, Hierarchical Structures/BoM 1.1.2, Time Series Data 1.1.3 mit Operationen)
 und mit selbst erstellten Modellen für die übrigen Regeln. Alle Ergebnisse werden mit MontiCore

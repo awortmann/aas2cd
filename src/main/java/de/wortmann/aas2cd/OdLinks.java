@@ -9,6 +9,7 @@ import static de.wortmann.aas2cd.TranslationContext.childPath;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import de.wortmann.aas2cd.model.CdModel.Association;
+import de.wortmann.aas2cd.model.CdModel.Attribute;
 import de.wortmann.aas2cd.model.CdModel.CdClass;
 import de.wortmann.aas2cd.model.OdModel.OdLink;
 import de.wortmann.aas2cd.model.OdModel.OdObject;
@@ -17,6 +18,7 @@ import de.wortmann.aas2cd.model.TypeKey;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -87,10 +89,26 @@ final class OdLinks {
                 + first.get().type.name + " to " + second.get().type.name + "; link omitted"));
   }
 
+  /** Global and specific asset ids and the thumbnail path of a shell object. */
+  private void assetValues(OdObject shell, JsonNode info) {
+    Map<String, Attribute> attributes = shell.type.attributes();
+    text(info, "globalAssetId")
+        .ifPresent(v -> Optional.ofNullable(attributes.get("globalAssetId"))
+            .ifPresent(a -> ctx.set(shell, a, OdLiterals.quoted(v))));
+    if (!info.path("specificAssetIds").isEmpty()) {
+      Optional.ofNullable(attributes.get("specificAssetIds")).ifPresent(a -> ctx.set(shell, a,
+          OdLiterals.stringMap(AasJson.specificAssetIds(info.path("specificAssetIds")))));
+    }
+    text(info.path("defaultThumbnail"), "path")
+        .ifPresent(v -> Optional.ofNullable(attributes.get("defaultThumbnail"))
+            .ifPresent(a -> ctx.set(shell, a, OdLiterals.quoted(v))));
+  }
+
   /**
    * Shell: object linked to the objects of its instance submodels. The references are resolved
    * within the shell's own environment, because instances may reuse the id of their template
    * (as the IDTA example instances do); a shell of a template gets no object.
+   * The object carries the asset ids and the thumbnail path.
    *
    * @param aas the shell
    * @param environment the environment that contains it
@@ -112,6 +130,7 @@ final class OdLinks {
       return;
     }
     OdObject shell = ctx.object(text(aas, "idShort").orElse("shell"), type.get());
+    assetValues(shell, aas.path("assetInformation"));
     for (OdObject sm : submodels) {
       ctx.cd().associations().stream()
           .filter(a -> !a.composition && a.left.equals(type.get()) && a.right.equals(sm.type))

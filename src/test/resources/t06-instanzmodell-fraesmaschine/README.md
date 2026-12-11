@@ -38,7 +38,7 @@ Diagrammname: `Test`.
 | geordnete SML von SMCs → `{ordered}` | `composition Axes -> (axes) Axis [*] {ordered};` |
 | leere SML von Properties → `List` | `List<Integer> alarmCodes;` |
 | SelfManagedEntity → `<<entity>>`-Klasse | `<<entity, entityType="SelfManagedEntity">> class Controller {` |
-| Blob → `<<blob>> String` | `<<blob>> String configuration;` |
+| Blob → `<<blob>> String`, mit contentType | `<<blob, contentType="application/xml">> String configuration;` |
 | nicht abbildbarer XSD-Typ → `String` + Stereotyp | `<<valueType="xs:duration">> String cycleTime;` |
 | ModelReference auf Listenelement → Assoziation | `association [*] Operation -> (activeAxis) Axis [1];` |
 | ExternalReference → Attribut | `<<reference>> String manual;` |

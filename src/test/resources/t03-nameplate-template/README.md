@@ -25,7 +25,7 @@ Qualifier `SMT/Cardinality`. Dazu kommen 30 Concept Descriptions.
 | Listenelemente ohne idShort → Klasse nach Concept Description | `class Marking {` |
 | SML (`ZeroToOne`) mit Elementen (`OneToMany`) → Komposition `[*]` | `composition Nameplate -> (markings) Marking [*];` |
 | SMC, `ZeroToOne` → Komposition `[0..1]` | `composition Nameplate -> (assetSpecificProperties) AssetSpecificProperties [0..1];` |
-| Shell → `<<aas>>`-Klasse mit assetKind | `<<aas, assetKind="Type">> class DigitalNameplateAAS;` |
+| Shell → `<<aas>>`-Klasse mit assetKind und assetType, globalAssetId als Attribut | `<<aas, assetKind="Type", assetType="Type">> class DigitalNameplateAAS {` / `String globalAssetId;` |
 | Submodel-Referenz der Shell → Assoziation | `association [*] DigitalNameplateAAS -> (nameplate) Nameplate [1];` |
 
 Indirekt geprüft wird außerdem, dass `URIOfTheProduct` zu `uriOfTheProduct` wird (führendes

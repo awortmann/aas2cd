@@ -16,6 +16,18 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
   Structures/BoM werden so `HasPart`, `IsPartOf` und `SameAs` zu Assoziationen zwischen
   `EntryNode` und `Node`.
 
+- Weitere fachliche Angaben werden übersetzt:
+  - IEC 61360: `preferredName`, `shortName`, `symbol` und `levelType` als Stereotype am
+    Attribut bzw. an der Methode;
+  - `supplementalSemanticIds` als Stereotyp neben `semanticId`;
+  - `contentType` von File und Blob als Stereotyp;
+  - `valueId`: in Templates als Stereotyp, im Objektdiagramm als Kommentar am Objekt;
+  - Asset-Informationen der Shell: `assetType` als Stereotyp, `globalAssetId`,
+    `specificAssetIds` und `defaultThumbnail` als Attribute, mit Werten im Objektdiagramm;
+  - `specificAssetIds` von Entities als Attribut, mit Werten im Objektdiagramm;
+  - `SMT/AllowedValue`, dessen regulärer Ausdruck nur Alternativen aufzählt
+    (`^(good|bad)$`), wird ein Enum.
+
 ### Behoben
 
 - Assoziationsnamen sind im Klassendiagramm eindeutig, wie CD4Code es verlangt. Zwei

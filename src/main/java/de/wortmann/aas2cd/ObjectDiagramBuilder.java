@@ -1,6 +1,7 @@
 package de.wortmann.aas2cd;
 
 import static de.wortmann.aas2cd.AasJson.describe;
+import static de.wortmann.aas2cd.AasJson.lastKeyValue;
 import static de.wortmann.aas2cd.AasJson.modelType;
 import static de.wortmann.aas2cd.AasJson.text;
 import static de.wortmann.aas2cd.Naming.memberName;
@@ -146,6 +147,8 @@ final class ObjectDiagramBuilder {
 
   /** Attribute value of a data element, if it has a value. */
   private void dataElement(OdObject owner, JsonNode e, String idShort) {
+    lastKeyValue(e.path("valueId"))
+        .ifPresent(v -> owner.comments.add("valueId of " + memberName(idShort) + ": " + v));
     switch (modelType(e)) {
       case "Property" -> text(e, "value").ifPresent(v -> od.attribute(owner, e, idShort)
           .filter(a -> od.fits(owner, a, false))
@@ -188,6 +191,10 @@ final class ObjectDiagramBuilder {
     if ("Entity".equals(modelType(e))) {
       text(e, "globalAssetId").ifPresent(v -> od.attribute(o, e, "globalAssetId")
           .ifPresent(a -> od.set(o, a, OdLiterals.quoted(v))));
+      if (!e.path("specificAssetIds").isEmpty()) {
+        od.attribute(o, e, "specificAssetIds").ifPresent(a -> od.set(o, a,
+            OdLiterals.stringMap(AasJson.specificAssetIds(e.path("specificAssetIds")))));
+      }
       fill(o, e.path("statements"), path);
     } else {
       fill(o, e.path("value"), path);

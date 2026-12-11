@@ -12,15 +12,9 @@ der [README](README.md), die Abdeckung der Tests in
 
 ## 2. Übersetzung: bisher ungenutzte Angaben
 
-- [ ] **Weitere IEC-61360-Felder.** `preferredName`, `shortName`, `symbol` und `levelType`
-  (min/nom/typ/max) werden ignoriert.
-- [ ] **`supplementalSemanticIds`.** Nur die semanticId identifiziert Typen; die zusätzlichen
-  semanticIds könnten als Stereotyp erscheinen oder beim Zusammenführen helfen.
 - [ ] **`administration`** (Version, Revision) von Submodels und Shells als Stereotyp, z. B.
   `<<version="3.0">>`.
 - [ ] **`extensions`** der Elemente werden ignoriert.
-- [ ] **Asset-Informationen.** `globalAssetId`, `specificAssetIds` und `assetType` der Shell
-  fehlen; nur `assetKind` wird übernommen.
 - [ ] **Annotationen** von AnnotatedRelationshipElements werden nur gemeldet, nicht übersetzt.
   Möglich: Assoziationsklasse bzw. Hilfsklasse mit den Annotationen als Attributen.
 - [ ] **Bedeutung bekannter Relationen.** Platzhalter-Enden werden nur strukturell abgeleitet
@@ -28,8 +22,6 @@ der [README](README.md), die Abdeckung der Tests in
   Katalog die fachliche Richtung festlegen.
 - [ ] **ReferenceElements als Operationsparameter** werden zu `String`, nicht zu einer
   Referenz auf die Zielklasse.
-- [ ] **`SMT/AllowedValue`** ist ein regulärer Ausdruck und bleibt Stereotyp. Einfache
-  Alternativen wie `good | bad` könnten zusätzlich als Enum angeboten werden.
 - [ ] **Data Specifications außer IEC 61360** werden ignoriert.
 - [ ] **Events.** `messageBroker` wird nicht übersetzt. `observed` ist ein String; es könnte im
   Klassendiagramm eine Assoziation zur beobachteten Klasse und im Objektdiagramm ein Link zum
