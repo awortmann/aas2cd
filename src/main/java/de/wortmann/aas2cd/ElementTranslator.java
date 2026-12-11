@@ -442,6 +442,14 @@ final class ElementTranslator {
     String idShort = idShort(e);
     Optional<CdClass> first = resolve(e.path("first"));
     Optional<CdClass> second = resolve(e.path("second"));
+    boolean derived = PlaceholderEnds.derivable(owner, e.path("first"), first,
+        e.path("second"), second);
+    if (derived) {
+      first = Optional.of(first.orElseGet(() -> PlaceholderEnds.derive(cd, owner, true)));
+      second = Optional.of(second.orElseGet(() -> PlaceholderEnds.derive(cd, owner, false)));
+      cd.warn(owner.name + "." + idShort + ": relationship ends are placeholders, derived as "
+          + first.get().name + " -> " + second.get().name);
+    }
     if (first.isEmpty() || second.isEmpty()) {
       owner.addComment("relationship " + idShort + ": " + describe(e.path("first")) + " -> "
           + describe(e.path("second")) + " (end(s) not resolvable to classes)");
@@ -450,9 +458,13 @@ final class ElementTranslator {
       return;
     }
     String role = first.get().reserveMember(memberName(idShort), "rel:" + second.get().key);
+    String name = cd.associationName(memberName(idShort), first.get(), role, second.get());
     Association a = cd.addAssociation(
-        Association.named(memberName(idShort), first.get(), second.get(), role, Card.MANY));
+        Association.named(name, first.get(), second.get(), role, Card.MANY));
     ctx.semanticStereotype(a, semanticId(e));
+    if (derived) {
+      a.addStereotype(Stereotype.of(PlaceholderEnds.STEREOTYPE));
+    }
     if ("AnnotatedRelationshipElement".equals(modelType(e))
         && !e.path("annotations").isEmpty()) {
       cd.warn(owner.name + "." + idShort + ": annotations of relationship not translated");

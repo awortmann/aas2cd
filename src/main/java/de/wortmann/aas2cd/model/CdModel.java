@@ -3,11 +3,13 @@ package de.wortmann.aas2cd.model;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Lightweight intermediate representation of a CD4Code class diagram. The translator fills it,
@@ -850,7 +852,7 @@ public final class CdModel {
    *     (composition versus association): one role cannot be both
    */
   public Association addAssociation(Association a) {
-    String id = a.left.key + "->" + a.rightRole + ":" + a.right.key;
+    String id = associationId(a.left, a.rightRole, a.right);
     Association existing = associationsById.get(id);
     if (existing == null) {
       associationsById.put(id, a);
@@ -863,6 +865,41 @@ public final class CdModel {
     existing.widenRightCard(a.rightCard);
     existing.leftCard = existing.leftCard.widen(a.leftCard);
     return existing;
+  }
+
+  /**
+   * A name for a named association that is unique in the diagram, as CD4Code requires. The
+   * association that {@link #addAssociation} would merge with keeps its name; a name used by
+   * another association is qualified with the source class ({@code hasPart} becomes
+   * {@code entryNodeHasPart}) and, if still taken, numbered.
+   *
+   * @param name the preferred name
+   * @param left source class
+   * @param rightRole role of the target end
+   * @param right target class
+   * @return the name to construct the association with
+   */
+  public String associationName(String name, CdClass left, String rightRole, CdClass right) {
+    Association existing = associationsById.get(associationId(left, rightRole, right));
+    if (existing != null && existing.name != null) {
+      return existing.name;
+    }
+    Set<String> used = new HashSet<>();
+    associationsById.values().forEach(a -> used.add(a.name));
+    if (!used.contains(name)) {
+      return name;
+    }
+    String qualified = Character.toLowerCase(left.name.charAt(0)) + left.name.substring(1)
+        + Character.toUpperCase(name.charAt(0)) + name.substring(1);
+    String candidate = qualified;
+    for (int i = 2; used.contains(candidate); i++) {
+      candidate = qualified + i;
+    }
+    return candidate;
+  }
+
+  private static String associationId(CdClass left, String rightRole, CdClass right) {
+    return left.key + "->" + rightRole + ":" + right.key;
   }
 
   /**

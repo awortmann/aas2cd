@@ -101,7 +101,7 @@ auf stderr.
 | BasicEventElement | Klasse `<<event, direction="…", state="…", observed="…", messageTopic="…">>` mit Komposition vom Besitzer; Attribute für den Zustand zur Laufzeit: `observed`, `direction` (Enum `EventDirection`), `state` (Enum `EventState`), optional `messageTopic`, `lastUpdate` (`Date`), `minInterval`, `maxInterval` |
 | ReferenceElement (ModelReference, auflösbar) | gerichtete Assoziation `[*] Owner -> (idShort) Ziel [m]` |
 | ReferenceElement (extern / nicht auflösbar) | `<<reference>> String` |
-| RelationshipElement, AnnotatedRelationshipElement | `association <idShort> [*] First -> (idShort) Second [*]`, falls beide Enden auf Klassen auflösbar sind, sonst Kommentar + Hinweis; Annotationen werden nicht übersetzt (Hinweis) |
+| RelationshipElement, AnnotatedRelationshipElement | `association <idShort> [*] First -> (idShort) Second [*]`, falls beide Enden auf Klassen auflösbar sind; ein im Diagramm schon vergebener Name wird mit der Quellklasse qualifiziert (`entryNodeHasPart`). Enden mit dem Platzhalter `…/SMT/General/IntentionallyEmpty` in einer Entity werden abgeleitet (erstes Ende die Entity, zweites ihre einzige Kind-Entity-Klasse, sonst die Entity selbst) und mit `<<derivedEnds>>` markiert; sonst Kommentar + Hinweis. Annotationen werden nicht übersetzt (Hinweis) |
 | Operation | Methode der umgebenden Klasse (siehe [Operationen](#operationen)) |
 | `description`, `displayName` aller Elemente | Kommentar bzw. Stereotyp `displayName` (siehe [Dokumentation](#dokumentation-description-displayname-iec-61360)) |
 | ConceptDescription | IEC-61360-Angaben an Attributen und Klassen (siehe [Dokumentation](#dokumentation-description-displayname-iec-61360)), Benennung von Listenelement-Klassen |
@@ -364,6 +364,7 @@ Packages: `de.wortmann.aas2cd` (Übersetzung) und `de.wortmann.aas2cd.model` (Zw
 | `ElementTranslator` | Shells, Submodelle und Submodell-Elemente; eine Verteilertabelle ordnet jedem `modelType` einen Handler zu |
 | `OperationTranslator` | Operationen → Methoden, Parameter, Ergebnisklassen |
 | `EnumBuilder` | Wertelisten und `FormChoices` → Enums |
+| `PlaceholderEnds` | leitet die Enden von Relationen mit Platzhalter-Enden aus dem Entity-Baum ab |
 | `InstanceChecker` | prüft Instanz-Submodelle gegen ihr Template und meldet Abweichungen |
 | `ObjectDiagramBuilder` | durchläuft die Instanzen und bildet ihre Elemente auf Objekte und Attributwerte ab |
 | `InstanceValues` | entscheidet, welche Submodels und Elemente Instanzwerte tragen |
@@ -441,16 +442,17 @@ Ohne `-Drevision` baut Maven die Version aus der `pom.xml` (`<revision>`), z. B.
   aufgelöst.
 - Werte von Operationsvariablen stehen im Objektdiagramm nur als Kommentar. Das
   `messageBroker` eines Events wird nicht übersetzt.
-- Relationen in Templates zeigen meist auf Platzhalter
-  (`…/SMT/General/IntentionallyEmpty`). Sie bleiben deshalb Kommentare.
+- Relationen mit Platzhalter-Enden werden nur innerhalb einer Entity und nur strukturell
+  aufgelöst. Die Regel kennt die Bedeutung der Relation nicht; `<<derivedEnds>>` markiert das
+  Ergebnis (siehe T34).
 - Annotationen von AnnotatedRelationshipElements werden nicht übersetzt (Hinweis).
 - `SMT/AllowedValue` ist laut IDTA ein regulärer Ausdruck und bleibt deshalb ein Stereotyp, auch
   wenn er wie eine Aufzählung aussieht (`good | bad`).
 
 ## Tests
 
-`mvn test` führt 33 Ende-zu-Ende-Testfälle (T1 bis T33) und 14 Unit-Tests (U1 bis U14) aus,
-zusammen 239 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
+`mvn test` führt 34 Ende-zu-Ende-Testfälle (T1 bis T34) und 15 Unit-Tests (U1 bis U15) aus,
+zusammen 244 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
 IDTA-Submodel-Templates als JSON, XML und AASX (Digital Nameplate 3.0.3 und 4.0, Contact
 Information 1.0.4, Hierarchical Structures/BoM 1.1.2, Time Series Data 1.1.3 mit Operationen)
 und mit selbst erstellten Modellen für die übrigen Regeln. Alle Ergebnisse werden mit MontiCore

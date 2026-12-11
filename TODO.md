@@ -23,9 +23,9 @@ der [README](README.md), die Abdeckung der Tests in
   fehlen; nur `assetKind` wird übernommen.
 - [ ] **Annotationen** von AnnotatedRelationshipElements werden nur gemeldet, nicht übersetzt.
   Möglich: Assoziationsklasse bzw. Hilfsklasse mit den Annotationen als Attributen.
-- [ ] **Relationen in Templates.** Ihre Enden zeigen meist auf
-  `…/SMT/General/IntentionallyEmpty` und bleiben Kommentare. Heuristik: Enden über die
-  semanticId der Relation auflösen (z. B. bei HSEBoM `HasPart: Node → Node`).
+- [ ] **Bedeutung bekannter Relationen.** Platzhalter-Enden werden nur strukturell abgeleitet
+  (`<<derivedEnds>>`). Für bekannte semanticIds (z. B. HSEBoM `IsPartOf`) könnte ein kleiner
+  Katalog die fachliche Richtung festlegen.
 - [ ] **ReferenceElements als Operationsparameter** werden zu `String`, nicht zu einer
   Referenz auf die Zielklasse.
 - [ ] **`SMT/AllowedValue`** ist ein regulärer Ausdruck und bleibt Stereotyp. Einfache

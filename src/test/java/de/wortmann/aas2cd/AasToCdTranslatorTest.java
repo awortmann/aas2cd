@@ -180,7 +180,15 @@ class AasToCdTranslatorTest {
     assertContains(cd, "composition Node -> (node) Node [*];");
     assertContains(cd, "composition EntryNode -> (node) Node [1..*];");
     assertContains(cd, "Optional<Long> bulkCount;");
-    assertContains(cd, "relationship HasPart");
+    // relations with placeholder ends: derived from the entity tree (details in T34)
+    assertValid(cd);
+    assertContains(cd, "<<semanticId=\"https://admin-shell.io/idta/HierarchicalStructures/"
+        + "HasPart/1/0\", derivedEnds>> association hasPart [*] Node -> (hasPart) Node [*];");
+    assertContains(cd, "derivedEnds>> association entryNodeHasPart [*] EntryNode -> (hasPart) "
+        + "Node [*];");
+    assertContains(cd, "derivedEnds>> association sameAs [*] Node -> (sameAs) Node [*];");
+    assertContains(cd, "derivedEnds>> association isPartOf [*] Node -> (isPartOf) Node [*];");
+    assertFalse(cd.contains("// EntryNode: relationship"), cd);
   }
 
   /** T5: IDTA counter placeholders are removed from names. */
@@ -976,6 +984,44 @@ class AasToCdTranslatorTest {
     assertTrue(wrong.warnings.contains(
         "geometry.cube: single value for type List<List<List<Integer>>>"),
         wrong.warnings::toString);
+  }
+
+  /**
+   * T34: relationships whose ends are the IDTA placeholder {@code IntentionallyEmpty}: inside an
+   * Entity, the ends are derived from the entity tree (first end the owner, second end its only
+   * child Entity class, otherwise the owner) and marked {@code <<derivedEnds>>}; outside an
+   * Entity, or with an unresolvable non-placeholder end, they stay comments.
+   */
+  @DisplayName("T34: Relationen mit Platzhalter-Enden")
+  @Test
+  void placeholderRelationships() throws IOException {
+    AasToCdTranslator.Translation t = translation("t34-relationen-platzhalter", "Plant",
+        "plant-template.json");
+    CdModel model = t.classDiagram();
+    String cd = CdPrinter.print(model);
+    assertValid(cd);
+    // owner with exactly one child Entity class: owner -> child
+    assertContains(cd, "<<derivedEnds>> association lineHasPart [*] Line -> (hasPart) "
+        + "Station [*];");
+    // owner without child Entity: owner -> owner; translated first, so it keeps the plain name
+    assertContains(cd, "<<derivedEnds>> association hasPart [*] Station -> (hasPart) "
+        + "Station [*];");
+    // several child Entity classes: owner -> owner
+    assertContains(cd, "<<derivedEnds>> association isPartOf [*] Cell -> (isPartOf) Cell [*];");
+    // one placeholder, the other end resolved
+    assertContains(cd, "<<derivedEnds>> association uses [*] Hall -> (uses) Line [*];");
+    // not inside an Entity / other end unresolvable: comment as before
+    assertContains(cd, "// Notes: relationship SameAs: https://admin-shell.io/SMT/General/"
+        + "IntentionallyEmpty -> https://admin-shell.io/SMT/General/IntentionallyEmpty");
+    assertContains(cd, "// Area: relationship Borders: https://admin-shell.io/SMT/General/"
+        + "IntentionallyEmpty -> urn:example:sm:plant/Missing");
+    // every derivation is reported
+    assertTrue(model.warnings.contains(
+        "Line.HasPart: relationship ends are placeholders, derived as Line -> Station"),
+        model.warnings::toString);
+    assertTrue(model.warnings.contains(
+        "Area.Borders: relationship ends not resolvable to classes, kept as comment"),
+        model.warnings::toString);
   }
 
   /** T32: the command line writes the object diagram by default next to the class diagram. */

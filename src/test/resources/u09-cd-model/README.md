@@ -28,6 +28,7 @@ sicher, dass das so bleibt.
 | Klasse: Methoden | die erste Methode eines Namens bleibt, die vorhandene wird zurückgegeben |
 | Enum: Konstanten | nur Bezeichner, keine doppelten, kein fehlender Wert |
 | Assoziation: Zusammenführen | gleiche Assoziationen erweitern beide Enden, nie enger; eine Rolle kann nicht zugleich Komposition und Assoziation sein |
+| Assoziation: eindeutige Namen | `associationName`: die Assoziation, mit der zusammengeführt wird, behält ihren Namen; ein vergebener Name wird mit der Quellklasse qualifiziert (`entryNodeHasPart`), dann nummeriert; unbenannte Assoziationen blockieren keine Namen |
 | Assoziation: geordnet | nur Rollen mit mehreren Zielen (`*`, `1..*`) können `{ordered}` sein |
 | Diagramm: Package | leeres Package bedeutet kein Package |
 | Struktur | per Reflection: jedes Feld der Modellklassen (`CdModel`, `OdModel`, `TypeKey` und ihre inneren Klassen) ist `private` oder `final` |

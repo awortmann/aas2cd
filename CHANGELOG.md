@@ -7,7 +7,20 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- Relationen, deren Enden auf den IDTA-Platzhalter `…/SMT/General/IntentionallyEmpty` zeigen,
+  werden innerhalb einer Entity zu Assoziationen zwischen den Entities des Teilbaums statt zu
+  Kommentaren. Das erste Ende ist die Entity, das zweite ihre einzige Kind-Entity-Klasse, sonst
+  die Entity selbst. Solche Assoziationen tragen `<<derivedEnds>>`. Bei Hierarchical
+  Structures/BoM werden so `HasPart`, `IsPartOf` und `SameAs` zu Assoziationen zwischen
+  `EntryNode` und `Node`.
+
 ### Behoben
+
+- Assoziationsnamen sind im Klassendiagramm eindeutig, wie CD4Code es verlangt. Zwei
+  Relationen gleichen Namens in verschiedenen Klassen ergaben bisher ein ungültiges Diagramm;
+  der zweite Name wird jetzt mit der Quellklasse qualifiziert (`entryNodeHasPart`).
 
 - Listen, deren idShort auf einen unregelmäßigen Plural endet, ohne dass er ein eigenes Wort ist,
   ergeben jetzt den richtigen Klassennamen: `Taxes` → `Tax` statt `Taxis`, `Metadata` →
@@ -22,7 +35,7 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
 
 - Unit-Tests für `Naming`, `Qualifiers`, `ConceptDescriptions`, `CliArguments`,
   `PlantUmlPrinter`, `OdLiterals`, `OperationValues`, `InstanceValues`, `OdContext`,
-  `OdListValues`, `OdLinks`, `OdConformance`, `EnumBuilder` und das Zwischenmodell; die Mindestabdeckung steigt auf
+  `OdListValues`, `OdLinks`, `OdConformance`, `EnumBuilder`, `PlaceholderEnds` und das Zwischenmodell; die Mindestabdeckung steigt auf
   94 % der Zeilen und 85 % der Verzweigungen.
 
 ## [0.1.0] - 2026-12-11

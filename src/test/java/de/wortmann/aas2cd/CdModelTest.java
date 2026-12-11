@@ -222,6 +222,32 @@ class CdModelTest {
     assertEquals(2, cd.associations().size());
   }
 
+  /**
+   * Names of named associations are unique in the diagram, as CD4Code requires: the association
+   * a new one merges with keeps its name, a name taken by another one is qualified with the
+   * source class and then numbered.
+   */
+  @DisplayName("Assoziation: eindeutige Namen")
+  @Test
+  void associationNames() {
+    CdModel cd = new CdModel("M");
+    CdClass node = newClass(cd, "Node");
+    CdClass entryNode = newClass(cd, "EntryNode");
+    assertEquals("hasPart", cd.associationName("hasPart", node, "hasPart", node));
+    cd.addAssociation(Association.named("hasPart", node, node, "hasPart", Card.MANY));
+    // same association again: keeps its name
+    assertEquals("hasPart", cd.associationName("hasPart", node, "hasPart", node));
+    // other association with the same name: qualified with the source class
+    String qualified = cd.associationName("hasPart", entryNode, "hasPart", node);
+    assertEquals("entryNodeHasPart", qualified);
+    cd.addAssociation(Association.named(qualified, entryNode, node, "hasPart", Card.MANY));
+    // still taken: numbered
+    assertEquals("entryNodeHasPart2", cd.associationName("hasPart", entryNode, "part", node));
+    // unnamed associations do not block names
+    cd.addAssociation(Association.directed(node, entryNode, "uses", Card.ONE));
+    assertEquals("uses", cd.associationName("uses", node, "usedBy", entryNode));
+  }
+
   /** Only roles with several targets can be ordered; unordering is always possible. */
   @DisplayName("Assoziation: geordnet nur bei mehreren Zielen")
   @Test

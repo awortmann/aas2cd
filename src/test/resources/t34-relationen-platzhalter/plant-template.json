@@ -1,0 +1,222 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:plant",
+      "idShort": "Plant",
+      "kind": "Template",
+      "submodelElements": [
+        {
+          "modelType": "Entity",
+          "idShort": "Line",
+          "entityType": "CoManagedEntity",
+          "statements": [
+            {
+              "modelType": "Entity",
+              "idShort": "Station",
+              "entityType": "CoManagedEntity",
+              "statements": [
+                {
+                  "modelType": "Property",
+                  "idShort": "StationNumber",
+                  "valueType": "xs:int"
+                },
+                {
+                  "modelType": "RelationshipElement",
+                  "idShort": "HasPart",
+                  "first": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://admin-shell.io/SMT/General/IntentionallyEmpty"
+                      }
+                    ]
+                  },
+                  "second": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://admin-shell.io/SMT/General/IntentionallyEmpty"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "modelType": "RelationshipElement",
+              "idShort": "HasPart",
+              "first": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://admin-shell.io/SMT/General/IntentionallyEmpty"
+                  }
+                ]
+              },
+              "second": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://admin-shell.io/SMT/General/IntentionallyEmpty"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "modelType": "Entity",
+          "idShort": "Cell",
+          "entityType": "CoManagedEntity",
+          "statements": [
+            {
+              "modelType": "Entity",
+              "idShort": "Robot",
+              "entityType": "CoManagedEntity",
+              "statements": [
+                {
+                  "modelType": "Property",
+                  "idShort": "Payload",
+                  "valueType": "xs:double"
+                }
+              ]
+            },
+            {
+              "modelType": "Entity",
+              "idShort": "Conveyor",
+              "entityType": "CoManagedEntity",
+              "statements": [
+                {
+                  "modelType": "Property",
+                  "idShort": "Speed",
+                  "valueType": "xs:double"
+                }
+              ]
+            },
+            {
+              "modelType": "RelationshipElement",
+              "idShort": "IsPartOf",
+              "first": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://admin-shell.io/SMT/General/IntentionallyEmpty"
+                  }
+                ]
+              },
+              "second": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://admin-shell.io/SMT/General/IntentionallyEmpty"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "modelType": "Entity",
+          "idShort": "Hall",
+          "entityType": "CoManagedEntity",
+          "statements": [
+            {
+              "modelType": "RelationshipElement",
+              "idShort": "Uses",
+              "first": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://admin-shell.io/SMT/General/IntentionallyEmpty"
+                  }
+                ]
+              },
+              "second": {
+                "type": "ModelReference",
+                "keys": [
+                  {
+                    "type": "Submodel",
+                    "value": "urn:example:sm:plant"
+                  },
+                  {
+                    "type": "Entity",
+                    "value": "Line"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "modelType": "SubmodelElementCollection",
+          "idShort": "Notes",
+          "value": [
+            {
+              "modelType": "RelationshipElement",
+              "idShort": "SameAs",
+              "first": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://admin-shell.io/SMT/General/IntentionallyEmpty"
+                  }
+                ]
+              },
+              "second": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://admin-shell.io/SMT/General/IntentionallyEmpty"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "modelType": "Entity",
+          "idShort": "Area",
+          "entityType": "CoManagedEntity",
+          "statements": [
+            {
+              "modelType": "RelationshipElement",
+              "idShort": "Borders",
+              "first": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://admin-shell.io/SMT/General/IntentionallyEmpty"
+                  }
+                ]
+              },
+              "second": {
+                "type": "ModelReference",
+                "keys": [
+                  {
+                    "type": "Submodel",
+                    "value": "urn:example:sm:plant"
+                  },
+                  {
+                    "type": "Entity",
+                    "value": "Missing"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

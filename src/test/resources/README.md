@@ -3,15 +3,15 @@
 Jeder Testfall hat einen eigenen Ordner mit seinen Eingabedateien und einer `README.md`, die
 Zweck, Eingabe, Ablauf und erwartetes Ergebnis beschreibt. Es gibt zwei Arten:
 
-- **Ende-zu-Ende-Tests T1 bis T33** in
+- **Ende-zu-Ende-Tests T1 bis T34** in
   [`AasToCdTranslatorTest`](../java/de/wortmann/aas2cd/AasToCdTranslatorTest.java): übersetzen
   ganze AAS-Modelle und prüfen das Ergebnis.
-- **Unit-Tests U1 bis U14**, je eine Testklasse pro geprüfter Klasse (`<Klasse>Test`): prüfen
+- **Unit-Tests U1 bis U15**, je eine Testklasse pro geprüfter Klasse (`<Klasse>Test`): prüfen
   einzelne Hilfsklassen mit kleinen, im Test stehenden JSON-Bausteinen, auch Grenzfälle, die in
   keinem IDTA-Template vorkommen. Ihre Ordner enthalten nur die README.
 
-Ausführen mit `mvn test` (239 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T33 und
-U1 bis U14.
+Ausführen mit `mvn test` (244 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T34 und
+U1 bis U15.
 
 ## Prüfprinzip
 
@@ -37,7 +37,7 @@ identische Dateien nur einmal.
 | T1 | [t01-gueltig-je-datei](t01-gueltig-je-datei/README.md) | jede Eingabedatei ergibt gültiges CD4Code | JSON |
 | T2 | [t02-optionskombinationen](t02-optionskombinationen/README.md) | alle 16 Optionskombinationen gültig | JSON |
 | T3 | [t03-nameplate-template](t03-nameplate-template/README.md) | Abbildungsregeln am Digital Nameplate 3.0.3 | JSON |
-| T4 | [t04-hsebom-rekursion](t04-hsebom-rekursion/README.md) | rekursive Entities, nicht auflösbare Relationen | JSON |
+| T4 | [t04-hsebom-rekursion](t04-hsebom-rekursion/README.md) | rekursive Entities, Relationen mit Platzhalter-Enden | JSON |
 | T5 | [t05-idta-platzhalter](t05-idta-platzhalter/README.md) | IDTA-Platzhalter `__00__` in Namen | JSON |
 | T6 | [t06-instanzmodell-fraesmaschine](t06-instanzmodell-fraesmaschine/README.md) | alle übrigen Elementtypen an einer Fräsmaschine | JSON |
 | T7 | [t07-merge-ueber-dateien](t07-merge-ueber-dateien/README.md) | gleiche semanticId über Dateien ergibt eine Klasse | JSON |
@@ -67,6 +67,7 @@ identische Dateien nur einmal.
 | T31 | [t31-objektdiagramm](t31-objektdiagramm/README.md) | Objektdiagramm der Instanzwerte, geprüft mit MontiCore und aas2cd | JSON |
 | T32 | [t32-objektdiagramm-cli](t32-objektdiagramm-cli/README.md) | Objektdiagramm auf der Kommandozeile (`--od`, `--no-od`, Standard) | JSON |
 | T33 | [t33-objektdiagramm-operation-event](t33-objektdiagramm-operation-event/README.md) | Operationen als Kommentar, Events als Objekte, Konformität verschachtelter Listen | JSON |
+| T34 | [t34-relationen-platzhalter](t34-relationen-platzhalter/README.md) | Relationen mit Platzhalter-Enden: Strukturregel, eindeutige Assoziationsnamen | JSON |
 
 ## Unit-Tests
 
@@ -86,6 +87,7 @@ identische Dateien nur einmal.
 | U12 | [u12-od-links](u12-od-links/README.md) | `OdLinks` | Links aus Referenzen, Relationen und Shells |
 | U13 | [u13-od-conformance](u13-od-conformance/README.md) | `OdConformance` | Konformität des Objektdiagramms |
 | U14 | [u14-enum-builder](u14-enum-builder/README.md) | `EnumBuilder` | Wertelisten zu Enums |
+| U15 | [u15-placeholder-ends](u15-placeholder-ends/README.md) | `PlaceholderEnds` | Platzhalter erkennen, Enden von Relationen ableiten |
 
 ## Nicht abgedeckt
 

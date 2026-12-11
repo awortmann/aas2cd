@@ -6,7 +6,7 @@ Testmethode: `recursiveEntitiesBecomeSelfComposition` in [`AasToCdTranslatorTest
 ## Zweck
 
 Prüft die Identifikation über die semanticId bei Rekursion und den Umgang mit
-Relationen, deren Enden sich nicht auflösen lassen.
+Relationen, deren Enden auf Platzhalter zeigen (Regel im Detail: T34).
 
 ## Eingabe
 
@@ -25,4 +25,9 @@ unverändert aus [admin-shell-io/submodel-templates](https://github.com/admin-sh
 | verschachtelte Entities mit gleicher semanticId → Selbstkomposition | `composition Node -> (node) Node [*];` |
 | `OneToMany` → `[1..*]` | `composition EntryNode -> (node) Node [1..*];` |
 | `xs:unsignedLong`, `ZeroToOne` → `Optional<Long>` | `Optional<Long> bulkCount;` |
-| Relation mit nicht auflösbaren Enden → Kommentar + Hinweis | Kommentar mit `relationship HasPart` |
+| Relation mit Platzhalter-Enden in *Node* → Assoziation zwischen den Entities des Teilbaums | `<<semanticId="…/HasPart/1/0", derivedEnds>> association hasPart [*] Node -> (hasPart) Node [*];` |
+| dieselbe Relation in *EntryNode*; Name qualifiziert, weil `hasPart` vergeben ist | `… association entryNodeHasPart [*] EntryNode -> (hasPart) Node [*];` |
+| *SameAs* und *IsPartOf* ebenso | `… association sameAs [*] Node -> (sameAs) Node [*];` usw. |
+| keine Kommentare mehr für diese Relationen | kein `// EntryNode: relationship` |
+
+Das Klassendiagramm wird mit MontiCore validiert.
