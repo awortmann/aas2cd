@@ -7,6 +7,8 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-11
+
 ### Hinzugefügt
 
 - Klassen- und Objektdiagramm auch als PDF: `--pdf <file>` und `--od-pdf <file>`, mit
@@ -154,6 +156,7 @@ Erste veröffentlichte Version.
 - CI mit Tests (Mindestabdeckung), Javadoc-Prüfung, PMD-Schranke und Copy-Paste-Prüfung auf
   JDK 21 und 25; Releases per Git-Tag.
 
-[Unreleased]: https://github.com/awortmann/aas2cd/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/awortmann/aas2cd/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/awortmann/aas2cd/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/awortmann/aas2cd/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/awortmann/aas2cd/releases/tag/v0.1.0
