@@ -32,7 +32,7 @@ python3 docs/handbuch/build.py
 Java 21 oder neuer:
 
 ```bash
-java -jar aas2cd-0.1.0.jar --version
+java -jar aas2cd-0.2.0.jar --version
 ```
 
 **Selbst bauen:** Voraussetzungen: JDK 21+ (MontiCore 7.9 ist für Java 21 kompiliert) und Maven. MontiCore wird
@@ -84,7 +84,7 @@ gleicher semanticId werden dabei zu einer Klasse zusammengeführt.
 | `--od-plantuml <file>` | Objektdiagramm zusätzlich als PlantUML schreiben |
 | `--od-svg <file>` | Objektdiagramm zusätzlich als SVG rendern |
 | `--no-validate` | MontiCore-Validierung überspringen |
-| `-V, --version` | Version ausgeben (z. B. `aas2cd 0.1.0`) |
+| `-V, --version` | Version ausgeben (z. B. `aas2cd 0.2.0`) |
 | `-h, --help` | Hilfe ausgeben |
 
 Hinweise zur Übersetzung (verlustbehaftete Stellen) stehen im Kopfkommentar des Diagramms und
@@ -471,7 +471,7 @@ Prüfsumme als GitHub-Release. Der Text des Releases ist der Abschnitt der Versi
 3. Danach `revision` in der `pom.xml` auf die nächste Version setzen, z. B. `0.2.0-SNAPSHOT`.
 
 Ohne `-Drevision` baut Maven die Version aus der `pom.xml` (`<revision>`), z. B.
-`0.1.0-SNAPSHOT`; `java -jar target/aas2cd-cli.jar --version` zeigt sie an.
+`0.3.0-SNAPSHOT`; `java -jar target/aas2cd-cli.jar --version` zeigt sie an.
 
 ## Grenzen
 
