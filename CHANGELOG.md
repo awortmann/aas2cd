@@ -7,6 +7,8 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
 ### Hinzugefügt
 
 - Relationen, deren Enden auf den IDTA-Platzhalter `…/SMT/General/IntentionallyEmpty` zeigen,
@@ -42,11 +44,16 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
 - `SvgRenderer` ist öffentlich: Andere Programme, etwa eine Web-App, rendern PlantUML damit
   genauso wie die Kommandozeile.
 
-### Sicherheit
+- Das Zwischenmodell ist gekapselt: Multiplizitäten, Typen, Vorkommen, Attribute, Methoden,
+  Enum-Konstanten, Assoziationsenden und Package ändern sich nur über Methoden, die ihre
+  Invarianten prüfen. Eine Rolle kann nicht mehr zugleich Komposition und Assoziation sein, und
+  nur mehrwertige Rollen können geordnet sein. Die Ausgaben bleiben unverändert.
 
-- PlantUML läuft mit dem Sicherheitsprofil `SANDBOX`. Bisher galt das Standardprofil `LEGACY`,
-  mit dem `!include` lokale Dateien einbindet; jetzt lesen `!include`, `!includeurl`, `<img:…>`
-  und `%getenv` weder Dateien noch URLs noch Umgebungsvariablen.
+- Unit-Tests für `Naming`, `Qualifiers`, `ConceptDescriptions`, `CliArguments`,
+  `PlantUmlPrinter`, `OdLiterals`, `OperationValues`, `InstanceValues`, `OdContext`,
+  `OdListValues`, `OdLinks`, `OdConformance`, `EnumBuilder`, `PlaceholderEnds`, `SvgRenderer`
+  und das Zwischenmodell; die Mindestabdeckung steigt auf 94 % der Zeilen und 85 % der
+  Verzweigungen.
 
 ### Behoben
 
@@ -62,17 +69,11 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
   ergeben jetzt den richtigen Klassennamen: `Taxes` → `Tax` statt `Taxis`, `Metadata` →
   `MetadataItem` statt `Metadatum`.
 
-### Geändert
+### Sicherheit
 
-- Das Zwischenmodell ist gekapselt: Multiplizitäten, Typen, Vorkommen, Attribute, Methoden,
-  Enum-Konstanten, Assoziationsenden und Package ändern sich nur über Methoden, die ihre
-  Invarianten prüfen. Eine Rolle kann nicht mehr zugleich Komposition und Assoziation sein, und
-  nur mehrwertige Rollen können geordnet sein. Die Ausgaben bleiben unverändert.
-
-- Unit-Tests für `Naming`, `Qualifiers`, `ConceptDescriptions`, `CliArguments`,
-  `PlantUmlPrinter`, `OdLiterals`, `OperationValues`, `InstanceValues`, `OdContext`,
-  `OdListValues`, `OdLinks`, `OdConformance`, `EnumBuilder`, `PlaceholderEnds` und das Zwischenmodell; die Mindestabdeckung steigt auf
-  94 % der Zeilen und 85 % der Verzweigungen.
+- PlantUML läuft mit dem Sicherheitsprofil `SANDBOX`. Bisher galt das Standardprofil `LEGACY`,
+  mit dem `!include` lokale Dateien einbindet; jetzt lesen `!include`, `!includeurl`, `<img:…>`
+  und `%getenv` weder Dateien noch URLs noch Umgebungsvariablen.
 
 ## [0.1.0] - 2026-12-11
 
@@ -118,5 +119,6 @@ Erste veröffentlichte Version.
 - CI mit Tests (Mindestabdeckung), Javadoc-Prüfung, PMD-Schranke und Copy-Paste-Prüfung auf
   JDK 21 und 25; Releases per Git-Tag.
 
-[Unreleased]: https://github.com/awortmann/aas2cd/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/awortmann/aas2cd/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/awortmann/aas2cd/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/awortmann/aas2cd/releases/tag/v0.1.0
