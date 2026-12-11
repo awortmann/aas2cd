@@ -70,7 +70,8 @@ der [README](README.md), die Abdeckung der Tests in
   `attributes()` würden die Kapselung vervollständigen.
 - [ ] **Verbleibende PMD-Befunde.** „Too many methods“ bei `CdModel`, `TranslationContext`,
   `ElementTranslator`, `CdPrinter`, `AasJson`, `ObjectDiagramBuilder` und `OdContext`; `TranslationContext` als „God Class“;
-  `CliArguments.parse` und `ElementTranslator.list` mit zyklomatischer Komplexität 13,
-  `Naming.singular` mit kognitiver Komplexität 15.
+  zyklomatische Komplexität 12–13 bei `ElementTranslator.list`, `CliArguments.parse`,
+  `InstanceValues.anyValue` und `ObjectDiagramBuilder.element` (Schranke 15);
+  `Naming.singular` mit kognitiver Komplexität 16.
 - [ ] **Jar-Größe.** Das CLI-Jar ist durch Apache POI, AAS4J und MontiCore ca. 70 MB groß; nicht benötigte
   Abhängigkeiten ausschließen (shade `minimizeJar`, prüfen).
