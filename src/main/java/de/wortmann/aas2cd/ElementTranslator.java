@@ -88,7 +88,7 @@ final class ElementTranslator {
         Map.entry("AnnotatedRelationshipElement", (o, occ, e, p, c) ->
             ctx.deferred().add(() -> relationship(o, e))),
         Map.entry("Operation", (o, occ, e, p, c) ->
-            ctx.pendingOperations().add(new PendingOperation(o, e, p))));
+            ctx.pendingOperations().add(new PendingOperation(o, e, p, template))));
   }
 
   private static String idShort(JsonNode e) {
@@ -106,6 +106,16 @@ final class ElementTranslator {
    */
   void endSubmodels() {
     definesType = false;
+  }
+
+  /**
+   * Prepares the translation of an operation's variables, which happens after all submodels:
+   * they state a valueId only if the operation belongs to a template.
+   *
+   * @param operation the operation about to be translated
+   */
+  void enterOperation(PendingOperation operation) {
+    template = operation.inTemplate();
   }
 
   /**

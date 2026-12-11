@@ -1,0 +1,75 @@
+{
+  "assetAdministrationShells": [],
+  "conceptDescriptions": [],
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "idShort": "Tooling",
+      "id": "urn:t39:sm:tooling",
+      "kind": "Template",
+      "semanticId": {
+        "type": "ExternalReference",
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "urn:t39:Tooling"
+          }
+        ]
+      },
+      "submodelElements": [
+        {
+          "modelType": "Operation",
+          "idShort": "Inspect",
+          "outputVariables": [
+            {
+              "value": {
+                "modelType": "Property",
+                "idShort": "Material",
+                "valueType": "xs:string",
+                "valueId": {
+                  "type": "ExternalReference",
+                  "keys": [
+                    {
+                      "type": "GlobalReference",
+                      "value": "0173-1#07-STEEL#001"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "value": {
+                "modelType": "Property",
+                "idShort": "Ok",
+                "valueType": "xs:boolean"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "modelType": "Submodel",
+      "idShort": "Status",
+      "id": "urn:t39:sm:status",
+      "kind": "Instance",
+      "semanticId": {
+        "type": "ExternalReference",
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "urn:t39:Status"
+          }
+        ]
+      },
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "State",
+          "valueType": "xs:string",
+          "value": "ok"
+        }
+      ]
+    }
+  ]
+}

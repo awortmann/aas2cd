@@ -1,0 +1,74 @@
+{
+  "assetAdministrationShells": [],
+  "conceptDescriptions": [],
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "idShort": "Station",
+      "id": "urn:t39:sm:station",
+      "kind": "Instance",
+      "semanticId": {
+        "type": "ExternalReference",
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "urn:t39:Station"
+          }
+        ]
+      },
+      "submodelElements": [
+        {
+          "modelType": "Operation",
+          "idShort": "Probe",
+          "outputVariables": [
+            {
+              "value": {
+                "modelType": "Property",
+                "idShort": "Material",
+                "valueType": "xs:string",
+                "valueId": {
+                  "type": "ExternalReference",
+                  "keys": [
+                    {
+                      "type": "GlobalReference",
+                      "value": "0173-1#07-ALU#001"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "value": {
+                "modelType": "Property",
+                "idShort": "Ok",
+                "valueType": "xs:boolean"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "modelType": "Submodel",
+      "idShort": "Limits",
+      "id": "urn:t39:sm:limits",
+      "kind": "Template",
+      "semanticId": {
+        "type": "ExternalReference",
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "urn:t39:Limits"
+          }
+        ]
+      },
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "MaxLoad",
+          "valueType": "xs:double"
+        }
+      ]
+    }
+  ]
+}

@@ -165,6 +165,7 @@ public final class AasToCdTranslator {
     // operation variables describe a signature, not instance values: no optional empty elements
     elements.endSubmodels();
     for (PendingOperation op : ctx.pendingOperations()) {
+      elements.enterOperation(op);
       operations.translate(op);
     }
     // resolution may add further tasks (references in operation result classes)

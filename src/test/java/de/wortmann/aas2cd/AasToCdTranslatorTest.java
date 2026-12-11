@@ -1166,6 +1166,28 @@ class AasToCdTranslatorTest {
   }
 
   /**
+   * T39: result classes of operations are translated after all submodels; whether their
+   * attributes state a valueId depends on the operation's own submodel (only templates state
+   * one), not on the submodel translated last.
+   */
+  @DisplayName("T39: valueId in Ergebnisklassen von Operationen")
+  @Test
+  void operationValueIds() throws IOException {
+    String folder = "t39-operationen-valueid";
+    String templateFirst = CdPrinter.print(
+        translation(folder, "Tooling", "template-first.json").classDiagram());
+    assertValid(templateFirst);
+    assertContains(templateFirst, "  <<operationResult>> class InspectResult {\n"
+        + "    <<valueId=\"0173-1#07-STEEL#001\">> String material;\n    boolean ok;\n  }");
+    String instanceFirst = CdPrinter.print(
+        translation(folder, "Station", "instance-first.json").classDiagram());
+    assertValid(instanceFirst);
+    assertContains(instanceFirst, "  <<operationResult>> class ProbeResult {\n"
+        + "    String material;\n    boolean ok;\n  }");
+    assertFalse(instanceFirst.contains("valueId"), instanceFirst);
+  }
+
+  /**
    * T36: the object diagram as PlantUML and SVG ({@code --od-plantuml}, {@code --od-svg}),
    * compact and detailed; without instance values only a note.
    */

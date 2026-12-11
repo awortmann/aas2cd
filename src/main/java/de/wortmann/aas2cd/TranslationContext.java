@@ -47,8 +47,10 @@ final class TranslationContext {
    * @param owner the class that contains the operation
    * @param operation the Operation element
    * @param path its element path
+   * @param inTemplate whether the operation belongs to a template submodel (only templates state
+   *     a valueId)
    */
-  record PendingOperation(CdClass owner, JsonNode operation, String path) {}
+  record PendingOperation(CdClass owner, JsonNode operation, String path, boolean inTemplate) {}
 
   private static final int COMMENT_WIDTH = 100;
 

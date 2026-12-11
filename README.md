@@ -496,8 +496,8 @@ Ohne `-Drevision` baut Maven die Version aus der `pom.xml` (`<revision>`), z. B.
 
 ## Tests
 
-`mvn test` führt 38 Ende-zu-Ende-Testfälle (T1 bis T38) und 17 Unit-Tests (U1 bis U17) aus,
-zusammen 299 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
+`mvn test` führt 39 Ende-zu-Ende-Testfälle (T1 bis T39) und 17 Unit-Tests (U1 bis U17) aus,
+zusammen 300 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
 IDTA-Submodel-Templates als JSON, XML und AASX (Digital Nameplate 3.0.3 und 4.0, Contact
 Information 1.0.4, Hierarchical Structures/BoM 1.1.2, Time Series Data 1.1.3 mit Operationen)
 und mit selbst erstellten Modellen für die übrigen Regeln. Alle Ergebnisse werden mit MontiCore

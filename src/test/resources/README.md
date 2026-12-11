@@ -3,14 +3,14 @@
 Jeder Testfall hat einen eigenen Ordner mit seinen Eingabedateien und einer `README.md`, die
 Zweck, Eingabe, Ablauf und erwartetes Ergebnis beschreibt. Es gibt zwei Arten:
 
-- **Ende-zu-Ende-Tests T1 bis T38** in
+- **Ende-zu-Ende-Tests T1 bis T39** in
   [`AasToCdTranslatorTest`](../java/de/wortmann/aas2cd/AasToCdTranslatorTest.java): übersetzen
   ganze AAS-Modelle und prüfen das Ergebnis.
 - **Unit-Tests U1 bis U17**, je eine Testklasse pro geprüfter Klasse (`<Klasse>Test`): prüfen
   einzelne Hilfsklassen mit kleinen, im Test stehenden JSON-Bausteinen, auch Grenzfälle, die in
   keinem IDTA-Template vorkommen. Ihre Ordner enthalten nur die README.
 
-Ausführen mit `mvn test` (299 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T38 und
+Ausführen mit `mvn test` (300 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T39 und
 U1 bis U17.
 
 ## Prüfprinzip
@@ -72,6 +72,7 @@ identische Dateien nur einmal.
 | T36 | [t36-objektdiagramm-grafik](t36-objektdiagramm-grafik/README.md) | Objektdiagramm als PlantUML und SVG (`--od-plantuml`, `--od-svg`) | JSON |
 | T37 | [t37-ziffer-am-anfang](t37-ziffer-am-anfang/README.md) | idShorts mit Ziffer oder Unterstrich am Anfang ergeben gültige Namen (`221-412` → `N221_412`) | JSON |
 | T38 | [t38-leere-instanzwerte](t38-leere-instanzwerte/README.md) | leere Instanz-Elemente ohne Kardinalitäts-Qualifier sind optional; Grenzen der Regel (Qualifier, Template, Instanz mit Template, Zusammenführen) | JSON |
+| T39 | [t39-operationen-valueid](t39-operationen-valueid/README.md) | `valueId` in Ergebnisklassen von Operationen hängt vom Submodel der Operation ab | JSON |
 
 ## Unit-Tests
 

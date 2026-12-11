@@ -20,6 +20,12 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
   Operationsvariablen sind nicht betroffen. Leere Strings erscheinen auch im Objektdiagramm
   nicht mehr als Wert `""`.
 
+### Behoben
+
+- Ob Attribute von Ergebnisklassen einer Operation den Stereotyp `valueId` erhalten, hängt jetzt
+  vom Submodel der Operation ab (nur Templates geben ihn an). Bisher entschied das zuletzt
+  übersetzte Submodel, weil Operationen erst danach übersetzt werden.
+
 ## [0.2.0] - 2026-12-11
 
 ### Hinzugefügt
