@@ -214,7 +214,8 @@ class AasToCdTranslatorTest {
     assertContains(cd, "composition Axes -> (axes) Axis [*] {ordered};");
     assertContains(cd, "List<Integer> alarmCodes;");
     assertContains(cd, "<<entity, entityType=\"SelfManagedEntity\">> class Controller {");
-    assertContains(cd, "<<blob, contentType=\"application/xml\">> String configuration;");
+    // a blob without value in an instance without template: optional (no cardinality qualifier)
+    assertContains(cd, "<<blob, contentType=\"application/xml\">> Optional<String> configuration;");
     assertContains(cd, "<<valueType=\"xs:duration\">> String cycleTime;");
     assertContains(cd, "association [*] Operation -> (activeAxis) Axis [1];");
     assertContains(cd, "<<reference>> String manual;");
@@ -674,20 +675,20 @@ class AasToCdTranslatorTest {
     // English display name preferred, other languages (incl. regional variants) suffixed
     assertContains(cd, "    // Serial number assigned by the manufacturer.\n    "
         + "<<displayName=\"serial number\", displayName_de=\"Seriennummer\", "
-        + "displayName_en_us=\"serial no.\">> String serialNumber;");
+        + "displayName_en_us=\"serial no.\">> Optional<String> serialNumber;");
     // description equal to the definition (up to case and final period): printed once
     assertContains(cd, "    // nominal power\n    <<semanticId=\"urn:example:cd:Power\", "
-        + "preferredName=\"Power\">> double power;");
+        + "preferredName=\"Power\">> Optional<Double> power;");
     assertFalse(cd.contains("Nominal power."), cd);
     // description and different definition: both, the definition marked
     assertContains(cd, "    // Torque used for roughing.\n    // Definition: Maximum torque of the "
         + "spindle.\n    <<semanticId=\"urn:example:cd:Torque\", preferredName=\"Torque\">> "
-        + "double torque;");
+        + "Optional<Double> torque;");
     // only a German display name: it is the preferred one
-    assertContains(cd, "    <<displayName=\"Bezeichnung\">> String bezeichnung;");
+    assertContains(cd, "    <<displayName=\"Bezeichnung\">> Optional<String> bezeichnung;");
     // merged list items: the first occurrence with documentation wins
     assertContains(cd, "  // Tool: First tool description.\n  <<collection");
-    assertContains(cd, "    // Name of the first tool.\n    String name;");
+    assertContains(cd, "    // Name of the first tool.\n    Optional<String> name;");
     assertFalse(cd.contains("Second tool"), cd);
 
     // instance without concept descriptions: the descriptions are the only documentation
@@ -900,7 +901,8 @@ class AasToCdTranslatorTest {
     assertContains(od, "  link millingMachine -> (axes) axes;");
     assertContains(od, "  link operation -> (activeAxis) axis;");
     assertContains(od, "  link axes -> (controlledBy) controller;");
-    assertContains(od, "controller: mandatory attribute configuration has no value");
+    // the empty blob configuration is optional: no note about a missing mandatory value
+    assertFalse(od.contains("mandatory attribute configuration"), od);
 
     // value notation by type: enums, booleans, numbers, lists, blobs, ranges, escaping
     String service = validObjectDiagram(translation(folder, "Service", "service-instance.json"));
@@ -1099,6 +1101,68 @@ class AasToCdTranslatorTest {
     assertContains(od, "  n221_412:N221_412 {\n");
     assertContains(od, "  link n221_412 -> (technicalData) technicalData;");
     assertContains(od, "    n3DModelAvailable = true;\n    internalCode = \"X-7\";\n");
+  }
+
+  /**
+   * T38: in an instance that defines its type itself (no template), an element without value
+   * and without cardinality qualifier is optional; one with value stays mandatory, as does an
+   * empty element with {@code SMT/Cardinality = One}, an empty element of a template and an
+   * empty element of an instance that is checked against its template. A member that is empty in
+   * one merged occurrence and filled in another is optional. Empty strings are no values in the
+   * object diagram either.
+   */
+  @DisplayName("T38: leere Instanzwerte ohne Kardinalitäts-Qualifier sind optional")
+  @Test
+  void emptyInstanceValues() throws IOException {
+    String folder = "t38-leere-instanzwerte";
+    AasToCdTranslator.Translation t = translation(folder, "Device", "instance.json");
+    String cd = CdPrinter.print(t.classDiagram());
+    assertValid(cd);
+    assertContains(cd, "  <<submodel, semanticId=\"urn:t38:Device\">> class Device {\n"
+        + "    Optional<String> emptyProperty;\n"
+        + "    Optional<String> blankProperty;\n"
+        + "    String filledProperty;\n"
+        + "    <<file, contentType=\"application/pdf\">> Optional<String> emptyFile;\n"
+        + "    <<file, contentType=\"application/pdf\">> String filledFile;\n"
+        + "    <<blob, contentType=\"application/xml\">> Optional<String> emptyBlob;\n"
+        + "    <<blob, contentType=\"application/xml\">> String filledBlob;\n"
+        + "    Optional<MultiLanguageText> emptyText;\n"
+        + "    MultiLanguageText filledText;\n"
+        + "    Optional<Double> emptyRangeMin;\n"
+        + "    Optional<Double> emptyRangeMax;\n"
+        + "    Optional<Double> filledRangeMin;\n"
+        + "    Optional<Double> filledRangeMax;\n"
+        + "    String requiredSerial;\n"
+        + "    <<reference>> Optional<String> emptyReference;\n"
+        + "    <<reference>> String filledReference;\n  }");
+    // collections are structure: an empty one stays a mandatory composition
+    assertContains(cd, "composition Device -> (housing) Housing [1];");
+    // list items are merged occurrences: label is empty in one item
+    assertContains(cd, "class Part {\n    Optional<String> label;\n    String code;\n  }");
+    String od = validObjectDiagram(t);
+    assertFalse(od.contains("blankProperty"), od);
+    assertContains(od, "    filledProperty = \"pump\";\n");
+    // the only note: the empty element with SMT/Cardinality = One
+    assertEquals(List.of(" *   - device: mandatory attribute requiredSerial has no value"),
+        od.lines().filter(l -> l.startsWith(" *   - ")).toList());
+
+    // same submodel in two files: emptyProperty has a value only in the second
+    String merged = CdPrinter.print(
+        translation(folder, "Device", "instance.json", "instance-2.json").classDiagram());
+    assertContains(merged, "    Optional<String> emptyProperty;\n");
+    assertContains(merged, "    String filledProperty;\n");
+
+    // a template: empty elements stay mandatory
+    String template = CdPrinter.print(translation(folder, "Rating", "template.json")
+        .classDiagram());
+    assertContains(template, "class Rating {\n    double maxPressure;\n    String unit;\n  }");
+
+    // an instance checked against its template: the template defines the type
+    AasToCdTranslator.Translation checked =
+        translation(folder, "Rating", "template.json", "rating-instance.json");
+    assertContains(CdPrinter.print(checked.classDiagram()),
+        "class Rating {\n    double maxPressure;\n    String unit;\n  }");
+    assertContains(validObjectDiagram(checked), "rating: mandatory attribute unit has no value");
   }
 
   /**

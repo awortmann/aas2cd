@@ -145,10 +145,16 @@ final class ObjectDiagramBuilder {
     }
   }
 
-  /** Attribute value of a data element, if it has a value. */
+  /**
+   * Attribute value of a data element, if it has a value; an empty string counts as no value
+   * ({@link InstanceValues#lacksValue}), as in the class diagram.
+   */
   private void dataElement(OdObject owner, JsonNode e, String idShort) {
     lastKeyValue(e.path("valueId"))
         .ifPresent(v -> owner.comments.add("valueId of " + memberName(idShort) + ": " + v));
+    if (InstanceValues.lacksValue(e)) {
+      return;
+    }
     switch (modelType(e)) {
       case "Property" -> text(e, "value").ifPresent(v -> od.attribute(owner, e, idShort)
           .filter(a -> od.fits(owner, a, false))

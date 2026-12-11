@@ -38,9 +38,7 @@ final class InstanceValues {
     for (JsonNode e : elements) {
       JsonNode value = e.path("value");
       boolean data = switch (modelType(e)) {
-        case "Property", "File", "Blob" -> !value.asText("").isEmpty();
-        case "MultiLanguageProperty" -> !value.isEmpty();
-        case "Range" -> e.hasNonNull("min") || e.hasNonNull("max");
+        case "Property", "File", "Blob", "MultiLanguageProperty", "Range" -> !lacksValue(e);
         case "BasicEventElement" -> true;
         case "Operation" -> !OperationValues.call(e).isEmpty();
         default -> false;
@@ -50,5 +48,26 @@ final class InstanceValues {
       }
     }
     return false;
+  }
+
+  /**
+   * Whether an element that can carry a value has none. A Property, File or Blob has no value
+   * if {@code value} is missing, null or the empty string; a MultiLanguageProperty if
+   * {@code value} is missing or an empty list; a Range if both {@code min} and {@code max} are
+   * missing; a ReferenceElement if {@code value} is missing. Other elements are never without a
+   * value: the content of collections, lists and entities is structure, not a value.
+   *
+   * @param e a submodel element
+   * @return true if the element could carry a value but has none
+   */
+  static boolean lacksValue(JsonNode e) {
+    JsonNode value = e.path("value");
+    return switch (modelType(e)) {
+      case "Property", "File", "Blob" -> value.asText("").isEmpty();
+      case "MultiLanguageProperty" -> value.isEmpty();
+      case "Range" -> !e.hasNonNull("min") && !e.hasNonNull("max");
+      case "ReferenceElement" -> value.isMissingNode() || value.isNull();
+      default -> false;
+    };
   }
 }

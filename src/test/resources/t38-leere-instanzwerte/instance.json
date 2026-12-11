@@ -1,0 +1,190 @@
+{
+  "assetAdministrationShells": [],
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "idShort": "Device",
+      "id": "urn:t38:sm:device-1",
+      "kind": "Instance",
+      "semanticId": {
+        "type": "ExternalReference",
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "urn:t38:Device"
+          }
+        ]
+      },
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "EmptyProperty",
+          "valueType": "xs:string"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "BlankProperty",
+          "valueType": "xs:string",
+          "value": ""
+        },
+        {
+          "modelType": "Property",
+          "idShort": "FilledProperty",
+          "valueType": "xs:string",
+          "value": "pump"
+        },
+        {
+          "modelType": "File",
+          "idShort": "EmptyFile",
+          "contentType": "application/pdf"
+        },
+        {
+          "modelType": "File",
+          "idShort": "FilledFile",
+          "contentType": "application/pdf",
+          "value": "/aasx/manual.pdf"
+        },
+        {
+          "modelType": "Blob",
+          "idShort": "EmptyBlob",
+          "contentType": "application/xml"
+        },
+        {
+          "modelType": "Blob",
+          "idShort": "FilledBlob",
+          "contentType": "application/xml",
+          "value": "PGE+PC9hPg=="
+        },
+        {
+          "modelType": "MultiLanguageProperty",
+          "idShort": "EmptyText",
+          "value": []
+        },
+        {
+          "modelType": "MultiLanguageProperty",
+          "idShort": "FilledText",
+          "value": [
+            {
+              "language": "en",
+              "text": "Pump"
+            }
+          ]
+        },
+        {
+          "modelType": "Range",
+          "idShort": "EmptyRange",
+          "valueType": "xs:double"
+        },
+        {
+          "modelType": "Range",
+          "idShort": "FilledRange",
+          "valueType": "xs:double",
+          "min": "1.5"
+        },
+        {
+          "modelType": "ReferenceElement",
+          "idShort": "EmptyReference"
+        },
+        {
+          "modelType": "ReferenceElement",
+          "idShort": "FilledReference",
+          "value": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://example.org/datasheet"
+              }
+            ]
+          }
+        },
+        {
+          "modelType": "Property",
+          "idShort": "RequiredSerial",
+          "valueType": "xs:string",
+          "qualifiers": [
+            {
+              "type": "SMT/Cardinality",
+              "valueType": "xs:string",
+              "value": "One",
+              "kind": "TemplateQualifier"
+            }
+          ]
+        },
+        {
+          "modelType": "SubmodelElementCollection",
+          "idShort": "Housing",
+          "value": []
+        },
+        {
+          "modelType": "SubmodelElementList",
+          "idShort": "Parts",
+          "typeValueListElement": "SubmodelElementCollection",
+          "semanticIdListElement": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:t38:Part"
+              }
+            ]
+          },
+          "value": [
+            {
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "urn:t38:Part"
+                  }
+                ]
+              },
+              "value": [
+                {
+                  "modelType": "Property",
+                  "idShort": "Label",
+                  "valueType": "xs:string",
+                  "value": "impeller"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "Code",
+                  "valueType": "xs:string",
+                  "value": "P1"
+                }
+              ]
+            },
+            {
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "urn:t38:Part"
+                  }
+                ]
+              },
+              "value": [
+                {
+                  "modelType": "Property",
+                  "idShort": "Label",
+                  "valueType": "xs:string"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "Code",
+                  "valueType": "xs:string",
+                  "value": "P2"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "conceptDescriptions": []
+}

@@ -162,6 +162,8 @@ public final class AasToCdTranslator {
       environments.forEach(
           env -> env.json().path("assetAdministrationShells").forEach(elements::shell));
     }
+    // operation variables describe a signature, not instance values: no optional empty elements
+    elements.endSubmodels();
     for (PendingOperation op : ctx.pendingOperations()) {
       operations.translate(op);
     }
@@ -182,19 +184,19 @@ public final class AasToCdTranslator {
   private void translateSubmodels(TranslationContext ctx, ElementTranslator elements,
       List<NamedEnvironment> environments) {
     Map<TypeKey, JsonNode> templates = new LinkedHashMap<>();
-    if (!options.mergeInstances()) {
-      environments.forEach(env -> env.json().path("submodels").forEach(sm -> {
-        if (isTemplate(sm)) {
-          templates.putIfAbsent(submodelKey(ctx, sm), sm);
-        }
-      }));
-    }
+    environments.forEach(env -> env.json().path("submodels").forEach(sm -> {
+      if (isTemplate(sm)) {
+        templates.putIfAbsent(submodelKey(ctx, sm), sm);
+      }
+    }));
     List<JsonNode> instances = new ArrayList<>();
     environments.forEach(env -> env.json().path("submodels").forEach(sm -> {
-      if (!isTemplate(sm) && templates.containsKey(submodelKey(ctx, sm))) {
+      boolean hasTemplate = templates.containsKey(submodelKey(ctx, sm));
+      if (!isTemplate(sm) && hasTemplate && !options.mergeInstances()) {
         instances.add(sm);
       } else {
-        elements.submodel(sm);
+        // an instance with template (merged into the template's class) does not define its type
+        elements.submodel(sm, !isTemplate(sm) && !hasTemplate);
       }
     }));
     InstanceChecker checker = new InstanceChecker(ctx.cd());

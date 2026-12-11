@@ -48,6 +48,12 @@ final class ElementTranslator {
   static final String SPECIFIC_ASSET_IDS = "Map<String, String>";
   /** Whether the submodel being translated is a template; only templates state a valueId. */
   private boolean template;
+  /**
+   * Whether the submodel being translated is an instance that defines its type itself (no
+   * template with its semanticId); then its elements without value and without cardinality
+   * qualifier become optional.
+   */
+  private boolean definesType;
 
   /**
    * Creates an element translator.
@@ -94,11 +100,22 @@ final class ElementTranslator {
   // ---------------------------------------------------------------------------------------------
 
   /**
+   * Ends the translation of submodels: elements translated afterwards (the variables of
+   * operations) are no longer treated as instance elements, so those without value stay
+   * mandatory.
+   */
+  void endSubmodels() {
+    definesType = false;
+  }
+
+  /**
    * Submodel: class whose members are the submodel elements.
    *
    * @param sm the submodel
+   * @param definesType true for an instance without template, which defines its type itself:
+   *     its elements without value and without cardinality qualifier become optional
    */
-  void submodel(JsonNode sm) {
+  void submodel(JsonNode sm, boolean definesType) {
     String id = text(sm, "id").orElse("?");
     CdClass c = ctx.classFor(ctx.typeKey(sm, TypeKey.submodel(id)),
         text(sm, "idShort").orElse("Submodel"), null);
@@ -106,6 +123,7 @@ final class ElementTranslator {
     ctx.annotateType(c, sm);
     ctx.register(id, c);
     template = "Template".equals(text(sm, "kind").orElse(""));
+    this.definesType = definesType && !template;
     members(c, c.nextOccurrence(), sm.path("submodelElements"), id);
   }
 
@@ -183,7 +201,11 @@ final class ElementTranslator {
   }
 
   /**
-   * Translates one submodel element into members of {@code owner}.
+   * Translates one submodel element into members of {@code owner}. Its multiplicity comes from
+   * its cardinality qualifier. Without qualifier it is 1, except for an element without value
+   * ({@link InstanceValues#lacksValue}) in an instance that defines its type itself: such an
+   * element is 0..1, since the metamodel makes values optional. When occurrences are merged, an
+   * element that is empty in one occurrence and filled in another thus becomes 0..1 as well.
    *
    * @param owner the class
    * @param occ the occurrence of the class being translated
@@ -199,7 +221,8 @@ final class ElementTranslator {
       cd.warn(owner.name + "." + idShort(e) + ": unsupported element type " + modelType(e));
       return;
     }
-    handler.translate(owner, occ, e, path, cardinality(e, Card.ONE).widen(outer));
+    Card fallback = definesType && InstanceValues.lacksValue(e) ? Card.OPTIONAL : Card.ONE;
+    handler.translate(owner, occ, e, path, cardinality(e, fallback).widen(outer));
   }
 
   /** Property: attribute typed by its value type, or by an enum of its allowed values. */

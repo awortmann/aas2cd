@@ -38,10 +38,10 @@ Prüft, dass die eigene Dokumentation der Elemente übernommen wird:
 | Fall | erwartete CD4Code-Zeilen |
 |---|---|
 | Klasse: description (en vor de), displayNames | `// Machine: A machine tool.` / `<<submodel, displayName="Machine", displayName_de="Maschine">> class Machine {` |
-| Attribut: Englisch bevorzugt, weitere Sprachen mit Suffix | `// Serial number assigned by the manufacturer.` / `<<displayName="serial number", displayName_de="Seriennummer", displayName_en_us="serial no.">> String serialNumber;` |
+| Attribut: Englisch bevorzugt, weitere Sprachen mit Suffix | `// Serial number assigned by the manufacturer.` / `<<displayName="serial number", displayName_de="Seriennummer", displayName_en_us="serial no.">> Optional<String> serialNumber;` |
 | description gleich Definition | nur `// nominal power`; `Nominal power.` kommt nicht vor |
 | description und andere Definition | `// Torque used for roughing.` / `// Definition: Maximum torque of the spindle.` |
-| nur deutscher displayName | `<<displayName="Bezeichnung">> String bezeichnung;` |
+| nur deutscher displayName | `<<displayName="Bezeichnung">> Optional<String> bezeichnung;` |
 | erstes Vorkommen gewinnt | `// Tool: First tool description.` und `// Name of the first tool.`; `Second tool` kommt nicht vor |
 | IDTA-Instanz ohne Concept Descriptions | `// designation of the entity, company or organization responsible for the manufacturing of the product` / `<<semanticId="0112//2///61360_7#CBA031#001", displayName="manufacturer name">> MultiLanguageText manufacturerName;` |
 
@@ -49,3 +49,6 @@ Mit `documentation = false` (CLI: `--no-documentation`) enthält das Diagramm we
 `displayName` noch `//`-Kommentare.
 
 Alle Diagramme sind gültiges CD4Code.
+
+Die Properties dieses Testfalls haben keine Werte und keinen Kardinalitäts-Qualifier; in einem
+Instanz-Submodel ohne Template werden sie deshalb `Optional<…>` (siehe T38).

@@ -33,7 +33,7 @@ Klassendiagramms unter `target/t31-objektdiagramm/<Name>/<Name>.cdsym` gespeiche
 | Kompositionen der Listenelemente | `composition axes -> (axes) axis;`, `composition axes -> (axes) axis2;` |
 | Shell | `link millingMachine -> (axes) axes;` |
 | Referenz und Relation | `link operation -> (activeAxis) axis;`, `link axes -> (controlledBy) controller;` |
-| eigene Prüfung: Pflichtwert fehlt | Hinweis `controller: mandatory attribute configuration has no value` (Blob ohne Inhalt) |
+| Blob ohne Inhalt | kein Hinweis zu `configuration`: Das Attribut ist optional, weil der Blob in der Instanz ohne Template keinen Wert und keinen Kardinalitäts-Qualifier hat (siehe T38) |
 
 **Service-Instanz:**
 

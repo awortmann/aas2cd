@@ -1,0 +1,34 @@
+{
+  "assetAdministrationShells": [],
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "idShort": "Rating",
+      "id": "urn:t38:sm:rating-1",
+      "kind": "Instance",
+      "semanticId": {
+        "type": "ExternalReference",
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "urn:t38:Rating"
+          }
+        ]
+      },
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "MaxPressure",
+          "valueType": "xs:double",
+          "value": "10.5"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Unit",
+          "valueType": "xs:string"
+        }
+      ]
+    }
+  ],
+  "conceptDescriptions": []
+}

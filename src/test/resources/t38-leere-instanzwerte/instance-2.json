@@ -1,0 +1,49 @@
+{
+  "assetAdministrationShells": [],
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "idShort": "Device",
+      "id": "urn:t38:sm:device-2",
+      "kind": "Instance",
+      "semanticId": {
+        "type": "ExternalReference",
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "urn:t38:Device"
+          }
+        ]
+      },
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "EmptyProperty",
+          "valueType": "xs:string",
+          "value": "now filled"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "FilledProperty",
+          "valueType": "xs:string",
+          "value": "valve"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "RequiredSerial",
+          "valueType": "xs:string",
+          "value": "S-2",
+          "qualifiers": [
+            {
+              "type": "SMT/Cardinality",
+              "valueType": "xs:string",
+              "value": "One",
+              "kind": "TemplateQualifier"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "conceptDescriptions": []
+}

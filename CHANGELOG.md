@@ -7,6 +7,19 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
 
 ## [Unreleased]
 
+### Geändert
+
+- Elemente ohne Wert und ohne Kardinalitäts-Qualifier werden in Instanz-Submodellen, die ihren
+  Typ selbst bestimmen (kein Template mit ihrer semanticId), `0..1` statt `1`, bei Attributen
+  also `Optional<T>`. `value` ist im Metamodell optional; bisher entstand ein Pflichtattribut,
+  zu dem die Prüfung des Objektdiagramms einen fehlenden Wert meldete (etwa `controller:
+  mandatory attribute configuration has no value` für einen Blob ohne Inhalt). Ohne Wert heißt:
+  `value` fehlt oder ist der leere String (Property, File, Blob), fehlt oder ist leer
+  (MultiLanguageProperty), `min` und `max` fehlen (Range), `value` fehlt (ReferenceElement).
+  Templates, Instanzen mit Template, Elemente mit Qualifier, Collections, Listen, Entities und
+  Operationsvariablen sind nicht betroffen. Leere Strings erscheinen auch im Objektdiagramm
+  nicht mehr als Wert `""`.
+
 ## [0.2.0] - 2026-12-11
 
 ### Hinzugefügt

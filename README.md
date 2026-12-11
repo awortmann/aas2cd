@@ -129,15 +129,21 @@ auf stderr.
 Die Multiplizität stammt aus dem IDTA-Qualifier `SMT/Cardinality` (`One`→`1`,
 `ZeroToOne`→`0..1`, `ZeroToMany`→`*`, `OneToMany`→`1..*`). Ebenso gelten die älteren Typen
 `Cardinality` und `Multiplicity` sowie die in Templates vorkommende Schreibweise
-`SMT/SMT/Cardinality`. Ohne Qualifier gilt `1`. Bei Attributen wird `0..1` zu `Optional<T>` und
-`*`/`1..*` zu `List<T>`.
+`SMT/SMT/Cardinality`. Ohne Qualifier gilt `1`. Ausnahme: In einem Instanz-Submodel, das seinen
+Typ selbst bestimmt (`kind = Instance` oder ohne `kind`, kein Template mit seiner semanticId),
+gilt für ein Element ohne Wert `0..1`, denn `value` ist im Metamodell optional. Ohne Wert heißt:
+bei Property, File und Blob fehlt `value` oder ist der leere String, bei MultiLanguageProperty
+fehlt `value` oder ist eine leere Liste, bei Range fehlen `min` und `max`, bei ReferenceElement
+fehlt `value`. Collections, Listen und Entities sind Struktur und nicht betroffen, ebenso
+Templates, Instanzen mit Template und die Variablen von Operationen. Bei Attributen wird `0..1`
+zu `Optional<T>` und `*`/`1..*` zu `List<T>`.
 
 ### Zusammenführen
 
 Klassen und Enums werden über ihre semanticId identifiziert, ohne semanticId über den Pfad. Sind
 mehrere Vorkommen zu einer Klasse zusammengeführt (Listenelemente, gleiche Submodelle in
 mehreren Dateien, rekursive Entities), ist das Ergebnis die Vereinigung aller Member. Ein Member,
-das nicht in allen Vorkommen auftritt, wird optional. Ein Enum enthält die Vereinigung aller
+das nicht in allen Vorkommen auftritt oder in einem Vorkommen keinen Wert hat, wird optional. Ein Enum enthält die Vereinigung aller
 Werte.
 
 ### Templates und Instanzen
@@ -490,8 +496,8 @@ Ohne `-Drevision` baut Maven die Version aus der `pom.xml` (`<revision>`), z. B.
 
 ## Tests
 
-`mvn test` führt 37 Ende-zu-Ende-Testfälle (T1 bis T37) und 17 Unit-Tests (U1 bis U17) aus,
-zusammen 273 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
+`mvn test` führt 38 Ende-zu-Ende-Testfälle (T1 bis T38) und 17 Unit-Tests (U1 bis U17) aus,
+zusammen 299 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
 IDTA-Submodel-Templates als JSON, XML und AASX (Digital Nameplate 3.0.3 und 4.0, Contact
 Information 1.0.4, Hierarchical Structures/BoM 1.1.2, Time Series Data 1.1.3 mit Operationen)
 und mit selbst erstellten Modellen für die übrigen Regeln. Alle Ergebnisse werden mit MontiCore

@@ -236,6 +236,9 @@ bildet das auf Attributtypen und Assoziationsenden ab:</p>
   <tr><td><code>ZeroToMany</code></td><td><code>List&lt;T&gt; name;</code></td><td><code>[*]</code></td></tr>
   <tr><td><code>OneToMany</code></td><td><code>List&lt;T&gt; name;</code></td><td><code>[1..*]</code></td></tr>
 </table>
+<p>Ohne Qualifier gilt <code>One</code>. Ausnahme: In einer Instanz ohne Template wird ein Element ohne Wert
+(etwa eine Property ohne <code>value</code> oder mit leerem String) <code>0..1</code>, weil <code>value</code> im
+Metamodell optional ist. Collections, Listen und Entities sind Struktur und davon nicht betroffen.</p>
 <h4>Nichts geht stillschweigend verloren</h4>
 <p>Was sich nicht verlustfrei abbilden lässt, meldet aas2cd als Hinweis auf der Konsole und im
 Kopfkommentar der Ausgabe, etwa nicht auflösbare Referenzen, Typkonflikte beim Zusammenführen oder

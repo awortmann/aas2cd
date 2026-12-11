@@ -61,6 +61,54 @@ class InstanceValuesTest {
     assertFalse(anyValue(elements));
   }
 
+  /**
+   * Elements that can carry a value but have none: missing, null or empty value of Property,
+   * File and Blob; missing or empty list of a MultiLanguageProperty; Range without bounds;
+   * ReferenceElement without value.
+   */
+  @DisplayName("Kein Wert")
+  @ParameterizedTest(name = "{0}")
+  @ValueSource(strings = {
+      "{'modelType': 'Property', 'valueType': 'xs:string'}",
+      "{'modelType': 'Property', 'value': null}",
+      "{'modelType': 'Property', 'value': ''}",
+      "{'modelType': 'File', 'contentType': 'application/pdf'}",
+      "{'modelType': 'File', 'value': ''}",
+      "{'modelType': 'Blob', 'contentType': 'application/xml'}",
+      "{'modelType': 'MultiLanguageProperty'}",
+      "{'modelType': 'MultiLanguageProperty', 'value': []}",
+      "{'modelType': 'Range', 'valueType': 'xs:double'}",
+      "{'modelType': 'Range', 'min': null, 'max': null}",
+      "{'modelType': 'ReferenceElement'}",
+      "{'modelType': 'ReferenceElement', 'value': null}"})
+  void lacksValue(String element) {
+    assertTrue(InstanceValues.lacksValue(json(element)));
+  }
+
+  /**
+   * Elements with a value, and elements whose content is structure (collections, lists,
+   * entities) or that are no data elements: never without value. A single space is a value.
+   */
+  @DisplayName("Wert oder Struktur")
+  @ParameterizedTest(name = "{0}")
+  @ValueSource(strings = {
+      "{'modelType': 'Property', 'value': '0'}",
+      "{'modelType': 'Property', 'value': ' '}",
+      "{'modelType': 'File', 'value': '/aasx/manual.pdf'}",
+      "{'modelType': 'Blob', 'value': 'AAEC'}",
+      "{'modelType': 'MultiLanguageProperty', 'value': [{'language': 'en', 'text': 'x'}]}",
+      "{'modelType': 'Range', 'min': '0'}",
+      "{'modelType': 'Range', 'max': '9'}",
+      "{'modelType': 'ReferenceElement', 'value': {'type': 'ModelReference', 'keys': []}}",
+      "{'modelType': 'SubmodelElementCollection', 'value': []}",
+      "{'modelType': 'SubmodelElementList', 'value': []}",
+      "{'modelType': 'Entity', 'statements': []}",
+      "{'modelType': 'Operation', 'idShort': 'Op'}",
+      "{'modelType': 'BasicEventElement'}"})
+  void hasValueOrStructure(String element) {
+    assertFalse(InstanceValues.lacksValue(json(element)));
+  }
+
   /** Instances (also without kind) with values count; templates never, also with values. */
   @DisplayName("Instanz oder Template")
   @Test
