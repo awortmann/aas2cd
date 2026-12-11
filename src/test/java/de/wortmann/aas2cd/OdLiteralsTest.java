@@ -26,8 +26,8 @@ class OdLiteralsTest {
   private static CdModel diagram() {
     CdModel cd = new CdModel("Values");
     CdEnum priority = cd.createEnum(TypeKey.builtin("Priority"), "Priority");
-    priority.constants.put("VERY_HIGH", "Very high");
-    priority.constants.put("LOW", "low");
+    priority.addConstant("VERY_HIGH", "Very high");
+    priority.addConstant("LOW", "low");
     return cd;
   }
 

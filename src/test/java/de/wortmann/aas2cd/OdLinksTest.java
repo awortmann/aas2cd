@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.wortmann.aas2cd.model.CdModel;
 import de.wortmann.aas2cd.model.CdModel.Association;
-import de.wortmann.aas2cd.model.CdModel.Attribute;
 import de.wortmann.aas2cd.model.CdModel.Card;
 import de.wortmann.aas2cd.model.CdModel.CdClass;
 import de.wortmann.aas2cd.model.OdModel;
@@ -48,7 +47,7 @@ class OdLinksTest {
     CdClass axisType = cd.createClass(TypeKey.builtin("Axis"), "Axis");
     CdClass controllerType = cd.createClass(TypeKey.builtin("Controller"), "Controller");
     shellType = cd.createClass(TypeKey.shell("urn:aas:1"), "MachineAAS");
-    machineType.attributes.put("manual", new Attribute("manual", "String", Card.OPTIONAL));
+    machineType.addAttribute("manual", "String", Card.OPTIONAL);
     cd.addAssociation(Association.directed(machineType, axisType, "activeAxis", Card.OPTIONAL));
     cd.addAssociation(Association.named("controlledBy", axisType, controllerType,
         "controlledBy", Card.MANY));

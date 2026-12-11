@@ -135,12 +135,12 @@ final class OdContext {
    * @return the attribute of the owner's class
    */
   Optional<Attribute> attribute(OdObject owner, JsonNode e, String idShort) {
-    Attribute byName = owner.type.attributes.get(memberName(idShort));
+    Attribute byName = owner.type.attributes().get(memberName(idShort));
     if (byName != null) {
       return Optional.of(byName);
     }
     Optional<Stereotype> sem = semanticId(e).map(s -> Stereotype.of("semanticId", s));
-    Optional<Attribute> bySemantics = owner.type.attributes.values().stream()
+    Optional<Attribute> bySemantics = owner.type.attributes().values().stream()
         .filter(a -> sem.isPresent() && a.stereotypes.contains(sem.get())).findFirst();
     if (bySemantics.isEmpty()) {
       od.warn(where(owner, memberName(idShort)) + ": class " + owner.type.name

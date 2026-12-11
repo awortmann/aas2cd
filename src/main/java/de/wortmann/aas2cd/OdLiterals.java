@@ -48,7 +48,7 @@ final class OdLiterals {
    * @return the innermost type
    */
   static String leafType(Attribute a) {
-    String type = a.baseType;
+    String type = a.baseType();
     while (type.startsWith("List<") && type.endsWith(">")) {
       type = type.substring("List<".length(), type.length() - 1);
     }
@@ -112,7 +112,7 @@ final class OdLiterals {
   private static Optional<Value> enumConstant(CdModel cd, String enumName, String raw) {
     for (CdEnum en : cd.enums()) {
       if (en.name.equals(enumName)) {
-        return en.constants.entrySet().stream().filter(c -> c.getValue().equals(raw))
+        return en.constants().entrySet().stream().filter(c -> c.getValue().equals(raw))
             .findFirst().map(c -> new Literal(en.name + "." + c.getKey()));
       }
     }

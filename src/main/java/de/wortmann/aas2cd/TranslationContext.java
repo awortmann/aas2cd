@@ -241,8 +241,7 @@ final class TranslationContext {
     }
     CdClass c = classFor(key, "MultiLanguageText", null);
     c.addStereotype(Stereotype.of("datatype"));
-    c.attributes.put("texts", new Attribute(c.reserveMember("texts", "attr:texts"),
-        "Map<String, String>", Card.ONE));
+    c.addAttribute("texts", "Map<String, String>", Card.ONE);
     return c;
   }
 
@@ -262,7 +261,7 @@ final class TranslationContext {
     }
     CdEnum en = cd.createEnum(key, uniqueTypeName(name, null));
     for (String value : values) {
-      en.constants.put(Naming.enumConstant(value), value);
+      en.addConstant(Naming.enumConstant(value), value);
     }
     return en;
   }
@@ -286,17 +285,17 @@ final class TranslationContext {
    */
   Attribute attribute(CdClass owner, int occ, JsonNode e, String idShort, String baseType,
       Card card) {
-    String name = owner.reserveMember(memberName(idShort), "attr:" + idShort);
-    Attribute a = owner.attributes.get(name);
+    String name = owner.reserveMember(memberName(idShort),
+        CdClass.ATTRIBUTE_IDENTITY + idShort);
+    Attribute a = owner.attributes().get(name);
     if (a == null) {
-      a = new Attribute(name, baseType, card);
-      owner.attributes.put(name, a);
+      a = owner.addAttribute(new Attribute(name, baseType, card));
     } else {
-      a.card = a.card.widen(card);
-      if (!a.baseType.equals(baseType)) {
-        cd.warn(owner.name + "." + name + ": conflicting types " + a.baseType + " and "
+      a.widenCard(card);
+      String before = a.baseType();
+      if (a.mergeType(baseType)) {
+        cd.warn(owner.name + "." + name + ": conflicting types " + before + " and "
             + baseType + "; using String");
-        a.baseType = "String";
       }
     }
     a.seenIn(occ);

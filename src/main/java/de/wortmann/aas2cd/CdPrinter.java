@@ -57,8 +57,8 @@ public final class CdPrinter {
       }
     }
     out.append(" */\n");
-    if (cd.packageName != null && !cd.packageName.isBlank()) {
-      out.append("package ").append(cd.packageName).append(";\n\n");
+    if (cd.packageName() != null && !cd.packageName().isBlank()) {
+      out.append("package ").append(cd.packageName()).append(";\n\n");
     }
     out.append("import java.util.*;\nimport java.lang.*;\n\n");
   }
@@ -102,18 +102,18 @@ public final class CdPrinter {
     printTypeComments(out, c.name, c.documentation);
     printTypeComments(out, c.name, c.comments);
     out.append("  ").append(stereotypes(c.stereotypes)).append("class ").append(c.name);
-    if (c.attributes.isEmpty() && c.methods.isEmpty()) {
+    if (c.attributes().isEmpty() && c.methods().isEmpty()) {
       out.append(";\n");
       return;
     }
     out.append(" {\n");
-    for (Attribute a : c.attributes.values()) {
+    for (Attribute a : c.attributes().values()) {
       printMemberComments(out, a.documentation);
       printMemberComments(out, a.comments);
       out.append("    ").append(stereotypes(a.stereotypes)).append(a.type()).append(' ')
           .append(a.name).append(";\n");
     }
-    for (Method m : c.methods.values()) {
+    for (Method m : c.methods().values()) {
       printMemberComments(out, m.documentation);
       printMemberComments(out, m.comments);
       out.append("    ").append(stereotypes(m.stereotypes)).append(m.returnType()).append(' ')
@@ -130,7 +130,7 @@ public final class CdPrinter {
     printTypeComments(out, e.name, e.documentation);
     printTypeComments(out, e.name, e.comments);
     out.append("  ").append(stereotypes(e.stereotypes)).append("enum ").append(e.name)
-        .append(" {\n    ").append(String.join(", ", e.constants.keySet())).append(";\n  }\n");
+        .append(" {\n    ").append(String.join(", ", e.constants().keySet())).append(";\n  }\n");
   }
 
   /**
@@ -144,11 +144,11 @@ public final class CdPrinter {
       out.append(a.name).append(' ');
     }
     if (!a.composition) {
-      out.append('[').append(a.leftCard.text).append("] ");
+      out.append('[').append(a.leftCard().text).append("] ");
     }
     out.append(a.left.name).append(" -> (").append(a.rightRole).append(") ")
-        .append(a.right.name).append(" [").append(a.rightCard.text).append("]")
-        .append(a.ordered ? " {ordered}" : "").append(";\n");
+        .append(a.right.name).append(" [").append(a.rightCard().text).append("]")
+        .append(a.ordered() ? " {ordered}" : "").append(";\n");
   }
 
   /** Comments above a type, prefixed with its name so that they stay attributable. */

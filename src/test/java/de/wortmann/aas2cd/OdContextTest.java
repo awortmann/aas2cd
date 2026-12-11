@@ -49,13 +49,12 @@ class OdContextTest {
     axis = cd.createClass(TypeKey.semantic("urn:cd:Axis"), "Axis");
     CdClass spindle = cd.createClass(TypeKey.builtin("Spindle"), "Spindle");
     CdClass text = cd.createClass(TypeKey.builtin("MultiLanguageText"), "MultiLanguageText");
-    text.attributes.put("texts", new Attribute("texts", "Map<String, String>", Card.ONE));
-    machine.attributes.put("name", new Attribute("name", "String", Card.ONE));
-    Attribute serial = new Attribute("serial", "String", Card.OPTIONAL);
-    serial.addStereotype(Stereotype.of("semanticId", "urn:cd:Serial"));
-    machine.attributes.put("serial", serial);
-    machine.attributes.put("speed", new Attribute("speed", "double", Card.ONE));
-    machine.attributes.put("state", new Attribute("state", "MultiLanguageText", Card.OPTIONAL));
+    text.addAttribute("texts", "Map<String, String>", Card.ONE);
+    machine.addAttribute("name", "String", Card.ONE);
+    machine.addAttribute("serial", "String", Card.OPTIONAL)
+        .addStereotype(Stereotype.of("semanticId", "urn:cd:Serial"));
+    machine.addAttribute("speed", "double", Card.ONE);
+    machine.addAttribute("state", "MultiLanguageText", Card.OPTIONAL);
     cd.addAssociation(Association.composition(machine, axis, "axes", Card.MANY));
     cd.addAssociation(Association.composition(machine, spindle, "spindle", Card.ONE));
     ctx = new OdContext(cd, new OdModel("MachineInstances", "instances", "Machine"));
@@ -124,7 +123,7 @@ class OdContextTest {
   @Test
   void setOnce() {
     OdObject m = ctx.object("Machine", machine);
-    Attribute name = machine.attributes.get("name");
+    Attribute name = machine.attributes().get("name");
     ctx.set(m, name, new Literal("\"A\""));
     ctx.set(m, name, new Literal("\"B\""));
     assertEquals(List.of(new OdAttribute("name", new Literal("\"A\""))), m.attributes);
@@ -136,8 +135,8 @@ class OdContextTest {
   @Test
   void fits() {
     OdObject m = ctx.object("Machine", machine);
-    Attribute state = machine.attributes.get("state");
-    Attribute name = machine.attributes.get("name");
+    Attribute state = machine.attributes().get("state");
+    Attribute name = machine.attributes().get("name");
     assertTrue(ctx.fits(m, state, true));
     assertTrue(ctx.fits(m, name, false));
     assertFalse(ctx.fits(m, name, true));
@@ -153,7 +152,7 @@ class OdContextTest {
   @Test
   void literal() {
     OdObject m = ctx.object("Machine", machine);
-    Attribute speed = machine.attributes.get("speed");
+    Attribute speed = machine.attributes().get("speed");
     assertEquals(new Literal("1200"), ctx.literal(m, speed, "1.2e3"));
     assertTrue(notes().isEmpty());
     assertEquals(new Literal("\"fast\""), ctx.literal(m, speed, "fast"));

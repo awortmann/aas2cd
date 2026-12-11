@@ -81,10 +81,10 @@ final class ObjectDiagramBuilder {
     if (instances.isEmpty()) {
       return Optional.empty();
     }
-    String pkg = cd.packageName != null && !cd.packageName.isBlank() ? cd.packageName
+    String pkg = cd.packageName() != null && !cd.packageName().isBlank() ? cd.packageName()
         : "instances";
-    String qualifiedCd = cd.packageName != null && !cd.packageName.isBlank()
-        ? cd.packageName + "." + cd.name : cd.name;
+    String qualifiedCd = cd.packageName() != null && !cd.packageName().isBlank()
+        ? cd.packageName() + "." + cd.name : cd.name;
     od = new OdContext(cd, new OdModel(cd.name + "Instances", pkg, qualifiedCd));
     lists = new OdListValues(od, this::fillStructured);
     links = new OdLinks(od);
@@ -221,7 +221,7 @@ final class ObjectDiagramBuilder {
   }
 
   private void eventValue(OdObject event, String attribute, String raw) {
-    Attribute a = event.type.attributes.get(attribute);
+    Attribute a = event.type.attributes().get(attribute);
     if (a != null) {
       od.set(event, a, od.literal(event, a, raw));
     }

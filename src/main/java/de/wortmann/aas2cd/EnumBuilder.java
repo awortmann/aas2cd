@@ -70,15 +70,15 @@ final class EnumBuilder {
    * kept as comment if it differs from the constant.
    */
   private static void addConstant(CdEnum en, String value) {
-    if (en.constants.containsValue(value)) {
+    if (en.constants().containsValue(value)) {
       return;
     }
     String base = Naming.enumConstant(value);
     String constant = base;
-    for (int i = 2; en.constants.containsKey(constant); i++) {
+    for (int i = 2; en.constants().containsKey(constant); i++) {
       constant = base + "_" + i;
     }
-    en.constants.put(constant, value);
+    en.addConstant(constant, value);
     if (!constant.equals(value)) {
       en.addComment(constant + " = \"" + value + "\"");
     }

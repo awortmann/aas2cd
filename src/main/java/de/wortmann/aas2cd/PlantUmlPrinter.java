@@ -91,18 +91,18 @@ public final class PlantUmlPrinter {
   /** {@code class Name <<s>> { attribute : Type; method(p : T) : R }}, plus a note if detailed. */
   private static void printClass(StringBuilder out, CdClass c, boolean detailed) {
     out.append('\n').append("class ").append(c.name).append(stereotypes(c.stereotypes, detailed));
-    if (c.attributes.isEmpty() && c.methods.isEmpty()) {
+    if (c.attributes().isEmpty() && c.methods().isEmpty()) {
       out.append('\n');
     } else {
       out.append(" {\n");
-      for (Attribute a : c.attributes.values()) {
+      for (Attribute a : c.attributes().values()) {
         out.append("  ").append(a.name).append(" : ").append(a.type());
         if (detailed) {
           out.append(memberDetails(a.stereotypes));
         }
         out.append('\n');
       }
-      for (Method m : c.methods.values()) {
+      for (Method m : c.methods().values()) {
         out.append("  ").append(m.name).append('(')
             .append(m.parameters.stream().map(p -> p.name() + " : " + p.type())
                 .collect(Collectors.joining(", ")))
@@ -118,7 +118,7 @@ public final class PlantUmlPrinter {
   /** {@code enum Name { CONSTANT ... }}; detailed with the original values and a note. */
   private static void printEnum(StringBuilder out, CdEnum e, boolean detailed) {
     out.append('\n').append("enum ").append(e.name).append(" {\n");
-    for (Map.Entry<String, String> constant : e.constants.entrySet()) {
+    for (Map.Entry<String, String> constant : e.constants().entrySet()) {
       out.append("  ").append(constant.getKey());
       if (detailed && !constant.getKey().equals(constant.getValue())) {
         out.append(" (").append(constant.getValue()).append(')');
@@ -152,11 +152,11 @@ public final class PlantUmlPrinter {
     if (a.composition) {
       out.append("*--");
     } else {
-      out.append('"').append(a.leftCard.text).append("\" -->");
+      out.append('"').append(a.leftCard().text).append("\" -->");
     }
-    out.append(" \"").append(a.rightCard.text).append("\" ").append(a.right.name)
+    out.append(" \"").append(a.rightCard().text).append("\" ").append(a.right.name)
         .append(" : ").append(a.name != null ? a.name + " / " : "").append(a.rightRole)
-        .append(a.ordered ? " {ordered}" : "").append('\n');
+        .append(a.ordered() ? " {ordered}" : "").append('\n');
   }
 
   /**

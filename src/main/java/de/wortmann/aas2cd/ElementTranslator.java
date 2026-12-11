@@ -256,7 +256,7 @@ final class ElementTranslator {
     if (entity) {
       entityMembers(c, occ, e, path);
     } else {
-      if (e.path("value").isEmpty() && c.attributes.isEmpty()) {
+      if (e.path("value").isEmpty() && c.attributes().isEmpty()) {
         c.addComment("collection " + text(e, "idShort").orElse(c.name)
             + " has no elements in the input; members unknown");
       }
@@ -326,7 +326,7 @@ final class ElementTranslator {
     CdClass child = listElementClass(list, path, idShort(list), owner.name);
     Association a = ctx.compose(owner, occ, child, idShort(list),
         mayBeEmpty ? Card.MANY : Card.SOME);
-    a.ordered = list.path("orderRelevant").asBoolean(true);
+    a.setOrdered(list.path("orderRelevant").asBoolean(true));
   }
 
   /** List of references or relationships: each item is translated like a single element. */

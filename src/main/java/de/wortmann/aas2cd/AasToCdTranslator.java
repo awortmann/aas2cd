@@ -144,7 +144,7 @@ public final class AasToCdTranslator {
   public Translation translateAll(String diagramName, String packageName,
       List<NamedEnvironment> environments) {
     CdModel cd = new CdModel(typeName(diagramName));
-    cd.packageName = packageName;
+    cd.setPackageName(packageName);
     TranslationContext ctx = new TranslationContext(options, cd);
     for (NamedEnvironment env : environments) {
       cd.sources.add(env.name());
@@ -220,17 +220,17 @@ public final class AasToCdTranslator {
    * lower bound becomes 0.
    */
   private static void relaxPartialMembers(CdModel cd, CdClass c) {
-    if (c.occurrences < 2) {
+    if (c.occurrences() < 2) {
       return;
     }
-    for (Attribute a : c.attributes.values()) {
-      if (a.seen() < c.occurrences) {
-        a.card = a.card.widen(Card.OPTIONAL);
+    for (Attribute a : c.attributes().values()) {
+      if (a.seen() < c.occurrences()) {
+        a.widenCard(Card.OPTIONAL);
       }
     }
     for (Association a : cd.associations()) {
-      if (a.left.equals(c) && a.seen() > 0 && a.seen() < c.occurrences) {
-        a.rightCard = a.rightCard.widen(Card.OPTIONAL);
+      if (a.left.equals(c) && a.seen() > 0 && a.seen() < c.occurrences()) {
+        a.widenRightCard(Card.OPTIONAL);
       }
     }
   }

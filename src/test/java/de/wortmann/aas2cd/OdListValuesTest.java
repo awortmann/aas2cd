@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.wortmann.aas2cd.model.CdModel;
-import de.wortmann.aas2cd.model.CdModel.Attribute;
 import de.wortmann.aas2cd.model.CdModel.Card;
 import de.wortmann.aas2cd.model.CdModel.CdClass;
 import de.wortmann.aas2cd.model.OdModel;
@@ -48,10 +47,10 @@ class OdListValuesTest {
     geometry = cd.createClass(TypeKey.builtin("Geometry"), "Geometry");
     cd.createClass(TypeKey.builtin("Point"), "Point");
     CdClass text = cd.createClass(TypeKey.builtin("MultiLanguageText"), "MultiLanguageText");
-    text.attributes.put("texts", new Attribute("texts", "Map<String, String>", Card.ONE));
+    text.addAttribute("texts", "Map<String, String>", Card.ONE);
     for (String[] a : new String[][] {{"matrix", "List<Double>"}, {"polygons", "List<Point>"},
         {"tags", "String"}, {"notes", "MultiLanguageText"}, {"ghosts", "List<Ghost>"}}) {
-      geometry.attributes.put(a[0], new Attribute(a[0], a[1], Card.MANY));
+      geometry.addAttribute(a[0], a[1], Card.MANY);
     }
     ctx = new OdContext(cd, new OdModel("GeometryInstances", "instances", "Geometry"));
     owner = ctx.object("Geometry", geometry);
@@ -59,7 +58,7 @@ class OdListValuesTest {
   }
 
   private ListValue of(String attribute, String items) {
-    return lists.of(owner, geometry.attributes.get(attribute), json(items), "sm|" + attribute,
+    return lists.of(owner, geometry.attributes().get(attribute), json(items), "sm|" + attribute,
         attribute);
   }
 

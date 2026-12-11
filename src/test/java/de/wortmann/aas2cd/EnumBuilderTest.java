@@ -62,8 +62,8 @@ class EnumBuilderTest {
         .orElseThrow();
     assertEquals("Form", en.name);
     assertEquals(Map.of("FULL", "Full", "ONE_DOWN", "OneDown", "ONE_UP", "OneUp"),
-        en.constants);
-    assertEquals(List.of("FULL", "ONE_DOWN", "ONE_UP"), List.copyOf(en.constants.keySet()));
+        en.constants());
+    assertEquals(List.of("FULL", "ONE_DOWN", "ONE_UP"), List.copyOf(en.constants().keySet()));
     assertEquals(List.of("values of Form (FormChoices)", "FULL = \"Full\"",
         "ONE_DOWN = \"OneDown\"", "ONE_UP = \"OneUp\""), en.comments);
   }
@@ -74,7 +74,7 @@ class EnumBuilderTest {
   void conceptFirst() {
     CdEnum en = enumFor(property("urn:cd:Level", "a;b"), "Level", "xs:string", "sm|Level")
         .orElseThrow();
-    assertEquals(List.of("LOW", "HIGH"), List.copyOf(en.constants.keySet()));
+    assertEquals(List.of("LOW", "HIGH"), List.copyOf(en.constants().keySet()));
     assertEquals("values of Level (IEC 61360 value list)", en.comments.get(0));
   }
 
@@ -95,7 +95,7 @@ class EnumBuilderTest {
   void collisions() {
     CdEnum en = enumFor(property(null, "a b;a-b;A B;a b"), "Mode", "xs:string", "sm|Mode")
         .orElseThrow();
-    assertEquals(Map.of("A_B", "a b", "A_B_2", "a-b", "A_B_3", "A B"), en.constants);
+    assertEquals(Map.of("A_B", "a b", "A_B_2", "a-b", "A_B_3", "A B"), en.constants());
   }
 
   /**
@@ -111,7 +111,7 @@ class EnumBuilderTest {
         "sm|B|Status").orElseThrow();
     assertSame(first, second);
     assertEquals("State", first.name);
-    assertEquals(List.of("ON", "OFF", "ERROR"), List.copyOf(first.constants.keySet()));
+    assertEquals(List.of("ON", "OFF", "ERROR"), List.copyOf(first.constants().keySet()));
     assertEquals(1, first.comments.stream().filter(c -> c.startsWith("values of")).count());
 
     CdEnum a = enumFor(property(null, "x"), "Kind", "xs:string", "sm|A|Kind").orElseThrow();

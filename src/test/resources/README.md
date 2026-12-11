@@ -10,7 +10,7 @@ Zweck, Eingabe, Ablauf und erwartetes Ergebnis beschreibt. Es gibt zwei Arten:
   einzelne Hilfsklassen mit kleinen, im Test stehenden JSON-Bausteinen, auch Grenzfälle, die in
   keinem IDTA-Template vorkommen. Ihre Ordner enthalten nur die README.
 
-Ausführen mit `mvn test` (223 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T33 und
+Ausführen mit `mvn test` (239 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T33 und
 U1 bis U14.
 
 ## Prüfprinzip
@@ -80,6 +80,7 @@ identische Dateien nur einmal.
 | U6 | [u06-od-literals](u06-od-literals/README.md) | `OdLiterals` | Schreibweise der Werte im Objektdiagramm |
 | U7 | [u07-operation-values](u07-operation-values/README.md) | `OperationValues` | Kommentar mit den Werten einer Operation |
 | U8 | [u08-instance-values](u08-instance-values/README.md) | `InstanceValues` | was als Instanzwert zählt |
+| U9 | [u09-cd-model](u09-cd-model/README.md) | `CdModel` | Kapselung des Zwischenmodells: Invarianten und Struktur |
 | U10 | [u10-od-context](u10-od-context/README.md) | `OdContext` | Objektnamen, Zuordnung zu Attributen und Kompositionen, Werte mit Hinweisen |
 | U11 | [u11-od-list-values](u11-od-list-values/README.md) | `OdListValues` | Listen von Listen, Objekte in inneren Listen |
 | U12 | [u12-od-links](u12-od-links/README.md) | `OdLinks` | Links aus Referenzen, Relationen und Shells |

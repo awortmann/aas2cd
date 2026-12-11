@@ -64,9 +64,10 @@ der [README](README.md), die Abdeckung der Tests in
   CodeQL (Sicherheit).
 - [ ] **Maven Central.** Veröffentlichung der Bibliothek (Signatur, Sources- und Javadoc-Jar),
   damit aas2cd als Abhängigkeit nutzbar ist. GitHub-Releases mit dem CLI-Jar gibt es bereits.
-- [ ] **Kapselung im Zwischenmodell.** `Attribute`, `Association` und `CdClass` haben öffentliche,
-  veränderbare Felder (`baseType`, `card`, `rightCard`, `occurrences`). Setter mit Invarianten
-  oder unveränderliche Builder wären robuster.
+- [ ] **Restliche Listen im Zwischenmodell.** Stereotype, Dokumentation und Kommentare
+  (`Annotated`), `CdModel.sources` und `warnings` sowie die Listen des `OdModel` sind
+  `public final`, aber veränderbar. Nur lesbare Sichten mit `add…`-Methoden wie bei
+  `attributes()` würden die Kapselung vervollständigen.
 - [ ] **Verbleibende PMD-Befunde.** „Too many methods“ bei `CdModel`, `TranslationContext`,
   `ElementTranslator`, `CdPrinter`, `AasJson`, `ObjectDiagramBuilder` und `OdContext`; `TranslationContext` als „God Class“;
   `CliArguments.parse` und `ElementTranslator.list` mit zyklomatischer Komplexität 13,

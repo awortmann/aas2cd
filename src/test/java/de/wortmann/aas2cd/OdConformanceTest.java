@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import de.wortmann.aas2cd.model.CdModel;
 import de.wortmann.aas2cd.model.CdModel.Association;
-import de.wortmann.aas2cd.model.CdModel.Attribute;
 import de.wortmann.aas2cd.model.CdModel.Card;
 import de.wortmann.aas2cd.model.CdModel.CdClass;
 import de.wortmann.aas2cd.model.OdModel;
@@ -50,10 +49,10 @@ class OdConformanceTest {
     axisType = cd.createClass(TypeKey.builtin("Axis"), "Axis");
     spindleType = cd.createClass(TypeKey.builtin("Spindle"), "Spindle");
     CdClass point = cd.createClass(TypeKey.builtin("Point"), "Point");
-    machineType.attributes.put("name", new Attribute("name", "String", Card.ONE));
-    machineType.attributes.put("note", new Attribute("note", "String", Card.OPTIONAL));
-    machineType.attributes.put("points", new Attribute("points", "Point", Card.MANY));
-    point.attributes.put("x", new Attribute("x", "double", Card.ONE));
+    machineType.addAttribute("name", "String", Card.ONE);
+    machineType.addAttribute("note", "String", Card.OPTIONAL);
+    machineType.addAttribute("points", "Point", Card.MANY);
+    point.addAttribute("x", "double", Card.ONE);
     cd.addAssociation(Association.composition(machineType, axisType, "axes", Card.SOME));
     cd.addAssociation(Association.composition(machineType, spindleType, "spindle",
         Card.OPTIONAL));

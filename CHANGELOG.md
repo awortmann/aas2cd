@@ -15,9 +15,14 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
 
 ### Geändert
 
+- Das Zwischenmodell ist gekapselt: Multiplizitäten, Typen, Vorkommen, Attribute, Methoden,
+  Enum-Konstanten, Assoziationsenden und Package ändern sich nur über Methoden, die ihre
+  Invarianten prüfen. Eine Rolle kann nicht mehr zugleich Komposition und Assoziation sein, und
+  nur mehrwertige Rollen können geordnet sein. Die Ausgaben bleiben unverändert.
+
 - Unit-Tests für `Naming`, `Qualifiers`, `ConceptDescriptions`, `CliArguments`,
   `PlantUmlPrinter`, `OdLiterals`, `OperationValues`, `InstanceValues`, `OdContext`,
-  `OdListValues`, `OdLinks`, `OdConformance` und `EnumBuilder`; die Mindestabdeckung steigt auf
+  `OdListValues`, `OdLinks`, `OdConformance`, `EnumBuilder` und das Zwischenmodell; die Mindestabdeckung steigt auf
   94 % der Zeilen und 85 % der Verzweigungen.
 
 ## [0.1.0] - 2026-12-11

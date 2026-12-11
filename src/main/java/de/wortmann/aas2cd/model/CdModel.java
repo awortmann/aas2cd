@@ -2,9 +2,11 @@ package de.wortmann.aas2cd.model;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -301,26 +303,72 @@ public final class CdModel {
     }
   }
 
-  /** An attribute. Its CD4Code type is derived from base type and multiplicity when printed. */
+  /**
+   * An attribute. Its CD4Code type is derived from base type and multiplicity when printed.
+   *
+   * <p>When AAS elements are merged into one class, the attribute changes only in two ways: its
+   * multiplicity widens ({@link #widenCard}), and a conflicting element type turns it into
+   * {@code String} ({@link #mergeType}). It never narrows.
+   */
   public static final class Attribute extends Annotated {
     /** Attribute name. */
     public final String name;
-    /** Element type; may change when occurrences are merged. */
-    public String baseType;
-    /** Multiplicity; may widen when occurrences are merged. */
-    public Card card;
+    private String baseType;
+    private Card card;
 
     /**
-     * Creates an attribute.
+     * Creates an attribute; add it to its class with {@link CdClass#addAttribute}.
      *
      * @param name attribute name
      * @param baseType element type
      * @param card multiplicity
      */
     public Attribute(String name, String baseType, Card card) {
-      this.name = name;
-      this.baseType = baseType;
-      this.card = card;
+      this.name = Objects.requireNonNull(name, "name");
+      this.baseType = Objects.requireNonNull(baseType, "baseType");
+      this.card = Objects.requireNonNull(card, "card");
+    }
+
+    /**
+     * The element type.
+     *
+     * @return e.g. {@code double} or a class name
+     */
+    public String baseType() {
+      return baseType;
+    }
+
+    /**
+     * The multiplicity.
+     *
+     * @return the multiplicity
+     */
+    public Card card() {
+      return card;
+    }
+
+    /**
+     * Widens the multiplicity to cover {@code other} as well; it never narrows.
+     *
+     * @param other the multiplicity of a further occurrence
+     */
+    public void widenCard(Card other) {
+      card = card.widen(Objects.requireNonNull(other, "other"));
+    }
+
+    /**
+     * Merges the element type of a further occurrence: an equal type is kept, a different one
+     * turns the attribute into {@code String}, which can hold the values of both.
+     *
+     * @param other the element type of the further occurrence
+     * @return true if the types conflicted (the caller reports it)
+     */
+    public boolean mergeType(String other) {
+      if (baseType.equals(other)) {
+        return false;
+      }
+      baseType = "String";
+      return true;
     }
 
     /**
@@ -335,16 +383,18 @@ public final class CdModel {
 
   /** A class. */
   public static final class CdClass extends Annotated {
+    /** Prefix of the identity of attributes in {@link #reserveMember}. */
+    public static final String ATTRIBUTE_IDENTITY = "attr:";
     /** Identity used to merge AAS elements into this class. */
     public final TypeKey key;
     /** Class name, unique among all type names of the diagram. */
     public final String name;
-    /** Attributes by name. */
-    public final Map<String, Attribute> attributes = new LinkedHashMap<>();
+    private final Map<String, Attribute> attributes = new LinkedHashMap<>();
+    private final Map<String, Attribute> attributesView = Collections.unmodifiableMap(attributes);
     /** Methods by name; AAS idShorts are unique per container, so there is no overloading. */
-    public final Map<String, Method> methods = new LinkedHashMap<>();
-    /** Number of AAS elements (occurrences) merged into this class. */
-    public int occurrences;
+    private final Map<String, Method> methods = new LinkedHashMap<>();
+    private final Map<String, Method> methodsView = Collections.unmodifiableMap(methods);
+    private int occurrences;
     /** Member names (attributes and outgoing roles) mapped to an identity, to detect clashes. */
     private final Map<String, String> members = new LinkedHashMap<>();
 
@@ -367,6 +417,84 @@ public final class CdModel {
     public int nextOccurrence() {
       occurrences++;
       return occurrences;
+    }
+
+    /**
+     * Number of AAS elements (occurrences) merged into this class so far.
+     *
+     * @return the count; it only grows
+     */
+    public int occurrences() {
+      return occurrences;
+    }
+
+    /**
+     * The attributes by name, in the order they were added.
+     *
+     * @return a read-only view; add attributes with {@link #addAttribute}
+     */
+    public Map<String, Attribute> attributes() {
+      return attributesView;
+    }
+
+    /**
+     * Adds an attribute whose name was reserved for an attribute with {@link #reserveMember}
+     * (identity {@code attr:...}), so that it cannot clash with a role.
+     *
+     * @param a the attribute
+     * @return the attribute
+     * @throws IllegalArgumentException if the name is not reserved for an attribute or the class
+     *     has an attribute of that name already
+     */
+    public Attribute addAttribute(Attribute a) {
+      String identity = members.get(a.name);
+      if (identity == null || !identity.startsWith(ATTRIBUTE_IDENTITY)) {
+        throw new IllegalArgumentException("name " + a.name + " of " + name
+            + " is not reserved for an attribute");
+      }
+      if (attributes.putIfAbsent(a.name, a) != null) {
+        throw new IllegalArgumentException("attribute " + a.name + " exists in " + name);
+      }
+      return a;
+    }
+
+    /**
+     * Reserves the name and adds a new attribute, for attributes the translator defines itself.
+     *
+     * @param attributeName the attribute name, used unchanged
+     * @param baseType element type
+     * @param card multiplicity
+     * @return the attribute
+     * @throws IllegalArgumentException if the name is taken by another member
+     */
+    public Attribute addAttribute(String attributeName, String baseType, Card card) {
+      String identity = ATTRIBUTE_IDENTITY + attributeName;
+      String owner = members.get(attributeName);
+      if (owner != null && !owner.equals(identity)) {
+        throw new IllegalArgumentException("name " + attributeName + " of " + name
+            + " is taken by " + owner);
+      }
+      reserveMember(attributeName, identity);
+      return addAttribute(new Attribute(attributeName, baseType, card));
+    }
+
+    /**
+     * The methods by name, in the order they were added.
+     *
+     * @return a read-only view; add methods with {@link #addMethod}
+     */
+    public Map<String, Method> methods() {
+      return methodsView;
+    }
+
+    /**
+     * Adds a method unless the class has one of that name already; the first one is kept.
+     *
+     * @param m the method
+     * @return the method that was there before, or empty if {@code m} was added
+     */
+    public Optional<Method> addMethod(Method m) {
+      return Optional.ofNullable(methods.putIfAbsent(m.name, m));
     }
 
     /**
@@ -404,8 +532,8 @@ public final class CdModel {
     public final TypeKey key;
     /** Enum name, unique among all type names of the diagram. */
     public final String name;
-    /** Constant names mapped to the original AAS values, in declaration order. */
-    public final Map<String, String> constants = new LinkedHashMap<>();
+    private final Map<String, String> constants = new LinkedHashMap<>();
+    private final Map<String, String> constantsView = Collections.unmodifiableMap(constants);
 
     /**
      * Creates an enum; use {@link CdModel#createEnum}.
@@ -416,6 +544,31 @@ public final class CdModel {
     CdEnum(TypeKey key, String name) {
       this.key = key;
       this.name = name;
+    }
+
+    /**
+     * Constant names mapped to the original AAS values, in declaration order.
+     *
+     * @return a read-only view; add constants with {@link #addConstant}
+     */
+    public Map<String, String> constants() {
+      return constantsView;
+    }
+
+    /**
+     * Adds a constant.
+     *
+     * @param constant the constant name, an identifier
+     * @param value the original AAS value
+     * @throws IllegalArgumentException if the name is no identifier or the enum has it already
+     */
+    public void addConstant(String constant, String value) {
+      if (!constant.matches("[A-Za-z_][A-Za-z0-9_]*")) {
+        throw new IllegalArgumentException("constant " + constant + " is no identifier");
+      }
+      if (constants.putIfAbsent(constant, Objects.requireNonNull(value, "value")) != null) {
+        throw new IllegalArgumentException("constant " + constant + " exists in " + name);
+      }
     }
   }
 
@@ -434,12 +587,9 @@ public final class CdModel {
     public final CdClass right;
     /** Role name of the target. */
     public final String rightRole;
-    /** Multiplicity at the source: {@code 1} for compositions, {@code *} otherwise. */
-    public Card leftCard;
-    /** Multiplicity at the target. */
-    public Card rightCard;
-    /** Whether the target end is ordered ({@code {ordered}}). */
-    public boolean ordered;
+    private Card leftCard;
+    private Card rightCard;
+    private boolean ordered;
 
     private Association(boolean composition, String name, CdClass left, CdClass right,
         String rightRole, Card rightCard) {
@@ -449,7 +599,60 @@ public final class CdModel {
       this.leftCard = composition ? Card.ONE : Card.MANY;
       this.right = right;
       this.rightRole = rightRole;
-      this.rightCard = rightCard;
+      this.rightCard = Objects.requireNonNull(rightCard, "rightCard");
+    }
+
+    /**
+     * Multiplicity at the source: {@code 1} for compositions, {@code *} otherwise; it widens
+     * only when equal associations are merged ({@link CdModel#addAssociation}).
+     *
+     * @return the multiplicity
+     */
+    public Card leftCard() {
+      return leftCard;
+    }
+
+    /**
+     * Multiplicity at the target.
+     *
+     * @return the multiplicity
+     */
+    public Card rightCard() {
+      return rightCard;
+    }
+
+    /**
+     * Widens the multiplicity at the target to cover {@code other} as well; it never narrows.
+     *
+     * @param other the multiplicity to cover
+     */
+    public void widenRightCard(Card other) {
+      rightCard = rightCard.widen(Objects.requireNonNull(other, "other"));
+    }
+
+    /**
+     * Whether the target end is ordered ({@code {ordered}}).
+     *
+     * @return true if ordered
+     */
+    public boolean ordered() {
+      return ordered;
+    }
+
+    /**
+     * Sets whether the target end is ordered. Only a role with several targets can be ordered;
+     * as multiplicities only widen, it stays so.
+     *
+     * @param ordered true for {@code {ordered}}
+     * @throws IllegalStateException if {@code ordered} is true and the role has at most one
+     *     target
+     */
+    public void setOrdered(boolean ordered) {
+      if (ordered && !rightCard.allowsMany()) {
+        throw new IllegalStateException("role " + rightRole + " [" + rightCard.text
+            + "] has at most one target and cannot be ordered");
+      }
+      this.ordered = ordered;
     }
 
     /**
@@ -496,8 +699,7 @@ public final class CdModel {
 
   /** Name of the class diagram. */
   public final String name;
-  /** Package of the class diagram, {@code null} for none. */
-  public String packageName;
+  private String packageName;
   /** Names of the input files, for the header comment. */
   public final List<String> sources = new ArrayList<>();
   /** Notes about lossy or unusual translations, for the header comment and stderr. */
@@ -514,6 +716,24 @@ public final class CdModel {
    */
   public CdModel(String name) {
     this.name = name;
+  }
+
+  /**
+   * The package of the class diagram.
+   *
+   * @return the package, {@code null} for none (also if it was set blank)
+   */
+  public String packageName() {
+    return packageName == null || packageName.isBlank() ? null : packageName;
+  }
+
+  /**
+   * Sets the package of the class diagram.
+   *
+   * @param packageName the package; {@code null} or blank for none
+   */
+  public void setPackageName(String packageName) {
+    this.packageName = packageName;
   }
 
   /**
@@ -622,10 +842,12 @@ public final class CdModel {
 
   /**
    * Adds an association, or widens the multiplicities of an existing one with the same left
-   * class, role and right class.
+   * class, role and right class. Multiplicities only widen.
    *
    * @param a the association
    * @return the stored association
+   * @throws IllegalArgumentException if the existing association is of the other kind
+   *     (composition versus association): one role cannot be both
    */
   public Association addAssociation(Association a) {
     String id = a.left.key + "->" + a.rightRole + ":" + a.right.key;
@@ -634,7 +856,11 @@ public final class CdModel {
       associationsById.put(id, a);
       return a;
     }
-    existing.rightCard = existing.rightCard.widen(a.rightCard);
+    if (existing.composition != a.composition) {
+      throw new IllegalArgumentException("role " + a.rightRole + " of " + a.left.name
+          + " is a " + (existing.composition ? "composition" : "association") + " already");
+    }
+    existing.widenRightCard(a.rightCard);
     existing.leftCard = existing.leftCard.widen(a.leftCard);
     return existing;
   }

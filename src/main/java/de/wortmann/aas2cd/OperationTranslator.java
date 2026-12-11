@@ -84,7 +84,7 @@ final class OperationTranslator {
 
   /** Adds the method, or reports a conflicting signature of an already merged occurrence. */
   private void addMethod(CdClass owner, String idShort, Method m) {
-    Method existing = owner.methods.putIfAbsent(m.name, m);
+    Method existing = owner.addMethod(m).orElse(null);
     if (existing != null && !existing.signature().equals(m.signature())) {
       owner.addComment("operation " + idShort + " also occurs as " + m.signature());
       ctx.cd().warn(owner.name + "." + idShort + ": conflicting signatures "

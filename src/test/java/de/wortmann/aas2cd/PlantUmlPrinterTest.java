@@ -41,23 +41,22 @@ class PlantUmlPrinterTest {
     drill.addStereotype(Stereotype.of("description",
         "a value that is far too long to be shown in a diagram"));
     drill.documentation.add("A drilling unit.");
-    Attribute depth = new Attribute("depth", "double", Card.OPTIONAL);
+    Attribute depth = drill.addAttribute("depth", "double", Card.OPTIONAL);
     depth.addStereotype(Stereotype.of("unit", "mm"));
     depth.addStereotype(Stereotype.of("unitId", "0173-1#05-AAA480#003"));
     depth.addStereotype(Stereotype.of("dataType", "REAL_MEASURE"));
-    drill.attributes.put("depth", depth);
-    drill.methods.put("start", new Method("start", "boolean", Card.ONE,
+    drill.addMethod(new Method("start", "boolean", Card.ONE,
         List.of(new Parameter("program", "String", Card.ONE),
             new Parameter("speeds", "double", Card.MANY))));
     CdClass tool = cd.createClass(TypeKey.builtin("Tool"), "Tool");
     CdEnum mode = cd.createEnum(TypeKey.builtin("Mode"), "Mode");
-    mode.constants.put("VERY_HIGH", "Very high");
-    mode.constants.put("LOW", "LOW");
+    mode.addConstant("VERY_HIGH", "Very high");
+    mode.addConstant("LOW", "LOW");
     mode.addComment("VERY_HIGH = \"Very high\"");
     mode.addComment("values of Mode (FormChoices)");
     cd.addAssociation(Association.composition(drill, tool, "tool", Card.MANY));
-    Association uses = Association.named("uses", tool, drill, "usedBy", Card.OPTIONAL);
-    uses.ordered = true;
+    Association uses = Association.named("uses", tool, drill, "usedBy", Card.MANY);
+    uses.setOrdered(true);
     cd.addAssociation(uses);
     cd.warn("Drill.x: something not translated");
     return cd;
@@ -76,7 +75,7 @@ class PlantUmlPrinterTest {
     assertContains(uml, "\nclass Tool\n");
     assertContains(uml, "enum Mode {\n  VERY_HIGH\n  LOW\n}\n");
     assertContains(uml, "Drill *-- \"*\" Tool : tool\n");
-    assertContains(uml, "Tool \"*\" --> \"0..1\" Drill : uses / usedBy {ordered}\n");
+    assertContains(uml, "Tool \"*\" --> \"*\" Drill : uses / usedBy {ordered}\n");
     assertFalse(uml.contains("note"), uml);
     assertFalse(uml.contains("legend"), uml);
     assertFalse(uml.contains("[mm]"), uml);

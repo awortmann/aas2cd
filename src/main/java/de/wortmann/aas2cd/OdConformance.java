@@ -58,7 +58,7 @@ final class OdConformance {
       checkAttributes(o);
       checkLinkCounts(o);
       for (OdAttribute value : o.attributes) {
-        Attribute a = o.type.attributes.get(value.name());
+        Attribute a = o.type.attributes().get(value.name());
         if (a != null) {
           checkValue(o, a, value.value(), listDepth(a.type()), pending);
         }
@@ -77,13 +77,13 @@ final class OdConformance {
   /** Attributes exist in the class; mandatory ones have a value. */
   private void checkAttributes(OdObject o) {
     for (OdAttribute value : o.attributes) {
-      if (!o.type.attributes.containsKey(value.name())) {
+      if (!o.type.attributes().containsKey(value.name())) {
         od.warn(o.name + ": class " + o.type.name + " has no attribute " + value.name());
       }
     }
-    for (Attribute a : o.type.attributes.values()) {
+    for (Attribute a : o.type.attributes().values()) {
       boolean present = o.attributes.stream().anyMatch(v -> v.name().equals(a.name));
-      if (a.card == Card.ONE && !present) {
+      if (a.card() == Card.ONE && !present) {
         od.warn(o.name + ": mandatory attribute " + a.name + " has no value");
       }
     }
@@ -138,12 +138,12 @@ final class OdConformance {
     for (Association a : associations(o)) {
       long count = od.links.stream()
           .filter(l -> l.source().equals(o) && l.role().equals(a.rightRole)).count();
-      if (count == 0 && !a.rightCard.allowsZero()) {
-        od.warn(o.name + ": link " + a.rightRole + " is missing (cardinality " + a.rightCard.text
+      if (count == 0 && !a.rightCard().allowsZero()) {
+        od.warn(o.name + ": link " + a.rightRole + " is missing (cardinality " + a.rightCard().text
             + ")");
-      } else if (count > 1 && !a.rightCard.allowsMany()) {
+      } else if (count > 1 && !a.rightCard().allowsMany()) {
         od.warn(o.name + ": " + count + " links " + a.rightRole + " (cardinality "
-            + a.rightCard.text + ")");
+            + a.rightCard().text + ")");
       }
     }
   }

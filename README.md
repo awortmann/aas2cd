@@ -381,7 +381,7 @@ Packages: `de.wortmann.aas2cd` (Übersetzung) und `de.wortmann.aas2cd.model` (Zw
 | `ValueTypes` | Tabelle der XSD-Werttypen |
 | `Naming` | Bezeichnerregeln (Klassen, Member, Enum-Konstanten, Singular als Regeltabelle) |
 | `AasJson` | Lesezugriffe auf den JSON-Baum (semanticId, Mehrsprachen-Texte, Referenzen) |
-| `model.CdModel` | Zwischenmodell: Klassen, Enums, Attribute, Methoden, Assoziationen |
+| `model.CdModel` | Zwischenmodell: Klassen, Enums, Attribute, Methoden, Assoziationen; gekapselt, Änderungen nur über Methoden mit Invarianten (Multiplizitäten werden nur weiter, Attributnamen sind reserviert, nur mehrwertige Rollen sind geordnet) |
 | `model.TypeKey` | Identität einer Klasse oder eines Enums (semanticId, Pfad, Shell, …) |
 | `CdPrinter` | gibt das Zwischenmodell als CD4Code aus |
 | `PlantUmlPrinter` | gibt das Zwischenmodell als PlantUML aus (kompakt oder ausführlich) |
@@ -449,8 +449,8 @@ Ohne `-Drevision` baut Maven die Version aus der `pom.xml` (`<revision>`), z. B.
 
 ## Tests
 
-`mvn test` führt 33 Ende-zu-Ende-Testfälle (T1 bis T33) und 13 Unit-Tests (U1 bis U8, U10
-bis U14) aus, zusammen 223 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
+`mvn test` führt 33 Ende-zu-Ende-Testfälle (T1 bis T33) und 14 Unit-Tests (U1 bis U14) aus,
+zusammen 239 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
 IDTA-Submodel-Templates als JSON, XML und AASX (Digital Nameplate 3.0.3 und 4.0, Contact
 Information 1.0.4, Hierarchical Structures/BoM 1.1.2, Time Series Data 1.1.3 mit Operationen)
 und mit selbst erstellten Modellen für die übrigen Regeln. Alle Ergebnisse werden mit MontiCore
@@ -459,7 +459,7 @@ JSON-Übersetzung verglichen. Die Unit-Tests prüfen Hilfsklassen einzeln mit kl
 JSON-Bausteinen und Grenzfällen: Namensregeln, Qualifier, Concept Descriptions, Kommandozeile,
 PlantUML-Ausgabe, Wertschreibweise und Operationswerte im Objektdiagramm, die Frage, was als
 Instanzwert zählt, sowie die Bausteine des Objektdiagramms (Zuordnung, Listenwerte, Links,
-Konformität) und die Bildung von Enums.
+Konformität), die Bildung von Enums und die Invarianten des gekapselten Zwischenmodells.
 
 Jeder Testfall hat unter `src/test/resources/tNN-…/` bzw. `uNN-…/` einen eigenen Ordner mit
 seinen Eingabedateien (falls vorhanden) und einer README. Die Übersicht steht in
