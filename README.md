@@ -37,7 +37,7 @@ aas2cd-Version unter <https://awortmann.github.io/aas2cd-web/handbuch/>.
 Java 21 oder neuer:
 
 ```bash
-java -jar aas2cd-0.2.0.jar --version
+java -jar aas2cd-0.3.0.jar --version
 ```
 
 **Selbst bauen:** Voraussetzungen: JDK 21+ (MontiCore 7.9 ist für Java 21 kompiliert) und Maven. MontiCore wird
@@ -91,7 +91,7 @@ gleicher semanticId werden dabei zu einer Klasse zusammengeführt.
 | `--od-svg <file>` | Objektdiagramm zusätzlich als SVG rendern |
 | `--od-pdf <file>` | Objektdiagramm zusätzlich als PDF rendern; `--no-od` unterdrückt es |
 | `--no-validate` | MontiCore-Validierung überspringen |
-| `-V, --version` | Version ausgeben (z. B. `aas2cd 0.2.0`) |
+| `-V, --version` | Version ausgeben (z. B. `aas2cd 0.3.0`) |
 | `-h, --help` | Hilfe ausgeben |
 
 Hinweise zur Übersetzung (verlustbehaftete Stellen) stehen im Kopfkommentar des Diagramms und
@@ -513,13 +513,13 @@ Prüfsumme, als GitHub-Release. Schlägt eine Übersetzung des Handbuchs fehl, b
 
 1. In `CHANGELOG.md` den Abschnitt `[Unreleased]` in `[<version>] - <Datum>` umbenennen und einen
    neuen, leeren `[Unreleased]` darüber anlegen.
-2. Committen und pushen, dann taggen: `git tag v0.3.0 && git push origin v0.3.0`.
-3. Danach `revision` in der `pom.xml` auf die nächste Version setzen, z. B. `0.4.0-SNAPSHOT`.
+2. Committen und pushen, dann taggen: `git tag v0.4.0 && git push origin v0.4.0`.
+3. Danach `revision` in der `pom.xml` auf die nächste Version setzen, z. B. `0.5.0-SNAPSHOT`.
 4. In aas2cd-web Version und Prüfsumme im `Dockerfile` anheben; das bringt Dienst und Handbuch
    auf die neue Version.
 
 Ohne `-Drevision` baut Maven die Version aus der `pom.xml` (`<revision>`), z. B.
-`0.3.0-SNAPSHOT`; `java -jar target/aas2cd-cli.jar --version` zeigt sie an.
+`0.4.0-SNAPSHOT`; `java -jar target/aas2cd-cli.jar --version` zeigt sie an.
 
 ## Grenzen
 
