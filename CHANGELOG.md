@@ -16,8 +16,9 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
 ### Geändert
 
 - Unit-Tests für `Naming`, `Qualifiers`, `ConceptDescriptions`, `CliArguments`,
-  `PlantUmlPrinter`, `OdLiterals`, `OperationValues` und `InstanceValues`; die
-  Mindestabdeckung steigt auf 92 % der Zeilen und 82 % der Verzweigungen.
+  `PlantUmlPrinter`, `OdLiterals`, `OperationValues`, `InstanceValues`, `OdContext`,
+  `OdListValues`, `OdLinks`, `OdConformance` und `EnumBuilder`; die Mindestabdeckung steigt auf
+  94 % der Zeilen und 85 % der Verzweigungen.
 
 ## [0.1.0] - 2026-12-11
 

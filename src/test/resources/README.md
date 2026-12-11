@@ -6,12 +6,12 @@ Zweck, Eingabe, Ablauf und erwartetes Ergebnis beschreibt. Es gibt zwei Arten:
 - **Ende-zu-Ende-Tests T1 bis T33** in
   [`AasToCdTranslatorTest`](../java/de/wortmann/aas2cd/AasToCdTranslatorTest.java): übersetzen
   ganze AAS-Modelle und prüfen das Ergebnis.
-- **Unit-Tests U1 bis U8**, je eine Testklasse pro geprüfter Klasse (`<Klasse>Test`): prüfen
+- **Unit-Tests U1 bis U14**, je eine Testklasse pro geprüfter Klasse (`<Klasse>Test`): prüfen
   einzelne Hilfsklassen mit kleinen, im Test stehenden JSON-Bausteinen, auch Grenzfälle, die in
   keinem IDTA-Template vorkommen. Ihre Ordner enthalten nur die README.
 
-Ausführen mit `mvn test` (189 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T33 und
-U1 bis U8.
+Ausführen mit `mvn test` (223 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T33 und
+U1 bis U14.
 
 ## Prüfprinzip
 
@@ -80,6 +80,11 @@ identische Dateien nur einmal.
 | U6 | [u06-od-literals](u06-od-literals/README.md) | `OdLiterals` | Schreibweise der Werte im Objektdiagramm |
 | U7 | [u07-operation-values](u07-operation-values/README.md) | `OperationValues` | Kommentar mit den Werten einer Operation |
 | U8 | [u08-instance-values](u08-instance-values/README.md) | `InstanceValues` | was als Instanzwert zählt |
+| U10 | [u10-od-context](u10-od-context/README.md) | `OdContext` | Objektnamen, Zuordnung zu Attributen und Kompositionen, Werte mit Hinweisen |
+| U11 | [u11-od-list-values](u11-od-list-values/README.md) | `OdListValues` | Listen von Listen, Objekte in inneren Listen |
+| U12 | [u12-od-links](u12-od-links/README.md) | `OdLinks` | Links aus Referenzen, Relationen und Shells |
+| U13 | [u13-od-conformance](u13-od-conformance/README.md) | `OdConformance` | Konformität des Objektdiagramms |
+| U14 | [u14-enum-builder](u14-enum-builder/README.md) | `EnumBuilder` | Wertelisten zu Enums |
 
 ## Nicht abgedeckt
 

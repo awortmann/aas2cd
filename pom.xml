@@ -20,10 +20,10 @@
     <jackson.version>2.23.0</jackson.version>
     <!-- PMD rule set: the quality gate by default; -Dpmd.ruleset=config/pmd/measure.xml to measure -->
     <jacoco.version>0.8.16</jacoco.version>
-    <!-- minimum test coverage, enforced by mvn verify (measured: 95 % lines, 85 % branches);
+    <!-- minimum test coverage, enforced by mvn verify (measured: 96 % lines, 88 % branches);
          raise when tests are added -->
-    <jacoco.minimum.line>0.92</jacoco.minimum.line>
-    <jacoco.minimum.branch>0.82</jacoco.minimum.branch>
+    <jacoco.minimum.line>0.94</jacoco.minimum.line>
+    <jacoco.minimum.branch>0.85</jacoco.minimum.branch>
     <pmd.ruleset>${project.basedir}/config/pmd/gate.xml</pmd.ruleset>
   </properties>
 
