@@ -16,8 +16,8 @@ Grenzfällen, die in keinem IDTA-Template vorkommen.
 
 | Methode | geprüft |
 |---|---|
-| `typeName` | UpperCamelCase (`milling-machine` → `MillingMachine`), Ziffernwörter mit `_` (`Nameplate_3_0_3`), IDTA-Platzhalter entfernt, führende Ziffer (`_3DModel`), leer → `Element`, reservierte Namen (`String_`, `Date_`) |
-| `memberName` | lowerCamelCase, führende Akronyme (`URIOfTheProduct` → `uriOfTheProduct`, `IPAddress` → `ipAddress`), Leerzeichen, Schlüsselwörter (`class_`, `default_`, `record_`), fehlender idShort |
+| `typeName` | UpperCamelCase (`milling-machine` → `MillingMachine`), Ziffernwörter mit `_` (`Nameplate_3_0_3`), IDTA-Platzhalter entfernt, führende Ziffer mit Präfix `N` (`3DModel` → `N3DModel`, `221-412` → `N221_412`), führender Unterstrich entfernt (`_internal` → `Internal`), leer → `Element`, reservierte Namen (`String_`, `Date_`) |
+| `memberName` | lowerCamelCase, führende Akronyme (`URIOfTheProduct` → `uriOfTheProduct`, `IPAddress` → `ipAddress`), Leerzeichen, Schlüsselwörter (`class_`, `default_`, `record_`), führende Ziffer mit Präfix `n` (`221-412` → `n221_412`, `{00}` → `n00`), führender Unterstrich entfernt |
 | `enumConstant` | UPPER_SNAKE_CASE (`Very high`, `OneDown`, `HTTPServer`), führende Ziffer (`_5`), nur Sonderzeichen → `EMPTY` |
 | `nameFromSemanticId` | letzte Silbe von URN und IRI, nichts bei versionierten IRIs und IRDIs |
 | `stripPlaceholder` | `{00}` und `__00__`; bleibt nichts übrig, bleibt der idShort |

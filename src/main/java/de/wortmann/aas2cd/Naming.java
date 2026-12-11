@@ -40,6 +40,9 @@ final class Naming {
       "axes", "axis", "children", "child", "indices", "index", "vertices", "vertex",
       "matrices", "matrix", "people", "person", "data", "datum", "criteria", "criterion");
 
+  /** Prefix of identifiers whose idShort starts with a digit. */
+  private static final String NUMBER_PREFIX = "N";
+
   /** Not instantiable: static methods only. */
   private Naming() {}
 
@@ -65,16 +68,22 @@ final class Naming {
 
   /**
    * Converts an idShort into a CD4Code identifier, UpperCamelCase for types and lowerCamelCase
-   * otherwise. Characters that are not allowed in identifiers separate words.
+   * otherwise. Characters that are not allowed in identifiers separate words. CD4Code requires
+   * type names to start with an upper-case letter and member names with a lower-case letter, so
+   * leading underscores are dropped and a name that starts with a digit gets the prefix
+   * {@code N} or {@code n}: {@code 221-412} becomes {@code N221_412} or {@code n221_412}.
    *
    * @param raw an idShort, may be null or blank
    * @param type true for a type name, false for a member name
    * @return a valid identifier that is no keyword
    */
   static String identifier(String raw, boolean type) {
-    String s = raw == null || raw.isBlank() ? "Element" : camelJoin(stripPlaceholder(raw));
-    if (!Character.isLetter(s.charAt(0)) && s.charAt(0) != '_') {
-      s = "_" + s;
+    String s = raw == null || raw.isBlank() ? "" : camelJoin(stripPlaceholder(raw));
+    s = s.replaceFirst("^_+", "");
+    if (s.isEmpty()) {
+      s = "Element";
+    } else if (!Character.isLetter(s.charAt(0))) {
+      s = NUMBER_PREFIX + s;
     }
     s = type ? Character.toUpperCase(s.charAt(0)) + s.substring(1) : decapitalize(s);
     return RESERVED.contains(s) ? s + "_" : s;

@@ -3,15 +3,15 @@
 Jeder Testfall hat einen eigenen Ordner mit seinen Eingabedateien und einer `README.md`, die
 Zweck, Eingabe, Ablauf und erwartetes Ergebnis beschreibt. Es gibt zwei Arten:
 
-- **Ende-zu-Ende-Tests T1 bis T36** in
+- **Ende-zu-Ende-Tests T1 bis T37** in
   [`AasToCdTranslatorTest`](../java/de/wortmann/aas2cd/AasToCdTranslatorTest.java): übersetzen
   ganze AAS-Modelle und prüfen das Ergebnis.
-- **Unit-Tests U1 bis U16**, je eine Testklasse pro geprüfter Klasse (`<Klasse>Test`): prüfen
+- **Unit-Tests U1 bis U17**, je eine Testklasse pro geprüfter Klasse (`<Klasse>Test`): prüfen
   einzelne Hilfsklassen mit kleinen, im Test stehenden JSON-Bausteinen, auch Grenzfälle, die in
   keinem IDTA-Template vorkommen. Ihre Ordner enthalten nur die README.
 
-Ausführen mit `mvn test` (262 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T36 und
-U1 bis U16.
+Ausführen mit `mvn test` (273 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T37 und
+U1 bis U17.
 
 ## Prüfprinzip
 
@@ -70,6 +70,7 @@ identische Dateien nur einmal.
 | T34 | [t34-relationen-platzhalter](t34-relationen-platzhalter/README.md) | Relationen mit Platzhalter-Enden: Strukturregel, eindeutige Assoziationsnamen | JSON |
 | T35 | [t35-fachliche-angaben](t35-fachliche-angaben/README.md) | IEC-61360-Namen, Symbol, levelType; valueId; contentType; supplementalSemanticIds; Asset-Informationen; AllowedValue als Enum | JSON |
 | T36 | [t36-objektdiagramm-grafik](t36-objektdiagramm-grafik/README.md) | Objektdiagramm als PlantUML und SVG (`--od-plantuml`, `--od-svg`) | JSON |
+| T37 | [t37-ziffer-am-anfang](t37-ziffer-am-anfang/README.md) | idShorts mit Ziffer oder Unterstrich am Anfang ergeben gültige Namen (`221-412` → `N221_412`) | JSON |
 
 ## Unit-Tests
 
@@ -91,6 +92,7 @@ identische Dateien nur einmal.
 | U14 | [u14-enum-builder](u14-enum-builder/README.md) | `EnumBuilder` | Wertelisten zu Enums |
 | U15 | [u15-placeholder-ends](u15-placeholder-ends/README.md) | `PlaceholderEnds` | Platzhalter erkennen, Enden von Relationen ableiten |
 | U16 | [u16-od-plantuml-printer](u16-od-plantuml-printer/README.md) | `OdPlantUmlPrinter` | Objektdiagramm als PlantUML, kompakt und ausführlich |
+| U17 | [u17-svg-renderer](u17-svg-renderer/README.md) | `SvgRenderer` | SVG-Ausgabe; Sicherheitsprofil `SANDBOX` verhindert `!include` und `%getenv` |
 
 ## Nicht abgedeckt
 

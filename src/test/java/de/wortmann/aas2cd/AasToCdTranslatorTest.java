@@ -1077,6 +1077,31 @@ class AasToCdTranslatorTest {
   }
 
   /**
+   * T37: idShorts that start with a digit or an underscore become valid CD4Code names: types
+   * start with an upper-case letter ({@code 221-412} becomes {@code N221_412}), members with a
+   * lower-case letter ({@code n221_412}, {@code n3DModelAvailable}); leading underscores are
+   * dropped. Class and object diagram are accepted by MontiCore.
+   */
+  @DisplayName("T37: Namen mit Ziffer oder Unterstrich am Anfang")
+  @Test
+  void leadingDigit() throws IOException {
+    AasToCdTranslator.Translation t = translation("t37-ziffer-am-anfang", "Terminal",
+        "terminal.json");
+    String cd = CdPrinter.print(t.classDiagram());
+    assertValid(cd);
+    assertContains(cd, "<<aas, assetKind=\"Type\">> class N221_412 {");
+    assertContains(cd, "association [*] N221_412 -> (technicalData) TechnicalData [1];");
+    assertContains(cd, "    boolean n3DModelAvailable;\n");
+    assertContains(cd, "    String internalCode;\n");
+    assertFalse(cd.contains(" _"), "no identifier starts with an underscore");
+
+    String od = validObjectDiagram(t);
+    assertContains(od, "  n221_412:N221_412 {\n");
+    assertContains(od, "  link n221_412 -> (technicalData) technicalData;");
+    assertContains(od, "    n3DModelAvailable = true;\n    internalCode = \"X-7\";\n");
+  }
+
+  /**
    * T36: the object diagram as PlantUML and SVG ({@code --od-plantuml}, {@code --od-svg}),
    * compact and detailed; without instance values only a note.
    */

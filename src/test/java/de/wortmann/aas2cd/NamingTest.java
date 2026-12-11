@@ -25,7 +25,10 @@ class NamingTest {
       "Nameplate, Nameplate",
       "'Marking{00}', Marking",
       "'Marking__00__', Marking",
-      "3DModel, _3DModel",
+      "3DModel, N3DModel",
+      "221-412, N221_412",
+      "_internal, Internal",
+      "'__', Element",
       "'', Element",
       "'---', Element",
       "class, Class",
@@ -47,7 +50,10 @@ class NamingTest {
       "class, class_",
       "Default, default_",
       "Record, record_",
-      "'{00}', _00"})
+      "'{00}', n00",
+      "221-412, n221_412",
+      "3DModel, n3DModel",
+      "_internal, internal"})
   void memberName(String raw, String expected) {
     assertEquals(expected, Naming.memberName(raw));
   }

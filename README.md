@@ -259,7 +259,10 @@ Klasse und als Hinweis im Kopf des Diagramms.
 
 Klassen- und Enum-Namen kommen aus dem idShort (UpperCamel), Attribut-, Rollen-, Methoden- und
 Parameternamen aus dem idShort (lowerCamel, z. B. `URIOfTheProduct` → `uriOfTheProduct`).
-IDTA-Platzhalter (`{00}`, `__00__`) werden entfernt. Schlüsselwörter erhalten ein `_`,
+IDTA-Platzhalter (`{00}`, `__00__`) werden entfernt. Weil CD4Code Typnamen mit Groß- und
+Membernamen mit Kleinbuchstaben verlangt, entfallen führende Unterstriche, und ein Name, der mit
+einer Ziffer beginnt, erhält das Präfix `N` bzw. `n` (`221-412` → Klasse `N221_412`, Rolle
+`n221_412`). Schlüsselwörter erhalten ein `_`,
 Namenskonflikte eine Nummer oder das Präfix der Elternklasse. Elemente von Listen ohne idShort
 werden benannt nach (1) der Concept Description ihrer semanticId, (2) der letzten Silbe der
 semanticId, wenn sie ein Bezeichner ist (`urn:example:cd:Point` → `Point`), oder (3) dem
@@ -354,6 +357,12 @@ es direkt als SVG. Für SVG nutzt aas2cd die PlantUML-Bibliothek (MIT-Ausgabe) m
 eingebauten Layout-Engine Smetana, damit kein Graphviz installiert sein muss. Die grafische
 Fassung dient der Ansicht; maßgeblich bleibt der CD4Code-Text.
 
+PlantUML läuft dabei mit dem Sicherheitsprofil `SANDBOX`: Befehle wie `!include`,
+`!includeurl`, `<img:…>` oder `%getenv` lesen weder Dateien noch URLs noch Umgebungsvariablen.
+Das macht `SvgRenderer.render(String)` auch für PlantUML-Text aus fremder Quelle sicher, etwa in
+einem Webdienst. Das Profil gilt für die ganze JVM; wurde PlantUML vorher mit einem anderen
+Profil benutzt, bricht das Rendern mit einer Fehlermeldung ab.
+
 | Detailstufe | Inhalt |
 |---|---|
 | kompakt (Standard) | Klassen, Enums, Attribute, Methoden, Assoziationen mit Multiplizitäten und Rollen; nur Stereotype ohne Wert (`<<submodel>>`) |
@@ -416,7 +425,7 @@ Packages: `de.wortmann.aas2cd` (Übersetzung) und `de.wortmann.aas2cd.model` (Zw
 | `model.TypeKey` | Identität einer Klasse oder eines Enums (semanticId, Pfad, Shell, …) |
 | `CdPrinter` | gibt das Zwischenmodell als CD4Code aus |
 | `PlantUmlPrinter` | gibt das Zwischenmodell als PlantUML aus (kompakt oder ausführlich) |
-| `SvgRenderer` | rendert PlantUML mit der PlantUML-Bibliothek als SVG |
+| `SvgRenderer` | rendert PlantUML mit der PlantUML-Bibliothek als SVG, im Sicherheitsprofil `SANDBOX`; öffentlich, damit andere Programme PlantUML genauso aufrufen |
 | `CdValidator` | prüft CD4Code mit MontiCore (Parser, Symboltabelle, CoCos) |
 
 ### Code-Qualität und CI
@@ -481,8 +490,8 @@ Ohne `-Drevision` baut Maven die Version aus der `pom.xml` (`<revision>`), z. B.
 
 ## Tests
 
-`mvn test` führt 36 Ende-zu-Ende-Testfälle (T1 bis T36) und 16 Unit-Tests (U1 bis U16) aus,
-zusammen 262 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
+`mvn test` führt 37 Ende-zu-Ende-Testfälle (T1 bis T37) und 17 Unit-Tests (U1 bis U17) aus,
+zusammen 273 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
 IDTA-Submodel-Templates als JSON, XML und AASX (Digital Nameplate 3.0.3 und 4.0, Contact
 Information 1.0.4, Hierarchical Structures/BoM 1.1.2, Time Series Data 1.1.3 mit Operationen)
 und mit selbst erstellten Modellen für die übrigen Regeln. Alle Ergebnisse werden mit MontiCore

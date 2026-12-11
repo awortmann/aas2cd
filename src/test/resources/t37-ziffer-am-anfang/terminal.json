@@ -1,0 +1,45 @@
+{
+  "assetAdministrationShells": [
+    {
+      "modelType": "AssetAdministrationShell",
+      "idShort": "221-412",
+      "id": "urn:example:aas:221-412",
+      "assetInformation": {
+        "assetKind": "Type",
+        "globalAssetId": "urn:example:asset:221-412"
+      },
+      "submodels": [
+        {
+          "type": "ModelReference",
+          "keys": [{ "type": "Submodel", "value": "urn:example:sm:221-412:technical" }]
+        }
+      ]
+    }
+  ],
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "idShort": "TechnicalData",
+      "id": "urn:example:sm:221-412:technical",
+      "kind": "Instance",
+      "semanticId": {
+        "type": "ExternalReference",
+        "keys": [{ "type": "GlobalReference", "value": "urn:example:TechnicalData" }]
+      },
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "3DModelAvailable",
+          "valueType": "xs:boolean",
+          "value": "true"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "_internalCode",
+          "valueType": "xs:string",
+          "value": "X-7"
+        }
+      ]
+    }
+  ]
+}

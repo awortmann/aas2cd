@@ -37,7 +37,22 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
   wichtigen Metamodell-Elements, erzeugt aus echten Ausgaben von aas2cd
   (`docs/handbuch/build.py`).
 
+### Geändert
+
+- `SvgRenderer` ist öffentlich: Andere Programme, etwa eine Web-App, rendern PlantUML damit
+  genauso wie die Kommandozeile.
+
+### Sicherheit
+
+- PlantUML läuft mit dem Sicherheitsprofil `SANDBOX`. Bisher galt das Standardprofil `LEGACY`,
+  mit dem `!include` lokale Dateien einbindet; jetzt lesen `!include`, `!includeurl`, `<img:…>`
+  und `%getenv` weder Dateien noch URLs noch Umgebungsvariablen.
+
 ### Behoben
+
+- idShorts, die mit einer Ziffer beginnen, ergeben gültige CD4Code-Namen: aus `221-412` wird
+  die Klasse `N221_412` und die Rolle `n221_412` statt `_221_412`, das MontiCore ablehnt.
+  Führende Unterstriche entfallen (`_internalCode` → `internalCode`).
 
 - Assoziationsnamen sind im Klassendiagramm eindeutig, wie CD4Code es verlangt. Zwei
   Relationen gleichen Namens in verschiedenen Klassen ergaben bisher ein ungültiges Diagramm;
