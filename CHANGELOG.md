@@ -7,6 +7,12 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- Jedes Release baut das Handbuch mit seinem Jar und hängt es als
+  `aas2cd-<version>-handbuch.html` samt Prüfsumme an. Die Web-App veröffentlicht es unter
+  <https://awortmann.github.io/aas2cd-web/handbuch/>.
+
 ### Geändert
 
 - Elemente ohne Wert und ohne Kardinalitäts-Qualifier werden in Instanz-Submodellen, die ihren

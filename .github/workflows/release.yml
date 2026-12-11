@@ -1,6 +1,7 @@
 # Release of aas2cd: pushing a tag v<major>.<minor>.<patch> builds that version with all checks
-# of the CI and publishes the executable jar as a GitHub release. The release notes are the
-# section of that version in CHANGELOG.md.
+# of the CI and publishes the executable jar and the handbook (built with that jar) as a GitHub
+# release. The release notes are the section of that version in CHANGELOG.md. The web app
+# (awortmann/aas2cd-web) takes the handbook of its aas2cd version from the release.
 #
 #   git tag v0.1.0 && git push origin v0.1.0
 name: Release
@@ -71,12 +72,18 @@ jobs:
             src/test/resources/t12-aasx-templates/nameplate-3-0-3.aasx
           grep -q "classdiagram Nameplate_3_0_3" target/smoke/nameplate.cd
 
-      - name: Jar and checksum
+      # the handbook translates its examples with the jar of this release (fails if one fails)
+      - name: Handbook
+        run: python3 docs/handbuch/build.py
+
+      - name: Jar, handbook and checksums
         run: |
           mkdir -p target/release
           cp target/aas2cd-cli.jar "target/release/aas2cd-$VERSION.jar"
+          cp docs/handbuch/index.html "target/release/aas2cd-$VERSION-handbuch.html"
           cd target/release
           sha256sum "aas2cd-$VERSION.jar" > "aas2cd-$VERSION.jar.sha256"
+          sha256sum "aas2cd-$VERSION-handbuch.html" > "aas2cd-$VERSION-handbuch.html.sha256"
 
       - name: Publish the GitHub release
         env:
@@ -84,4 +91,6 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" \
             "target/release/aas2cd-$VERSION.jar" "target/release/aas2cd-$VERSION.jar.sha256" \
+            "target/release/aas2cd-$VERSION-handbuch.html" \
+            "target/release/aas2cd-$VERSION-handbuch.html.sha256" \
             --title "aas2cd $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag

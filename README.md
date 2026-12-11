@@ -25,6 +25,11 @@ python3 docs/handbuch/make_examples.py   # nur nach Änderung der Beispiele für
 python3 docs/handbuch/build.py
 ```
 
+Jedes Release baut das Handbuch mit seinem eigenen Jar neu und hängt es als
+`aas2cd-<version>-handbuch.html` an (siehe [Releases](#releases)). Die Web-App
+[aas2cd-web](https://github.com/awortmann/aas2cd-web) veröffentlicht das Handbuch ihrer
+aas2cd-Version unter <https://awortmann.github.io/aas2cd-web/handbuch/>.
+
 ## Bauen und benutzen
 
 **Ohne eigenen Build:** Das ausführbare Jar jeder Version liegt unter
@@ -467,14 +472,17 @@ auch nach fehlgeschlagenen Läufen gespeichert.
 Ein Release entsteht aus einem Git-Tag `v<major>.<minor>.<patch>`. Der Workflow
 [`.github/workflows/release.yml`](.github/workflows/release.yml) baut genau diese Version
 (`mvn -Drevision=<version>`), führt alle Prüfungen der CI aus, testet das Jar
-(`--version` muss die Version des Tags ausgeben) und veröffentlicht `aas2cd-<version>.jar` mit
-Prüfsumme als GitHub-Release. Der Text des Releases ist der Abschnitt der Version in
+(`--version` muss die Version des Tags ausgeben), erzeugt mit diesem Jar das Handbuch und
+veröffentlicht `aas2cd-<version>.jar` und `aas2cd-<version>-handbuch.html`, jeweils mit
+Prüfsumme, als GitHub-Release. Schlägt eine Übersetzung des Handbuchs fehl, bricht der Release ab. Der Text des Releases ist der Abschnitt der Version in
 [CHANGELOG.md](CHANGELOG.md); fehlt er, bricht der Release ab.
 
 1. In `CHANGELOG.md` den Abschnitt `[Unreleased]` in `[<version>] - <Datum>` umbenennen und einen
    neuen, leeren `[Unreleased]` darüber anlegen.
-2. Committen und pushen, dann taggen: `git tag v0.1.0 && git push origin v0.1.0`.
-3. Danach `revision` in der `pom.xml` auf die nächste Version setzen, z. B. `0.2.0-SNAPSHOT`.
+2. Committen und pushen, dann taggen: `git tag v0.3.0 && git push origin v0.3.0`.
+3. Danach `revision` in der `pom.xml` auf die nächste Version setzen, z. B. `0.4.0-SNAPSHOT`.
+4. In aas2cd-web Version und Prüfsumme im `Dockerfile` anheben; das bringt Dienst und Handbuch
+   auf die neue Version.
 
 Ohne `-Drevision` baut Maven die Version aus der `pom.xml` (`<revision>`), z. B.
 `0.3.0-SNAPSHOT`; `java -jar target/aas2cd-cli.jar --version` zeigt sie an.
