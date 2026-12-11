@@ -1,0 +1,26 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:product",
+      "idShort": "Product",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "MultiLanguageProperty",
+          "idShort": "ProductName",
+          "value": [
+            {
+              "language": "en",
+              "text": "Milling machine"
+            },
+            {
+              "language": "de",
+              "text": "Fräsmaschine"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

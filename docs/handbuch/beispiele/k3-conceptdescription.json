@@ -1,0 +1,65 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:tool",
+      "idShort": "Tool",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "ShankDiameter",
+          "valueType": "xs:double",
+          "value": "12",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:cd:ShankDiameter"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "conceptDescriptions": [
+    {
+      "modelType": "ConceptDescription",
+      "id": "urn:example:cd:ShankDiameter",
+      "idShort": "ShankDiameter",
+      "embeddedDataSpecifications": [
+        {
+          "dataSpecification": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://admin-shell.io/DataSpecificationTemplates/DataSpecificationIEC61360/3/0"
+              }
+            ]
+          },
+          "dataSpecificationContent": {
+            "modelType": "DataSpecificationIec61360",
+            "preferredName": [
+              {
+                "language": "en",
+                "text": "Shank diameter"
+              }
+            ],
+            "symbol": "d",
+            "unit": "mm",
+            "dataType": "REAL_MEASURE",
+            "definition": [
+              {
+                "language": "en",
+                "text": "Diameter of the tool shank."
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

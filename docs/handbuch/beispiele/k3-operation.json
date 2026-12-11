@@ -1,0 +1,36 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:control",
+      "idShort": "Control",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "Operation",
+          "idShort": "StartProgram",
+          "inputVariables": [
+            {
+              "value": {
+                "modelType": "Property",
+                "idShort": "Program",
+                "valueType": "xs:string",
+                "value": "P1"
+              }
+            }
+          ],
+          "outputVariables": [
+            {
+              "value": {
+                "modelType": "Property",
+                "idShort": "Accepted",
+                "valueType": "xs:boolean",
+                "value": "true"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -3,15 +3,15 @@
 Jeder Testfall hat einen eigenen Ordner mit seinen Eingabedateien und einer `README.md`, die
 Zweck, Eingabe, Ablauf und erwartetes Ergebnis beschreibt. Es gibt zwei Arten:
 
-- **Ende-zu-Ende-Tests T1 bis T35** in
+- **Ende-zu-Ende-Tests T1 bis T36** in
   [`AasToCdTranslatorTest`](../java/de/wortmann/aas2cd/AasToCdTranslatorTest.java): übersetzen
   ganze AAS-Modelle und prüfen das Ergebnis.
-- **Unit-Tests U1 bis U15**, je eine Testklasse pro geprüfter Klasse (`<Klasse>Test`): prüfen
+- **Unit-Tests U1 bis U16**, je eine Testklasse pro geprüfter Klasse (`<Klasse>Test`): prüfen
   einzelne Hilfsklassen mit kleinen, im Test stehenden JSON-Bausteinen, auch Grenzfälle, die in
   keinem IDTA-Template vorkommen. Ihre Ordner enthalten nur die README.
 
-Ausführen mit `mvn test` (257 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T35 und
-U1 bis U15.
+Ausführen mit `mvn test` (262 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T36 und
+U1 bis U16.
 
 ## Prüfprinzip
 
@@ -69,6 +69,7 @@ identische Dateien nur einmal.
 | T33 | [t33-objektdiagramm-operation-event](t33-objektdiagramm-operation-event/README.md) | Operationen als Kommentar, Events als Objekte, Konformität verschachtelter Listen | JSON |
 | T34 | [t34-relationen-platzhalter](t34-relationen-platzhalter/README.md) | Relationen mit Platzhalter-Enden: Strukturregel, eindeutige Assoziationsnamen | JSON |
 | T35 | [t35-fachliche-angaben](t35-fachliche-angaben/README.md) | IEC-61360-Namen, Symbol, levelType; valueId; contentType; supplementalSemanticIds; Asset-Informationen; AllowedValue als Enum | JSON |
+| T36 | [t36-objektdiagramm-grafik](t36-objektdiagramm-grafik/README.md) | Objektdiagramm als PlantUML und SVG (`--od-plantuml`, `--od-svg`) | JSON |
 
 ## Unit-Tests
 
@@ -89,6 +90,7 @@ identische Dateien nur einmal.
 | U13 | [u13-od-conformance](u13-od-conformance/README.md) | `OdConformance` | Konformität des Objektdiagramms |
 | U14 | [u14-enum-builder](u14-enum-builder/README.md) | `EnumBuilder` | Wertelisten zu Enums |
 | U15 | [u15-placeholder-ends](u15-placeholder-ends/README.md) | `PlaceholderEnds` | Platzhalter erkennen, Enden von Relationen ableiten |
+| U16 | [u16-od-plantuml-printer](u16-od-plantuml-printer/README.md) | `OdPlantUmlPrinter` | Objektdiagramm als PlantUML, kompakt und ausführlich |
 
 ## Nicht abgedeckt
 

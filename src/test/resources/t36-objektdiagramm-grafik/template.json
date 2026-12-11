@@ -1,0 +1,17 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:sm:spec",
+      "idShort": "Spec",
+      "kind": "Template",
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "Speed",
+          "valueType": "xs:int"
+        }
+      ]
+    }
+  ]
+}

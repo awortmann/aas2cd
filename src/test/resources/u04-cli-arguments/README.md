@@ -17,7 +17,7 @@ Argumente einzeln.
 | Fall | geprüft |
 |---|---|
 | Standardwerte | nur eine Eingabe: alle Ausgaben fehlen, Objektdiagramm an, kompaktes PlantUML, Validierung an, Standard-Optionen |
-| Optionen mit Wert | Kurz- und Langform, Optionen zwischen mehreren Eingaben |
+| Optionen mit Wert | Kurz- und Langform, Optionen zwischen mehreren Eingaben, auch `--od-plantuml` und `--od-svg` |
 | Schalter | jeder Schalter, auch der frühere Name `--no-concept-descriptions` |
 | Hilfe und Version | `-h`, `--help`, `-V`, `--version` beenden mit Exit-Code 0, auch nach anderen Argumenten |
 | Aufruffehler | unbekannte Option, fehlender Wert, keine Eingabe: Exit-Code 2 mit Meldung |

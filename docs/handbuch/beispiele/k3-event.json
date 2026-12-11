@@ -1,0 +1,39 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:monitoring",
+      "idShort": "Monitoring",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "Temperature",
+          "valueType": "xs:double",
+          "value": "71.5"
+        },
+        {
+          "modelType": "BasicEventElement",
+          "idShort": "Overheated",
+          "observed": {
+            "type": "ModelReference",
+            "keys": [
+              {
+                "type": "Submodel",
+                "value": "urn:example:sm:monitoring"
+              },
+              {
+                "type": "Property",
+                "value": "Temperature"
+              }
+            ]
+          },
+          "direction": "output",
+          "state": "on",
+          "messageTopic": "machine/overheated",
+          "lastUpdate": "2026-12-11T08:00:00Z"
+        }
+      ]
+    }
+  ]
+}

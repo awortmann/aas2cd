@@ -1,0 +1,24 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:documentation",
+      "idShort": "Documentation",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "File",
+          "idShort": "Manual",
+          "contentType": "application/pdf",
+          "value": "/aasx/manual.pdf"
+        },
+        {
+          "modelType": "Blob",
+          "idShort": "Configuration",
+          "contentType": "application/xml",
+          "value": "PGNvbmZpZy8+"
+        }
+      ]
+    }
+  ]
+}

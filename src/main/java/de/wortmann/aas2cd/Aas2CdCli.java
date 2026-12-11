@@ -57,6 +57,8 @@ public final class Aas2CdCli {
                                     <file> (default: next to -o, Name.od, if the input
                                     contains instance values)
             --no-od                 never write an object diagram
+            --od-plantuml <file>    also write the object diagram as PlantUML to <file>
+            --od-svg <file>         also render the object diagram as SVG to <file>
             --no-validate           skip MontiCore validation
         -V, --version               show the version
         -h, --help                  show this help
@@ -129,7 +131,8 @@ public final class Aas2CdCli {
     writeOutputs(arguments, cd, text);
     if (translation.objectDiagram().isPresent()) {
       valid &= writeObjectDiagram(arguments, cd, text, translation.objectDiagram().get());
-    } else if (arguments.outputs().od() != null) {
+    } else if (arguments.outputs().od() != null || arguments.outputs().odPlantUml() != null
+        || arguments.outputs().odSvg() != null) {
       System.err.println("note: no instance values, no object diagram written");
     }
     return valid ? OK : INVALID;
@@ -147,6 +150,7 @@ public final class Aas2CdCli {
     if (!outputs.objectDiagram()) {
       return true;
     }
+    writeObjectDiagramGraphics(outputs, cd, od);
     Path target = outputs.od() != null ? outputs.od() : siblingOd(outputs.cd());
     if (target == null) {
       System.err.println("note: the input contains instance values; use -o or --od <file> to "
@@ -173,6 +177,23 @@ public final class Aas2CdCli {
       System.err.println("The generated object diagram is not valid OD4Development (see above).");
     }
     return result.isValid();
+  }
+
+  /** The object diagram as PlantUML and SVG, if requested. */
+  private static void writeObjectDiagramGraphics(CliArguments.Outputs outputs, CdModel cd,
+      OdModel od) throws IOException {
+    if (outputs.odPlantUml() == null && outputs.odSvg() == null) {
+      return;
+    }
+    String plantUml = OdPlantUmlPrinter.print(od, cd.sources, outputs.detail());
+    if (outputs.odPlantUml() != null) {
+      write(outputs.odPlantUml(), plantUml);
+      System.err.println("Wrote " + outputs.odPlantUml() + " (object diagram as PlantUML)");
+    }
+    if (outputs.odSvg() != null) {
+      write(outputs.odSvg(), SvgRenderer.render(plantUml));
+      System.err.println("Wrote " + outputs.odSvg() + " (object diagram as SVG)");
+    }
   }
 
   /** {@code out/Name.od} for {@code out/Name.cd}; null without class diagram file. */

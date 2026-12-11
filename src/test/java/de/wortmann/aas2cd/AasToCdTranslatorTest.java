@@ -1076,6 +1076,51 @@ class AasToCdTranslatorTest {
         + "    defaultThumbnail = \"/aasx/pump.png\";\n  };");
   }
 
+  /**
+   * T36: the object diagram as PlantUML and SVG ({@code --od-plantuml}, {@code --od-svg}),
+   * compact and detailed; without instance values only a note.
+   */
+  @DisplayName("T36: Objektdiagramm als PlantUML und SVG")
+  @Test
+  void objectDiagramGraphics() throws IOException {
+    String folder = "t36-objektdiagramm-grafik";
+    String pump = file(folder, "pump.json").toString();
+    String template = file(folder, "template.json").toString();
+    Path out = Files.createDirectories(Path.of("target", folder));
+    for (String f : List.of("Pump.puml", "Pump.svg", "Detail.puml", "None.puml")) {
+      Files.deleteIfExists(out.resolve(f));
+    }
+    PrintStream originalErr = System.err;
+    ByteArrayOutputStream err = new ByteArrayOutputStream();
+    System.setErr(new PrintStream(err, true, StandardCharsets.UTF_8));
+    try {
+      assertEquals(0, Aas2CdCli.run("-o", out.resolve("Pump.cd").toString(), "--od-plantuml",
+          out.resolve("Pump.puml").toString(), "--od-svg", out.resolve("Pump.svg").toString(),
+          pump));
+      assertEquals(0, Aas2CdCli.run("-o", out.resolve("Pump.cd").toString(), "--plantuml-detail",
+          "--od-plantuml", out.resolve("Detail.puml").toString(), pump));
+      assertEquals(0, Aas2CdCli.run("-o", out.resolve("None.cd").toString(), "--od-plantuml",
+          out.resolve("None.puml").toString(), template));
+    } finally {
+      System.setErr(originalErr);
+    }
+    String messages = err.toString(StandardCharsets.UTF_8);
+    String compact = Files.readString(out.resolve("Pump.puml"));
+    assertContains(compact, "object \"<u>pump : Pump</u>\" as pump {\n  maxPressure = 10.5\n");
+    assertContains(compact, "pump *-- motor : motor\npumpAAS --> pump : pump\n");
+    assertFalse(compact.contains("note right of"), compact);
+    String svg = Files.readString(out.resolve("Pump.svg"));
+    for (String text : List.of("pump : Pump", "motor : Motor", "pumpAAS : PumpAAS",
+        "maxPressure = 10.5")) {
+      assertContains(svg, text);
+    }
+    String detailed = Files.readString(out.resolve("Detail.puml"));
+    assertContains(detailed, "note right of pump\n  valueId of material: 0173-1#07-STEEL#001\n");
+    assertContains(messages, "Wrote " + out.resolve("Pump.svg") + " (object diagram as SVG)");
+    assertFalse(Files.exists(out.resolve("None.puml")), messages);
+    assertContains(messages, "note: no instance values, no object diagram written");
+  }
+
   /** T32: the command line writes the object diagram by default next to the class diagram. */
   @DisplayName("T32: Objektdiagramm auf der Kommandozeile")
   @Test

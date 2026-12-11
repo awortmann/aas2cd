@@ -32,6 +32,8 @@ class CliArgumentsTest {
     assertNull(a.outputs().plantUml());
     assertNull(a.outputs().svg());
     assertNull(a.outputs().od());
+    assertNull(a.outputs().odPlantUml());
+    assertNull(a.outputs().odSvg());
     assertTrue(a.outputs().objectDiagram());
     assertEquals(PlantUmlPrinter.Detail.COMPACT, a.outputs().detail());
     assertNull(a.name());
@@ -45,12 +47,15 @@ class CliArgumentsTest {
   @Test
   void valuedOptions() throws UsageException {
     CliArguments a = CliArguments.parse("a.json", "-o", "out/A.cd", "--plantuml", "a.puml",
-        "b.aasx", "--svg", "a.svg", "--od", "a.od", "-n", "Name", "-p", "de.example");
+        "b.aasx", "--svg", "a.svg", "--od", "a.od", "--od-plantuml", "a-od.puml", "--od-svg",
+        "a-od.svg", "-n", "Name", "-p", "de.example");
     assertEquals(List.of(Path.of("a.json"), Path.of("b.aasx")), a.inputs());
     assertEquals(Path.of("out/A.cd"), a.outputs().cd());
     assertEquals(Path.of("a.puml"), a.outputs().plantUml());
     assertEquals(Path.of("a.svg"), a.outputs().svg());
     assertEquals(Path.of("a.od"), a.outputs().od());
+    assertEquals(Path.of("a-od.puml"), a.outputs().odPlantUml());
+    assertEquals(Path.of("a-od.svg"), a.outputs().odSvg());
     assertEquals("Name", a.name());
     assertEquals("de.example", a.packageName());
 

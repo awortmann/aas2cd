@@ -1,0 +1,71 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:machine",
+      "idShort": "Machine",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "SubmodelElementList",
+          "idShort": "Axes",
+          "typeValueListElement": "SubmodelElementCollection",
+          "value": [
+            {
+              "modelType": "SubmodelElementCollection",
+              "value": [
+                {
+                  "modelType": "Property",
+                  "idShort": "Name",
+                  "valueType": "xs:string",
+                  "value": "X"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "Position",
+                  "valueType": "xs:double",
+                  "value": "12.5"
+                }
+              ]
+            },
+            {
+              "modelType": "SubmodelElementCollection",
+              "value": [
+                {
+                  "modelType": "Property",
+                  "idShort": "Name",
+                  "valueType": "xs:string",
+                  "value": "Y"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "Position",
+                  "valueType": "xs:double",
+                  "value": "40.0"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "modelType": "SubmodelElementList",
+          "idShort": "AlarmCodes",
+          "typeValueListElement": "Property",
+          "valueTypeListElement": "xs:int",
+          "value": [
+            {
+              "modelType": "Property",
+              "valueType": "xs:int",
+              "value": "17"
+            },
+            {
+              "modelType": "Property",
+              "valueType": "xs:int",
+              "value": "42"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

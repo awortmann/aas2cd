@@ -1,0 +1,56 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:settings",
+      "idShort": "Settings",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "Mode",
+          "valueType": "xs:string",
+          "value": "Auto",
+          "qualifiers": [
+            {
+              "type": "SMT/FormChoices",
+              "valueType": "xs:string",
+              "value": "Auto;Manual;Off"
+            }
+          ]
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Condition",
+          "valueType": "xs:string",
+          "value": "good",
+          "qualifiers": [
+            {
+              "type": "SMT/AllowedValue",
+              "valueType": "xs:string",
+              "value": "^(good|bad)$"
+            }
+          ]
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Limit",
+          "valueType": "xs:double",
+          "value": "80",
+          "qualifiers": [
+            {
+              "type": "SMT/Cardinality",
+              "valueType": "xs:string",
+              "value": "ZeroToOne"
+            },
+            {
+              "type": "SMT/AllowedRange",
+              "valueType": "xs:string",
+              "value": "[0, 100]"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

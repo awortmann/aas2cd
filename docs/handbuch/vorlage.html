@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aas2cd – Handbuch</title>
+<!-- Erzeugt von docs/handbuch/build.py aus docs/handbuch/vorlage.html. Nicht von Hand ändern. -->
+<style>
+:root {
+  --text: #1f2328; --muted: #57606a; --line: #d0d7de; --bg: #ffffff; --soft: #f6f8fa;
+  --accent: #0969da;
+  --f1: #185fa5; --f1b: #e6f1fb; --f2: #0f6e56; --f2b: #e1f5ee; --f3: #993c1d; --f3b: #faece7;
+  --f4: #534ab7; --f4b: #eeedfe; --f5: #854f0b; --f5b: #faeeda;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text);
+  background: var(--bg); }
+nav { position: fixed; top: 0; left: 0; bottom: 0; width: 270px; overflow-y: auto; padding: 1.5rem 1rem;
+  border-right: 1px solid var(--line); background: var(--soft); font-size: 14px; }
+nav a { color: var(--text); text-decoration: none; display: block; padding: 2px 0; }
+nav a:hover { color: var(--accent); }
+nav .l2 { padding-left: 1rem; color: var(--muted); }
+nav .title { font-weight: 600; font-size: 16px; margin-bottom: 1rem; }
+main { margin-left: 270px; padding: 2rem 3rem 6rem; max-width: 1250px; }
+h1 { font-size: 2rem; margin: 0 0 .5rem; }
+h2 { font-size: 1.6rem; margin: 3rem 0 1rem; padding-top: 1rem; border-top: 2px solid var(--line); }
+h3 { font-size: 1.25rem; margin: 2.5rem 0 .75rem; }
+h4 { font-size: 1.05rem; margin: 1.5rem 0 .5rem; }
+h5 { font-size: .95rem; margin: .5rem 0; color: var(--muted); font-weight: 600; }
+p.lead { font-size: 1.1rem; color: var(--muted); }
+code { font-family: var(--mono); font-size: .88em; background: var(--soft); padding: 1px 4px; border-radius: 4px; }
+pre.code { font-family: var(--mono); font-size: 12.5px; line-height: 1.45; background: var(--soft);
+  border: 1px solid var(--line); border-radius: 6px; padding: .75rem 1rem; overflow-x: auto; margin: 0; }
+pre.code code { background: none; padding: 0; font-size: inherit; }
+.tok-kw { color: #8250df; font-weight: 600; }
+.tok-stereo { color: #0550ae; }
+.tok-comment { color: #6e7781; font-style: italic; }
+table { border-collapse: collapse; margin: 1rem 0; font-size: 14px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: var(--soft); }
+figure.diagram { margin: 0; }
+figure.diagram img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px;
+  background: #fff; cursor: zoom-in; }
+figure.diagram.zoom img { max-width: none; cursor: zoom-out; }
+figure.diagram.zoom { overflow-x: auto; }
+figcaption { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; margin: 1rem 0;
+  align-items: start; }
+.stack > * + * { margin-top: 1rem; }
+details { margin: .75rem 0; }
+summary { cursor: pointer; color: var(--accent); font-size: 14px; }
+details > pre.code { margin-top: .5rem; max-height: 420px; }
+.box { border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.25rem; margin: 1rem 0; }
+.note { border-left: 4px solid var(--accent); background: #f0f6ff; padding: .75rem 1rem; margin: 1rem 0; }
+/* Schema: Metamodell-Ausschnitt mit farbiger Zuordnung (Variante B) */
+.schema { display: grid; grid-template-columns: minmax(0, 300px) 40px minmax(0, 1fr); gap: 12px;
+  align-items: center; margin: 1rem 0; }
+.meta { border: 1.5px solid #6e7781; border-radius: 4px; font-family: var(--mono); font-size: 12.5px;
+  background: #fff; }
+.meta .head { text-align: center; padding: 6px; border-bottom: 1.5px solid #6e7781; }
+.meta .head small { display: block; color: var(--muted); }
+.meta ul { list-style: none; margin: 0; padding: 6px 10px; line-height: 1.8; }
+.meta li.off { color: var(--muted); }
+.schema .arrow { text-align: center; font-size: 26px; color: var(--muted); }
+.target h5 { margin-top: 0; }
+.target pre { font-family: var(--mono); font-size: 13px; background: var(--soft); border: 1px solid var(--line);
+  border-radius: 6px; padding: .6rem .9rem; margin: 0 0 .75rem; white-space: pre-wrap; }
+.f1 { color: var(--f1); background: var(--f1b); border-radius: 3px; padding: 0 3px; }
+.f2 { color: var(--f2); background: var(--f2b); border-radius: 3px; padding: 0 3px; }
+.f3 { color: var(--f3); background: var(--f3b); border-radius: 3px; padding: 0 3px; }
+.f4 { color: var(--f4); background: var(--f4b); border-radius: 3px; padding: 0 3px; }
+.f5 { color: var(--f5); background: var(--f5b); border-radius: 3px; padding: 0 3px; }
+ul.rules { margin: .5rem 0 1rem; }
+ul.notes code { background: none; }
+.pipeline { width: 100%; max-width: 980px; height: auto; margin: 1rem 0; }
+@media (max-width: 1000px) { nav { display: none; } main { margin-left: 0; padding: 1.5rem; }
+  .pair, .schema { grid-template-columns: minmax(0, 1fr); } .schema .arrow { transform: rotate(90deg); } }
+</style>
+</head>
+<body>
+<nav>
+  <div class="title">aas2cd – Handbuch</div>
+  <a href="#k1">1 Funktionsweise</a>
+  <a class="l2" href="#k1-zweck">1.1 Zweck und Ergebnis</a>
+  <a class="l2" href="#k1-ablauf">1.2 Ablauf einer Übersetzung</a>
+  <a class="l2" href="#k1-prinzipien">1.3 Grundprinzipien</a>
+  <a class="l2" href="#k1-aufruf">1.4 Aufruf</a>
+  <a href="#k2">2 Beispiele</a>
+  <a class="l2" href="#k2-klein">2.1 Kleines Beispiel: Fräsmaschine</a>
+  <a class="l2" href="#k2-gross">2.2 Umfangreiches Beispiel: Digital Nameplate 4.0</a>
+  <a href="#k3">3 Übersetzung der Metamodell-Elemente</a>
+  <a class="l2" href="#k3-lesen">3.0 Lesehilfe</a>
+  <a class="l2" href="#k3-submodel">3.1 Submodel</a>
+  <a class="l2" href="#k3-property">3.2 Property</a>
+  <a class="l2" href="#k3-multilanguageproperty">3.3 MultiLanguageProperty</a>
+  <a class="l2" href="#k3-range">3.4 Range</a>
+  <a class="l2" href="#k3-file-blob">3.5 File und Blob</a>
+  <a class="l2" href="#k3-collection">3.6 SubmodelElementCollection</a>
+  <a class="l2" href="#k3-list">3.7 SubmodelElementList</a>
+  <a class="l2" href="#k3-entity">3.8 Entity</a>
+  <a class="l2" href="#k3-reference">3.9 ReferenceElement</a>
+  <a class="l2" href="#k3-relationship">3.10 RelationshipElement</a>
+  <a class="l2" href="#k3-operation">3.11 Operation</a>
+  <a class="l2" href="#k3-event">3.12 BasicEventElement</a>
+  <a class="l2" href="#k3-capability">3.13 Capability</a>
+  <a class="l2" href="#k3-shell">3.14 AssetAdministrationShell</a>
+  <a class="l2" href="#k3-qualifier">3.15 Qualifier</a>
+  <a class="l2" href="#k3-conceptdescription">3.16 ConceptDescription</a>
+</nav>
+<main>
+<h1>aas2cd – Handbuch</h1>
+<p class="lead">Übersetzung von Modellen der Verwaltungsschale (Asset Administration Shell, AAS V3.0) in
+UML/P-Klassendiagramme (CD4Code) und -Objektdiagramme (OD4Development) von MontiCore.</p>
+<p>Alle Diagramme und Ausgaben in diesem Handbuch sind echte Ergebnisse von aas2cd. Das Skript
+<code>docs/handbuch/build.py</code> übersetzt die Beispiele bei jedem Erzeugen neu, damit das Handbuch
+zum Stand des Werkzeugs passt. Grafiken lassen sich per Klick vergrößern.</p>
+
+<!-- ============================================================================== -->
+<h2 id="k1">1 Funktionsweise</h2>
+
+<h3 id="k1-zweck">1.1 Zweck und Ergebnis</h3>
+<p>Eine Verwaltungsschale beschreibt ein Asset durch Submodelle, etwa ein Typenschild, technische Daten
+oder eine Stückliste. Die Industrial Digital Twin Association (IDTA) standardisiert solche Submodelle als
+<em>Submodel-Templates</em>. aas2cd macht die Struktur dieser Modelle in UML/P sichtbar und
+weiterverarbeitbar:</p>
+<ul>
+  <li><strong>Klassendiagramm (CD4Code):</strong> die <em>Typsicht</em>. Jedes Submodel, jede
+    strukturierte Komponente und jede Entity wird eine Klasse, Werte werden typisierte Attribute,
+    Teil-Ganzes-Beziehungen Kompositionen, Verweise Assoziationen, Operationen Methoden.</li>
+  <li><strong>Objektdiagramm (OD4Development):</strong> die <em>Instanzsicht</em>. Konkrete Werte
+    aus Instanz-Submodellen werden Objekte mit Attributwerten und Links, die zum Klassendiagramm
+    passen.</li>
+  <li><strong>Grafik (PlantUML, SVG):</strong> beide Diagramme zusätzlich zur Ansicht. Maßgeblich bleibt
+    der Text, den MontiCore prüft.</li>
+</ul>
+<p>Beide Texte werden mit den MontiCore-Werkzeugen geprüft (Parser, Symboltabelle, Kontextbedingungen).
+Sie lassen sich daher direkt in MontiCore-Werkzeugketten weiterverwenden, etwa zur Code-Generierung.</p>
+
+<h3 id="k1-ablauf">1.2 Ablauf einer Übersetzung</h3>
+<svg class="pipeline" viewBox="0 0 980 330" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="Ablauf: Eingabe, Laden, Übersetzen in Phasen, Zwischenmodelle, Ausgabe und Prüfung">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker></defs>
+  <g font-family="system-ui, sans-serif" font-size="13">
+    <rect x="10" y="40" width="150" height="110" rx="6" fill="#e6f1fb" stroke="#185fa5"/>
+    <text x="85" y="65" text-anchor="middle" font-weight="600" fill="#0c447c">Eingabe</text>
+    <text x="85" y="88" text-anchor="middle" fill="#0c447c">.json</text>
+    <text x="85" y="106" text-anchor="middle" fill="#0c447c">.xml</text>
+    <text x="85" y="124" text-anchor="middle" fill="#0c447c">.aasx</text>
+    <text x="85" y="142" text-anchor="middle" fill="#185fa5" font-size="11">eine oder mehrere</text>
+
+    <rect x="200" y="40" width="150" height="110" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="275" y="65" text-anchor="middle" font-weight="600">AasLoader</text>
+    <text x="275" y="88" text-anchor="middle" fill="#57606a" font-size="12">erkennt das Format</text>
+    <text x="275" y="106" text-anchor="middle" fill="#57606a" font-size="12">am Inhalt, liest über</text>
+    <text x="275" y="124" text-anchor="middle" fill="#57606a" font-size="12">Eclipse AAS4J in einen</text>
+    <text x="275" y="142" text-anchor="middle" fill="#57606a" font-size="12">JSON-Baum (V3.0)</text>
+
+    <rect x="390" y="10" width="230" height="170" rx="6" fill="#eeedfe" stroke="#534ab7"/>
+    <text x="505" y="33" text-anchor="middle" font-weight="600" fill="#3c3489">AasToCdTranslator</text>
+    <text x="405" y="58" fill="#3c3489" font-size="12">1  Templates, Submodelle → Klassen</text>
+    <text x="405" y="78" fill="#3c3489" font-size="12">   Instanzen gegen Template prüfen</text>
+    <text x="405" y="98" fill="#3c3489" font-size="12">2  Shells → Klassen</text>
+    <text x="405" y="118" fill="#3c3489" font-size="12">3  Operationen → Methoden</text>
+    <text x="405" y="138" fill="#3c3489" font-size="12">4  Referenzen, Relationen</text>
+    <text x="405" y="158" fill="#3c3489" font-size="12">5  Optionalität zusammen-</text>
+    <text x="405" y="174" fill="#3c3489" font-size="12">   geführter Member</text>
+
+    <rect x="660" y="10" width="140" height="70" rx="6" fill="#e1f5ee" stroke="#0f6e56"/>
+    <text x="730" y="38" text-anchor="middle" font-weight="600" fill="#085041">CdModel</text>
+    <text x="730" y="58" text-anchor="middle" fill="#0f6e56" font-size="12">Zwischenmodell</text>
+    <rect x="660" y="110" width="140" height="70" rx="6" fill="#e1f5ee" stroke="#0f6e56"/>
+    <text x="730" y="138" text-anchor="middle" font-weight="600" fill="#085041">OdModel</text>
+    <text x="730" y="158" text-anchor="middle" fill="#0f6e56" font-size="12">Instanzwerte</text>
+
+    <rect x="840" y="10" width="130" height="70" rx="6" fill="#faece7" stroke="#993c1d"/>
+    <text x="905" y="38" text-anchor="middle" font-weight="600" fill="#712b13">Name.cd</text>
+    <text x="905" y="58" text-anchor="middle" fill="#993c1d" font-size="12">CD4Code</text>
+    <rect x="840" y="110" width="130" height="70" rx="6" fill="#faece7" stroke="#993c1d"/>
+    <text x="905" y="138" text-anchor="middle" font-weight="600" fill="#712b13">Name.od</text>
+    <text x="905" y="158" text-anchor="middle" fill="#993c1d" font-size="12">OD4Development</text>
+
+    <rect x="660" y="230" width="310" height="80" rx="6" fill="#faeeda" stroke="#854f0b"/>
+    <text x="815" y="255" text-anchor="middle" font-weight="600" fill="#633806">Prüfung und Grafik</text>
+    <text x="815" y="277" text-anchor="middle" fill="#854f0b" font-size="12">MontiCore: Parser, Symboltabelle, CoCos;</text>
+    <text x="815" y="295" text-anchor="middle" fill="#854f0b" font-size="12">Konformität OD↔CD; PlantUML und SVG</text>
+
+    <line x1="160" y1="95" x2="198" y2="95" stroke="#57606a" stroke-width="1.5" marker-end="url(#ar)"/>
+    <line x1="350" y1="95" x2="388" y2="95" stroke="#57606a" stroke-width="1.5" marker-end="url(#ar)"/>
+    <line x1="620" y1="45" x2="658" y2="45" stroke="#57606a" stroke-width="1.5" marker-end="url(#ar)"/>
+    <line x1="620" y1="145" x2="658" y2="145" stroke="#57606a" stroke-width="1.5" marker-end="url(#ar)"/>
+    <line x1="800" y1="45" x2="838" y2="45" stroke="#57606a" stroke-width="1.5" marker-end="url(#ar)"/>
+    <line x1="800" y1="145" x2="838" y2="145" stroke="#57606a" stroke-width="1.5" marker-end="url(#ar)"/>
+    <line x1="905" y1="180" x2="905" y2="228" stroke="#57606a" stroke-width="1.5" marker-end="url(#ar)"/>
+    <text x="505" y="215" text-anchor="middle" fill="#57606a" font-size="12">ObjectDiagramBuilder: Instanzwerte → Objekte, Links</text>
+    <line x1="505" y1="180" x2="505" y2="200" stroke="#57606a" stroke-width="1"/>
+  </g>
+</svg>
+<ol>
+  <li><strong>Laden.</strong> Jede Eingabedatei wird am Inhalt erkannt (JSON, XML oder AASX-Paket) und über
+    Eclipse AAS4J in den JSON-Baum des Metamodells V3.0 überführt. Mehrere Dateien werden gemeinsam
+    übersetzt.</li>
+  <li><strong>Übersetzen in Phasen.</strong> Der Übersetzer arbeitet in einer festen Reihenfolge: Erst
+    entstehen die Klassen aus Templates und Submodellen, dann die der Shells, dann die Methoden der
+    Operationen. Referenzen und Relationen werden zuletzt aufgelöst, wenn alle Zielklassen existieren.
+    Am Ende werden Member, die nur in einem Teil zusammengeführter Vorkommen auftreten, optional.</li>
+  <li><strong>Zwischenmodelle.</strong> Das Ergebnis ist ein Zwischenmodell (<code>CdModel</code>) mit
+    Klassen, Attributen, Enums und Assoziationen. Daneben entsteht aus den Instanzwerten ein
+    <code>OdModel</code> mit Objekten und Links.</li>
+  <li><strong>Ausgabe und Prüfung.</strong> Beide Modelle werden als Text ausgegeben und mit MontiCore
+    geprüft. Für das Objektdiagramm schreibt aas2cd zusätzlich die Symboltabelle des Klassendiagramms
+    (<code>Name.cdsym</code>), die das Objektdiagramm per <code>import</code> einbindet. Auf Wunsch
+    entstehen PlantUML-Text und SVG-Grafiken beider Diagramme.</li>
+</ol>
+
+<h3 id="k1-prinzipien">1.3 Grundprinzipien</h3>
+<h4>Templates bestimmen den Typ, Instanzen liefern Werte</h4>
+<p>Ein Submodel mit <code>kind = Template</code> beschreibt, was ein Submodel enthalten <em>kann</em>; aas2cd
+macht daraus Klassen. Ein Instanz-Submodel mit derselben semanticId wird nicht noch einmal in Klassen
+übersetzt, sondern gegen das Template geprüft. Abweichungen erscheinen als Hinweis, seine Werte
+werden Objekte im Objektdiagramm. Fehlt ein Template, entstehen die Klassen aus der Instanz
+selbst.</p>
+<h4>Identität über die semanticId</h4>
+<p>Elemente mit derselben semanticId gelten als derselbe Typ und werden zu einer Klasse
+zusammengeführt, auch über Dateien hinweg. So wird eine rekursive Struktur zu einer Selbstkomposition,
+und gleichartige Elemente an verschiedenen Stellen teilen sich eine Klasse. Ohne semanticId bestimmt der
+Pfad im Submodel die Identität. <code>--no-merge</code> schaltet das Zusammenführen ab.</p>
+<h4>Multiplizitäten aus Qualifiern</h4>
+<p>Templates geben mit dem Qualifier <code>SMT/Cardinality</code> an, wie oft ein Element vorkommt. aas2cd
+bildet das auf Attributtypen und Assoziationsenden ab:</p>
+<table>
+  <tr><th>SMT/Cardinality</th><th>Attribut</th><th>Komposition, Assoziation</th></tr>
+  <tr><td><code>One</code> (Standard)</td><td><code>T name;</code></td><td><code>[1]</code></td></tr>
+  <tr><td><code>ZeroToOne</code></td><td><code>Optional&lt;T&gt; name;</code></td><td><code>[0..1]</code></td></tr>
+  <tr><td><code>ZeroToMany</code></td><td><code>List&lt;T&gt; name;</code></td><td><code>[*]</code></td></tr>
+  <tr><td><code>OneToMany</code></td><td><code>List&lt;T&gt; name;</code></td><td><code>[1..*]</code></td></tr>
+</table>
+<h4>Nichts geht stillschweigend verloren</h4>
+<p>Was sich nicht verlustfrei abbilden lässt, meldet aas2cd als Hinweis auf der Konsole und im
+Kopfkommentar der Ausgabe, etwa nicht auflösbare Referenzen, Typkonflikte beim Zusammenführen oder
+fehlende Pflichtwerte im Objektdiagramm. Angaben ohne UML-Gegenstück, etwa Einheiten oder
+semanticIds, werden Stereotype.</p>
+<h4>Namen</h4>
+<p>Klassen heißen wie das <code>idShort</code> in UpperCamelCase, Attribute und Rollen in lowerCamelCase.
+IDTA-Zählplatzhalter wie <code>{00}</code> werden entfernt, Java-Schlüsselwörter bekommen ein angehängtes
+<code>_</code> (<code>class_</code>). Namen von Listenelementen werden aus dem Listennamen in die Einzahl
+gesetzt (<code>Markings</code> → <code>Marking</code>).</p>
+
+<h3 id="k1-aufruf">1.4 Aufruf</h3>
+<p>aas2cd ist ein ausführbares Jar (Java 21 oder neuer). Ein typischer Aufruf übersetzt ein oder mehrere
+Modelle in ein Klassendiagramm, schreibt das Objektdiagramm daneben und erzeugt beide Grafiken:</p>
+<pre class="code"><code>java -jar aas2cd-cli.jar -o out/Nameplate.cd --svg out/Nameplate.svg \
+    --od-svg out/Nameplate-od.svg nameplate-template.json nameplate-instance.json</code></pre>
+<table>
+  <tr><th>Option</th><th>Wirkung</th></tr>
+  <tr><td><code>-o, --output &lt;file&gt;</code></td><td>Klassendiagramm in eine Datei statt auf die Konsole</td></tr>
+  <tr><td><code>--od &lt;file&gt;</code>, <code>--no-od</code></td><td>Ort des Objektdiagramms (Standard: neben <code>-o</code>) bzw. kein Objektdiagramm</td></tr>
+  <tr><td><code>--plantuml &lt;file&gt;</code>, <code>--svg &lt;file&gt;</code></td><td>Klassendiagramm als PlantUML bzw. SVG</td></tr>
+  <tr><td><code>--od-plantuml &lt;file&gt;</code>, <code>--od-svg &lt;file&gt;</code></td><td>Objektdiagramm als PlantUML bzw. SVG</td></tr>
+  <tr><td><code>--plantuml-detail</code></td><td>Grafiken mit Einheiten, kurzen Stereotyp-Werten, Notizen und Hinweisen</td></tr>
+  <tr><td><code>-n, --name</code>, <code>-p, --package</code></td><td>Name und Package des Klassendiagramms</td></tr>
+  <tr><td><code>--no-shells</code>, <code>--no-semantic-ids</code>, <code>--no-documentation</code></td><td>Shells, semanticId-Stereotype bzw. Dokumentation weglassen</td></tr>
+  <tr><td><code>--no-merge</code>, <code>--merge-instances</code></td><td>nicht über die semanticId zusammenführen bzw. Instanzen mit dem Template zusammenführen statt sie zu prüfen</td></tr>
+  <tr><td><code>--no-validate</code></td><td>MontiCore-Prüfung überspringen</td></tr>
+</table>
+<p>Exit-Codes: 0 bei Erfolg, 1 bei ungültigem Ergebnis (MontiCore-Fehler), 2 bei falschem Aufruf, 3 bei
+nicht lesbarer Eingabe.</p>
+
+<!-- ============================================================================== -->
+<h2 id="k2">2 Beispiele</h2>
+
+<h3 id="k2-klein">2.1 Kleines Beispiel: Fräsmaschine</h3>
+<p>Das selbst erstellte Modell beschreibt eine Fräsmaschine mit zwei Instanz-Submodellen. <em>Axes</em>
+enthält eine Liste von Achsen, eine Liste von Alarmcodes und die Steuerung als Entity. <em>Operation</em>
+enthält den Betriebszustand in zwei Sprachen, Verweise, eine Relation und eine Operation. Dazu kommen
+zwei Shells, von denen eine auf ein fehlendes Submodel verweist. Ergebnis: {{stats:fraesmaschine}}.</p>
+<details><summary>Eingabe anzeigen (milling-machine.json)</summary>{{json:fraesmaschine}}</details>
+
+<h4>Klassendiagramm</h4>
+<div class="pair">
+  <div>{{cd:fraesmaschine}}</div>
+  <div>{{cdsvg:fraesmaschine}}</div>
+</div>
+<p>Was hier passiert:</p>
+<ul>
+  <li>Die Listenelemente von <code>Axes</code> haben die semanticId <code>…/Axis</code> und werden zur Klasse
+    <code>Axis</code>, die Liste zur geordneten Komposition <code>[*] {ordered}</code>. Die zwei Achsen
+    haben verschiedene Elemente, daher sind <code>travel…</code> und <code>homed</code> optional.</li>
+  <li>Der <code>Range</code> <em>Travel</em> wird zu <code>travelMin</code> und <code>travelMax</code>,
+    die Liste von Ganzzahlen zu <code>List&lt;Integer&gt;</code>.</li>
+  <li>Die Relation <em>ControlledBy</em> wird eine benannte Assoziation, der auflösbare Verweis
+    <em>ActiveAxis</em> eine gerichtete Assoziation, der externe Verweis <em>Manual</em> ein
+    <code>&lt;&lt;reference&gt;&gt; String</code>.</li>
+  <li>Die Operation wird zur Methode <code>startProgram</code>, die mehrsprachige Eigenschaft zum
+    Datentyp <code>MultiLanguageText</code>, das idShort <code>class</code> zu <code>class_</code>.</li>
+</ul>
+
+<h4>Objektdiagramm</h4>
+<div class="pair">
+  <div>{{od:fraesmaschine}}</div>
+  <div>{{odsvg:fraesmaschine}}</div>
+</div>
+<p>Jedes Submodel, jede Achse und die Steuerung werden ein Objekt. Kompositionen verbinden Teile mit ihrem
+Ganzen, Links bilden Verweise, Relationen und die Shell ab. aas2cd prüft das Objektdiagramm gegen das
+Klassendiagramm und meldet, was fehlt:</p>
+{{notes:fraesmaschine}}
+
+<h3 id="k2-gross">2.2 Umfangreiches Beispiel: Digital Nameplate 4.0</h3>
+<p>Das IDTA-Submodel-Template <em>Digital Nameplate for Industrial Equipment</em> (IDTA 02006-4-0) ist das
+bekannteste Template: Hersteller, Produktbezeichnungen, Seriennummer, Adresse und Prüfzeichen. Übersetzt
+werden das Template (Typ) und das offizielle IDTA-Beispiel (Instanz) gemeinsam. Ergebnis:
+{{stats:nameplate}}.</p>
+<p>Ein Ausschnitt der Instanz, ein Wert in einer Sprache und ein Datum:</p>
+{{elements:nameplate:1:ManufacturerName,DateOfManufacture}}
+
+<h4>Klassendiagramm</h4>
+<p>Das Template liefert zu jeder Eigenschaft eine Concept Description nach IEC 61360. Daraus werden der
+Dokumentationskommentar (description und Definition), die Stereotype <code>displayName</code>,
+<code>dataType</code> und <code>preferredName</code> sowie der Attributtyp. Die Qualifier
+<code>SMT/Cardinality</code> bestimmen, was optional ist (<code>Optional&lt;…&gt;</code>) und dass es
+beliebig viele Prüfzeichen gibt (<code>[*]</code>).</p>
+{{cdsvg:nameplate}}
+<details><summary>Klassendiagramm als Text anzeigen</summary>{{cd:nameplate}}</details>
+
+<h4>Objektdiagramm</h4>
+<p>Die Instanz liefert die Werte. Mehrsprachige Texte werden anonyme Objekte vom Typ
+<code>MultiLanguageText</code>, Datumswerte bleiben Zeichenketten (OD4Development kennt keine
+Datumsliterale). Die <code>valueId</code> der Produkttypbezeichnung erscheint als Kommentar am Objekt.</p>
+{{odsvg:nameplate}}
+<details><summary>Objektdiagramm als Text anzeigen</summary>{{od:nameplate}}</details>
+
+<h4>Prüfung einer abweichenden Instanz</h4>
+<p>Weicht eine Instanz vom Template ab, bleibt das Klassendiagramm das des Templates, und aas2cd meldet die
+Abweichungen. Die Testinstanz <code>nameplate-4-0-instance-variant.json</code> enthält absichtlich
+fehlende Pflichtelemente, ein doppeltes Element, ein Element mit anderem Typ und ein Element, das das
+Template nicht kennt. Die ersten Hinweise stammen aus der Prüfung gegen das Template, die mit
+<code>object diagram:</code> beginnenden aus der Prüfung des Objektdiagramms gegen das Klassendiagramm:</p>
+{{notes:nameplate-variante}}
+
+<!-- ============================================================================== -->
+<h2 id="k3">3 Übersetzung der Metamodell-Elemente</h2>
+
+<h3 id="k3-lesen">3.0 Lesehilfe</h3>
+<p>Jeder Abschnitt zeigt links einen Ausschnitt der Metaklasse aus dem AAS-Metamodell V3.0 mit den
+Eigenschaften, die für die Übersetzung zählen. Rechts steht das Schema des Ergebnisses im Klassen- und
+im Objektdiagramm. Gleiche Farbe bedeutet: Diese Eigenschaft landet an dieser Stelle.
+<code>⟨…⟩</code> steht für einen Wert aus dem Modell, grau gesetzte Eigenschaften werden im Abschnitt
+selbst nicht übersetzt (sie gelten für alle Elemente, siehe 3.15 und 3.16, oder sind in den Grenzen der
+README beschrieben). Darunter folgen die Regeln und ein vollständiges Beispiel: Eingabe, Klassendiagramm
+und Objektdiagramm, jeweils als Text und als Grafik.</p>
+<p>Für alle Elemente gilt: <span class="f4">semanticId</span> wird der Stereotyp
+<code>&lt;&lt;semanticId="…"&gt;&gt;</code> und bestimmt die Identität, <code>description</code> und
+<code>displayName</code> werden Kommentar und Stereotyp, Qualifier wirken wie in 3.15 beschrieben.</p>
+
+<!-- 3.1 Submodel -->
+<h3 id="k3-submodel">3.1 Submodel</h3>
+<p>Ein Submodel wird eine Klasse mit dem Stereotyp <code>&lt;&lt;submodel&gt;&gt;</code>. Seine Elemente
+werden Member dieser Klasse; was selbst Struktur hat, wird eine eigene Klasse mit Komposition.</p>
+<div class="schema">
+  <div class="meta"><div class="head"><small>«metaclass»</small>Submodel</div><ul>
+    <li><span class="f1">idShort : String</span></li>
+    <li><span class="f2">kind : ModellingKind</span></li>
+    <li><span class="f4">semanticId : Reference [0..1]</span></li>
+    <li><span class="f3">submodelElements : SubmodelElement [*]</span></li>
+    <li class="off">id : Identifier</li>
+  </ul></div>
+  <div class="arrow">→</div>
+  <div class="target">
+    <h5>Klassendiagramm</h5>
+    <pre>&lt;&lt;submodel, <span class="f4">semanticId="⟨id⟩"</span>&gt;&gt; class <span class="f1">⟨Name⟩</span> {
+  <span class="f3">⟨Attribute und Methoden der Elemente⟩</span>
+}
+composition <span class="f1">⟨Name⟩</span> -&gt; (⟨rolle⟩) ⟨Teilklasse⟩ [⟨m⟩];</pre>
+    <h5>Objektdiagramm (nur <span class="f2">kind = Instance</span>)</h5>
+    <pre><span class="f1">⟨name⟩</span>:<span class="f1">⟨Name⟩</span> { <span class="f3">⟨Werte⟩</span> };</pre>
+  </div>
+</div>
+<ul class="rules">
+  <li><span class="f2">kind = Template</span>: die Klasse beschreibt den Typ. Instanz-Submodelle mit derselben
+    semanticId werden gegen sie geprüft und liefern nur Objekte.</li>
+  <li>Ohne Template entstehen die Klassen aus der Instanz selbst.</li>
+  <li>Submodelle mit derselben semanticId werden eine Klasse, auch aus verschiedenen Dateien.</li>
+</ul>
+<div class="stack">
+  <details open><summary>Eingabe</summary>{{json:k3-submodel}}</details>
+  <div class="pair"><div><h5>Klassendiagramm</h5>{{cd:k3-submodel}}</div><div>{{cdsvg:k3-submodel}}</div></div>
+  <div class="pair"><div><h5>Objektdiagramm</h5>{{od:k3-submodel}}</div><div>{{odsvg:k3-submodel}}</div></div>
+</div>
+
+<!-- 3.2 Property -->
+<h3 id="k3-property">3.2 Property</h3>
+<p>Eine Property ist ein einzelner Wert. Sie wird ein Attribut der umgebenden Klasse; der Typ ergibt
+sich aus dem XSD-Datentyp, die Multiplizität aus dem Qualifier <code>SMT/Cardinality</code>.</p>
+<div class="schema">
+  <div class="meta"><div class="head"><small>«metaclass»</small>Property</div><ul>
+    <li><span class="f1">idShort : String</span></li>
+    <li><span class="f2">valueType : DataTypeDefXsd</span></li>
+    <li><span class="f3">value : ValueDataType [0..1]</span></li>
+    <li><span class="f4">semanticId : Reference [0..1]</span></li>
+    <li><span class="f5">qualifiers : Qualifier [*]</span></li>
+    <li class="off">valueId : Reference [0..1]</li>
+  </ul></div>
+  <div class="arrow">→</div>
+  <div class="target">
+    <h5>Klassendiagramm</h5>
+    <pre>&lt;&lt;<span class="f4">semanticId="⟨id⟩"</span>&gt;&gt; <span class="f5">⟨Multiplizität⟩</span>&lt;<span class="f2">⟨Typ⟩</span>&gt; <span class="f1">⟨name⟩</span>;</pre>
+    <h5>Objektdiagramm</h5>
+    <pre>⟨objekt⟩:⟨Klasse⟩ { <span class="f1">⟨name⟩</span> = <span class="f3">⟨Literal⟩</span>; };</pre>
+  </div>
+</div>
+<table>
+  <tr><th>valueType</th><th>Typ</th><th>valueType</th><th>Typ</th></tr>
+  <tr><td><code>xs:string</code></td><td><code>String</code></td><td><code>xs:boolean</code></td><td><code>boolean</code></td></tr>
+  <tr><td><code>xs:int</code>; <code>xs:short</code>, <code>xs:byte</code>, <code>xs:unsignedShort</code>, <code>xs:unsignedByte</code></td><td><code>int</code></td>
+      <td><code>xs:long</code>; <code>xs:integer</code>, <code>xs:unsignedInt</code>, <code>xs:unsignedLong</code>, <code>xs:…Integer</code></td><td><code>long</code></td></tr>
+  <tr><td><code>xs:double</code>; <code>xs:decimal</code></td><td><code>double</code></td><td><code>xs:float</code></td><td><code>float</code></td></tr>
+  <tr><td><code>xs:date</code>, <code>xs:dateTime</code></td><td><code>Date</code></td><td><code>xs:anyURI</code>, <code>xs:duration</code>, alle übrigen</td><td><code>String</code></td></tr>
+</table>
+<p>Nur <code>xs:string</code>, <code>xs:boolean</code>, <code>xs:int</code>, <code>xs:long</code>,
+<code>xs:double</code> und <code>xs:float</code> werden verlustfrei abgebildet. Bei allen anderen Typen behält
+der Stereotyp <code>&lt;&lt;valueType="xs:…"&gt;&gt;</code> den ursprünglichen Typ.</p>
+<ul class="rules">
+  <li>Mit Multiplizität <code>0..1</code> bzw. <code>*</code> wird der Typ in <code>Optional&lt;…&gt;</code> bzw.
+    <code>List&lt;…&gt;</code> geschachtelt, primitive Typen dabei als Wrapper (<code>Double</code>).</li>
+  <li>Hat die Property feste Werte (IEC-61360-Werteliste, <code>FormChoices</code>, <code>SMT/AllowedValue</code>
+    aus Alternativen), wird ihr Typ ein Enum (siehe 3.15).</li>
+  <li>Im Objektdiagramm wird der Wert in der Schreibweise des Typs geschrieben: Zahlen ohne Exponent,
+    <code>true</code>/<code>false</code>, Enum-Konstanten, sonst Zeichenkette. Die <code>valueId</code>
+    steht als Kommentar am Objekt, in Templates als Stereotyp.</li>
+</ul>
+<div class="stack">
+  <details open><summary>Eingabe</summary>{{json:k3-property}}</details>
+  <div class="pair"><div><h5>Klassendiagramm</h5>{{cd:k3-property}}</div><div>{{cdsvg:k3-property}}</div></div>
+  <div class="pair"><div><h5>Objektdiagramm</h5>{{od:k3-property}}</div><div>{{odsvg:k3-property}}</div></div>
+</div>
+
+<!-- 3.3 MultiLanguageProperty -->
+<h3 id="k3-multilanguageproperty">3.3 MultiLanguageProperty</h3>
+<p>Ein Text in mehreren Sprachen. aas2cd führt dafür einmal den Datentyp <code>MultiLanguageText</code>
+ein, eine Abbildung von Sprache auf Text, und verwendet ihn als Attributtyp.</p>
+<div class="schema">
+  <div class="meta"><div class="head"><small>«metaclass»</small>MultiLanguageProperty</div><ul>
+    <li><span class="f1">idShort : String</span></li>
+    <li><span class="f3">value : LangStringTextType [*]</span></li>
+    <li><span class="f5">qualifiers : Qualifier [*]</span></li>
+    <li class="off">valueId : Reference [0..1]</li>
+  </ul></div>
+  <div class="arrow">→</div>
+  <div class="target">
+    <h5>Klassendiagramm</h5>
+    <pre><span class="f5">⟨Multiplizität⟩</span>&lt;<span class="f2">MultiLanguageText</span>&gt; <span class="f1">⟨name⟩</span>;
+&lt;&lt;datatype&gt;&gt; class <span class="f2">MultiLanguageText</span> { Map&lt;String, String&gt; texts; }</pre>
+    <h5>Objektdiagramm</h5>
+    <pre><span class="f1">⟨name⟩</span> = :MultiLanguageText { texts = [<span class="f3">"⟨sprache⟩" -&gt; "⟨text⟩"</span>, …]; };</pre>
+  </div>
+</div>
+<ul class="rules">
+  <li>Die Sprachen werden klein geschrieben; jede Sprache erscheint einmal.</li>
+  <li>Im Objektdiagramm ist der Wert ein anonymes Objekt, weil Werte in OD4Development keine Maps sein
+    können, Attribute eines Objekts aber schon.</li>
+</ul>
+<div class="stack">
+  <details open><summary>Eingabe</summary>{{json:k3-multilanguageproperty}}</details>
+  <div class="pair"><div><h5>Klassendiagramm</h5>{{cd:k3-multilanguageproperty}}</div><div>{{cdsvg:k3-multilanguageproperty}}</div></div>
+  <div class="pair"><div><h5>Objektdiagramm</h5>{{od:k3-multilanguageproperty}}</div><div>{{odsvg:k3-multilanguageproperty}}</div></div>
+</div>
+
+<!-- 3.4 Range -->
+<h3 id="k3-range">3.4 Range</h3>
+<p>Ein Wertebereich mit Unter- und Obergrenze. UML/P hat keinen Bereichstyp, daher werden es zwei
+optionale Attribute.</p>
+<div class="schema">
+  <div class="meta"><div class="head"><small>«metaclass»</small>Range</div><ul>
+    <li><span class="f1">idShort : String</span></li>
+    <li><span class="f2">valueType : DataTypeDefXsd</span></li>
+    <li><span class="f3">min : ValueDataType [0..1]</span></li>
+    <li><span class="f4">max : ValueDataType [0..1]</span></li>
+  </ul></div>
+  <div class="arrow">→</div>
+  <div class="target">
+    <h5>Klassendiagramm</h5>
+    <pre>Optional&lt;<span class="f2">⟨Typ⟩</span>&gt; <span class="f1">⟨name⟩</span><span class="f3">Min</span>;
+Optional&lt;<span class="f2">⟨Typ⟩</span>&gt; <span class="f1">⟨name⟩</span><span class="f4">Max</span>;</pre>
+    <h5>Objektdiagramm</h5>
+    <pre><span class="f1">⟨name⟩</span><span class="f3">Min</span> = <span class="f3">⟨min⟩</span>;  <span class="f1">⟨name⟩</span><span class="f4">Max</span> = <span class="f4">⟨max⟩</span>;</pre>
+  </div>
+</div>
+<ul class="rules">
+  <li>Beide Grenzen sind optional, weil das Metamodell sie optional lässt; eine fehlende Grenze bleibt
+    im Objektdiagramm ohne Wert.</li>
+</ul>
+<div class="stack">
+  <details open><summary>Eingabe</summary>{{json:k3-range}}</details>
+  <div class="pair"><div><h5>Klassendiagramm</h5>{{cd:k3-range}}</div><div>{{cdsvg:k3-range}}</div></div>
+  <div class="pair"><div><h5>Objektdiagramm</h5>{{od:k3-range}}</div><div>{{odsvg:k3-range}}</div></div>
+</div>
+
+<!-- 3.5 File und Blob -->
+<h3 id="k3-file-blob">3.5 File und Blob</h3>
+<p>Ein File verweist auf eine Datei, ein Blob enthält Daten direkt. Beide werden Zeichenketten mit einem
+Stereotyp, der die Art und den Inhaltstyp nennt.</p>
+<div class="schema">
+  <div class="meta"><div class="head"><small>«metaclass»</small>File / Blob</div><ul>
+    <li><span class="f1">idShort : String</span></li>
+    <li><span class="f2">contentType : ContentType [0..1]</span></li>
+    <li><span class="f3">value : PathType / BlobType [0..1]</span></li>
+  </ul></div>
+  <div class="arrow">→</div>
+  <div class="target">
+    <h5>Klassendiagramm</h5>
+    <pre>&lt;&lt;file, <span class="f2">contentType="⟨typ⟩"</span>&gt;&gt; String <span class="f1">⟨name⟩</span>;
+&lt;&lt;blob, <span class="f2">contentType="⟨typ⟩"</span>&gt;&gt; String <span class="f1">⟨name⟩</span>;</pre>
+    <h5>Objektdiagramm</h5>
+    <pre><span class="f1">⟨name⟩</span> = "<span class="f3">⟨Pfad⟩</span>";   // File
+<span class="f1">⟨name⟩</span> = ...;          // Blob: Inhalt weggelassen</pre>
+  </div>
+</div>
+<ul class="rules">
+  <li>Der Inhalt eines Blobs (Base64) erscheint nicht im Objektdiagramm; <code>...</code> markiert einen
+    bewusst weggelassenen Wert.</li>
+  <li>Werden Elemente zusammengeführt, gilt der erste <code>contentType</code>.</li>
+</ul>
+<div class="stack">
+  <details open><summary>Eingabe</summary>{{json:k3-file-blob}}</details>
+  <div class="pair"><div><h5>Klassendiagramm</h5>{{cd:k3-file-blob}}</div><div>{{cdsvg:k3-file-blob}}</div></div>
+  <div class="pair"><div><h5>Objektdiagramm</h5>{{od:k3-file-blob}}</div><div>{{odsvg:k3-file-blob}}</div></div>
+</div>
+
+<!-- 3.6 SubmodelElementCollection -->
+<h3 id="k3-collection">3.6 SubmodelElementCollection</h3>
+<p>Eine Collection fasst Elemente zu einer Struktur zusammen. Sie wird eine eigene Klasse, die mit einer
+Komposition am Besitzer hängt.</p>
+<div class="schema">
+  <div class="meta"><div class="head"><small>«metaclass»</small>SubmodelElementCollection</div><ul>
+    <li><span class="f1">idShort : String</span></li>
+    <li><span class="f3">value : SubmodelElement [*]</span></li>
+    <li><span class="f4">semanticId : Reference [0..1]</span></li>
+    <li><span class="f5">qualifiers : Qualifier [*]</span></li>
+  </ul></div>
+  <div class="arrow">→</div>
+  <div class="target">
+    <h5>Klassendiagramm</h5>
+    <pre>&lt;&lt;collection, <span class="f4">semanticId="⟨id⟩"</span>&gt;&gt; class <span class="f1">⟨Name⟩</span> { <span class="f3">⟨Member⟩</span> }
+composition ⟨Besitzer⟩ -&gt; (<span class="f1">⟨name⟩</span>) <span class="f1">⟨Name⟩</span> [<span class="f5">⟨m⟩</span>];</pre>
+    <h5>Objektdiagramm</h5>
+    <pre><span class="f1">⟨name⟩</span>:<span class="f1">⟨Name⟩</span> { <span class="f3">⟨Werte⟩</span> };
+composition ⟨besitzer⟩ -&gt; (<span class="f1">⟨name⟩</span>) <span class="f1">⟨name⟩</span>;</pre>
+  </div>
+</div>
+<ul class="rules">
+  <li>Collections mit derselben semanticId werden eine Klasse; verschachtelte gleichartige Collections
+    ergeben eine Selbstkomposition.</li>
+  <li>Eine leere Collection, deren Klasse sonst keine Member hat, wird eine Klasse ohne Member mit dem
+    Kommentar, dass die Member unbekannt sind.</li>
+</ul>
+<div class="stack">
+  <details open><summary>Eingabe</summary>{{json:k3-collection}}</details>
+  <div class="pair"><div><h5>Klassendiagramm</h5>{{cd:k3-collection}}</div><div>{{cdsvg:k3-collection}}</div></div>
+  <div class="pair"><div><h5>Objektdiagramm</h5>{{od:k3-collection}}</div><div>{{odsvg:k3-collection}}</div></div>
+</div>
+
+<!-- 3.7 SubmodelElementList -->
+<h3 id="k3-list">3.7 SubmodelElementList</h3>
+<p>Eine Liste gleichartiger Elemente. Listen von Werten werden ein Listenattribut, Listen von Strukturen
+eine geordnete Komposition zu einer Klasse für die Listenelemente.</p>
+<div class="schema">
+  <div class="meta"><div class="head"><small>«metaclass»</small>SubmodelElementList</div><ul>
+    <li><span class="f1">idShort : String</span></li>
+    <li><span class="f2">typeValueListElement : AasSubmodelElements</span></li>
+    <li><span class="f2">valueTypeListElement : DataTypeDefXsd [0..1]</span></li>
+    <li><span class="f5">orderRelevant : Boolean [0..1]</span></li>
+    <li><span class="f3">value : SubmodelElement [*]</span></li>
+  </ul></div>
+  <div class="arrow">→</div>
+  <div class="target">
+    <h5>Klassendiagramm: Liste von Werten</h5>
+    <pre>List&lt;<span class="f2">⟨Typ⟩</span>&gt; <span class="f1">⟨name⟩</span>;</pre>
+    <h5>Klassendiagramm: Liste von Collections oder Entities</h5>
+    <pre>composition ⟨Besitzer⟩ -&gt; (<span class="f1">⟨name⟩</span>) <span class="f2">⟨Element⟩</span> [*] <span class="f5">{ordered}</span>;</pre>
+    <h5>Objektdiagramm</h5>
+    <pre><span class="f1">⟨name⟩</span> = [<span class="f3">⟨w1⟩, ⟨w2⟩</span>];   bzw. ein Objekt je Element mit Komposition</pre>
+  </div>
+</div>
+<ul class="rules">
+  <li>Die Elementklasse heißt nach der Concept Description der semanticId, sonst nach dem Listennamen in
+    der Einzahl (<code>Axes</code> → <code>Axis</code>).</li>
+  <li><code>orderRelevant = false</code> lässt <code>{ordered}</code> weg.</li>
+  <li>Listen von Listen werden verschachtelte Listentypen (<code>List&lt;List&lt;Double&gt;&gt;</code>);
+    Collections darin werden benannte Objekte im Listenwert.</li>
+</ul>
+<div class="stack">
+  <details open><summary>Eingabe</summary>{{json:k3-list}}</details>
+  <div class="pair"><div><h5>Klassendiagramm</h5>{{cd:k3-list}}</div><div>{{cdsvg:k3-list}}</div></div>
+  <div class="pair"><div><h5>Objektdiagramm</h5>{{od:k3-list}}</div><div>{{odsvg:k3-list}}</div></div>
+</div>
+
+<!-- 3.8 Entity -->
+<h3 id="k3-entity">3.8 Entity</h3>
+<p>Eine Entity steht für ein Asset oder einen Teil davon, etwa einen Knoten einer Stückliste. Sie wird
+eine Klasse wie eine Collection; ihre <code>statements</code> werden Member.</p>
+<div class="schema">
+  <div class="meta"><div class="head"><small>«metaclass»</small>Entity</div><ul>
+    <li><span class="f1">idShort : String</span></li>
+    <li><span class="f2">entityType : EntityType</span></li>
+    <li><span class="f3">statements : SubmodelElement [*]</span></li>
+    <li><span class="f4">globalAssetId : Identifier [0..1]</span></li>
+    <li><span class="f5">specificAssetIds : SpecificAssetId [*]</span></li>
+  </ul></div>
+  <div class="arrow">→</div>
+  <div class="target">
+    <h5>Klassendiagramm</h5>
+    <pre>&lt;&lt;entity, <span class="f2">entityType="⟨typ⟩"</span>&gt;&gt; class <span class="f1">⟨Name⟩</span> {
+  <span class="f4">String globalAssetId;</span>                     // nur SelfManagedEntity
+  <span class="f5">Map&lt;String, String&gt; specificAssetIds;</span>  // falls angegeben
+  <span class="f3">⟨Member der statements⟩</span>
+}</pre>
+    <h5>Objektdiagramm</h5>
+    <pre><span class="f4">globalAssetId = "⟨id⟩";</span>  <span class="f5">specificAssetIds = ["⟨name⟩" -&gt; "⟨wert⟩"];</span></pre>
+  </div>
+</div>
+<ul class="rules">
+  <li>Entities mit derselben semanticId werden eine Klasse; rekursive Stücklisten ergeben eine
+    Selbstkomposition (siehe HSEBoM in den Tests T4 und T34).</li>
+  <li>Relationen mit Platzhalter-Enden innerhalb einer Entity werden aus dem Entity-Baum abgeleitet
+    (siehe 3.10).</li>
+</ul>
+<div class="stack">
+  <details open><summary>Eingabe</summary>{{json:k3-entity}}</details>
+  <div class="pair"><div><h5>Klassendiagramm</h5>{{cd:k3-entity}}</div><div>{{cdsvg:k3-entity}}</div></div>
+  <div class="pair"><div><h5>Objektdiagramm</h5>{{od:k3-entity}}</div><div>{{odsvg:k3-entity}}</div></div>
+</div>
+
+<!-- 3.9 ReferenceElement -->
+<h3 id="k3-reference">3.9 ReferenceElement</h3>
+<p>Ein Verweis auf ein anderes Element. Zeigt er als ModelReference auf ein Element mit eigener Klasse,
+wird er eine gerichtete Assoziation; sonst bleibt der Verweis als Text erhalten.</p>
+<div class="schema">
+  <div class="meta"><div class="head"><small>«metaclass»</small>ReferenceElement</div><ul>
+    <li><span class="f1">idShort : String</span></li>
+    <li><span class="f2">value : Reference [0..1]</span></li>
+    <li><span class="f5">qualifiers : Qualifier [*]</span></li>
+  </ul></div>
+  <div class="arrow">→</div>
+  <div class="target">
+    <h5>Klassendiagramm: ModelReference auf eine Klasse</h5>
+    <pre>association [*] ⟨Besitzer⟩ -&gt; (<span class="f1">⟨name⟩</span>) <span class="f2">⟨Zielklasse⟩</span> [<span class="f5">⟨m⟩</span>];</pre>
+    <h5>Klassendiagramm: externer oder nicht auflösbarer Verweis</h5>
+    <pre>&lt;&lt;reference&gt;&gt; String <span class="f1">⟨name⟩</span>;</pre>
+    <h5>Objektdiagramm</h5>
+    <pre>link ⟨besitzer⟩ -&gt; (<span class="f1">⟨name⟩</span>) <span class="f2">⟨zielobjekt⟩</span>;   bzw.   <span class="f1">⟨name⟩</span> = "<span class="f2">⟨verweis⟩</span>";</pre>
+  </div>
+</div>
+<ul class="rules">
+  <li>Referenzen werden nach allen Klassen aufgelöst, damit auch Verweise nach vorn oder in andere Dateien
+    gelingen.</li>
+</ul>
+<div class="stack">
+  <details open><summary>Eingabe</summary>{{json:k3-reference}}</details>
+  <div class="pair"><div><h5>Klassendiagramm</h5>{{cd:k3-reference}}</div><div>{{cdsvg:k3-reference}}</div></div>
+  <div class="pair"><div><h5>Objektdiagramm</h5>{{od:k3-reference}}</div><div>{{odsvg:k3-reference}}</div></div>
+</div>
+
+<!-- 3.10 RelationshipElement -->
+<h3 id="k3-relationship">3.10 RelationshipElement</h3>
+<p>Eine Relation verbindet zwei Elemente. Sind beide Enden Klassen, wird sie eine benannte Assoziation
+zwischen ihnen; der Besitzer der Relation spielt dabei keine Rolle.</p>
+<div class="schema">
+  <div class="meta"><div class="head"><small>«metaclass»</small>RelationshipElement</div><ul>
+    <li><span class="f1">idShort : String</span></li>
+    <li><span class="f2">first : Reference</span></li>
+    <li><span class="f3">second : Reference</span></li>
+    <li class="off">annotations : DataElement [*]</li>
+  </ul></div>
+  <div class="arrow">→</div>
+  <div class="target">
+    <h5>Klassendiagramm</h5>
+    <pre>association <span class="f1">⟨name⟩</span> [*] <span class="f2">⟨First⟩</span> -&gt; (<span class="f1">⟨name⟩</span>) <span class="f3">⟨Second⟩</span> [*];</pre>
+    <h5>Objektdiagramm</h5>
+    <pre>link <span class="f2">⟨first⟩</span> -&gt; (<span class="f1">⟨name⟩</span>) <span class="f3">⟨second⟩</span>;</pre>
+  </div>
+</div>
+<ul class="rules">
+  <li><strong>Platzhalter-Enden:</strong> Templates wie Hierarchical Structures/BoM lassen die Enden offen
+    (<code>…/SMT/General/IntentionallyEmpty</code>). Liegt die Relation in einer Entity, ist das erste Ende
+    die Entity, das zweite ihre einzige Kind-Entity-Klasse, sonst die Entity selbst. Solche Assoziationen
+    tragen <code>&lt;&lt;derivedEnds&gt;&gt;</code>.</li>
+  <li>Ist ein Ende nicht auflösbar, bleibt die Relation ein Kommentar mit Hinweis.</li>
+  <li>Assoziationsnamen sind im Diagramm eindeutig; ein vergebener Name wird mit der Quellklasse
+    qualifiziert (<code>entryNodeHasPart</code>).</li>
+  <li>Die Annotationen eines AnnotatedRelationshipElement werden bisher nur gemeldet.</li>
+</ul>
+<div class="stack">
+  <details open><summary>Eingabe</summary>{{json:k3-relationship}}</details>
+  <div class="pair"><div><h5>Klassendiagramm</h5>{{cd:k3-relationship}}</div><div>{{cdsvg:k3-relationship}}</div></div>
+  <div class="pair"><div><h5>Objektdiagramm</h5>{{od:k3-relationship}}</div><div>{{odsvg:k3-relationship}}</div></div>
+</div>
+
+<!-- 3.11 Operation -->
+<h3 id="k3-operation">3.11 Operation</h3>
+<p>Eine Operation wird eine Methode der umgebenden Klasse. Eingaben werden Parameter, die Ausgabe der
+Rückgabetyp.</p>
+<div class="schema">
+  <div class="meta"><div class="head"><small>«metaclass»</small>Operation</div><ul>
+    <li><span class="f1">idShort : String</span></li>
+    <li><span class="f2">inputVariable : OperationVariable [*]</span></li>
+    <li><span class="f3">outputVariable : OperationVariable [*]</span></li>
+    <li><span class="f4">inoutputVariable : OperationVariable [*]</span></li>
+  </ul></div>
+  <div class="arrow">→</div>
+  <div class="target">
+    <h5>Klassendiagramm</h5>
+    <pre><span class="f3">⟨Rückgabe⟩</span> <span class="f1">⟨name⟩</span>(<span class="f2">⟨Typ⟩ ⟨eingabe⟩</span>, <span class="f4">⟨Typ⟩ ⟨inout⟩</span>);</pre>
+    <h5>Objektdiagramm (Kommentar am Objekt)</h5>
+    <pre>// <span class="f1">⟨name⟩</span>(<span class="f2">⟨eingabe⟩ = ⟨wert⟩</span>) : <span class="f3">⟨ausgabe⟩ = ⟨wert⟩</span></pre>
+  </div>
+</div>
+<ul class="rules">
+  <li>Rückgabetyp: keine Ausgabe → <code>void</code>; eine Ausgabe → ihr Typ; mehrere Ausgaben oder
+    inoutput-Variablen → eine Ergebnisklasse <code>⟨Name⟩Result</code>.</li>
+  <li>Parametertypen folgen den Regeln der Attribute (Property, MultiLanguageProperty, Range als zwei
+    Parameter, Collections als eigene Klassen).</li>
+  <li>Ein Objektdiagramm zeigt Zustände, keine Aufrufe. Werte von Variablen stehen daher als Kommentar
+    am Objekt des Besitzers.</li>
+</ul>
+<div class="stack">
+  <details open><summary>Eingabe</summary>{{json:k3-operation}}</details>
+  <div class="pair"><div><h5>Klassendiagramm</h5>{{cd:k3-operation}}</div><div>{{cdsvg:k3-operation}}</div></div>
+  <div class="pair"><div><h5>Objektdiagramm</h5>{{od:k3-operation}}</div><div>{{odsvg:k3-operation}}</div></div>
+</div>
+
+<!-- 3.12 BasicEventElement -->
+<h3 id="k3-event">3.12 BasicEventElement</h3>
+<p>Ein Event meldet Änderungen an einem beobachteten Element. Es wird eine Klasse mit dem Zustand des
+Events zur Laufzeit, die mit einer Komposition am Besitzer hängt.</p>
+<div class="schema">
+  <div class="meta"><div class="head"><small>«metaclass»</small>BasicEventElement</div><ul>
+    <li><span class="f1">idShort : String</span></li>
+    <li><span class="f2">observed : Reference</span></li>
+    <li><span class="f3">direction : Direction</span></li>
+    <li><span class="f4">state : StateOfEvent</span></li>
+    <li><span class="f5">messageTopic, lastUpdate, min/maxInterval</span></li>
+    <li class="off">messageBroker : Reference [0..1]</li>
+  </ul></div>
+  <div class="arrow">→</div>
+  <div class="target">
+    <h5>Klassendiagramm</h5>
+    <pre>&lt;&lt;event, <span class="f3">direction="⟨d⟩"</span>, <span class="f4">state="⟨s⟩"</span>, <span class="f2">observed="⟨ref⟩"</span>&gt;&gt; class <span class="f1">⟨Name⟩</span> {
+  <span class="f2">String observed;</span>  <span class="f3">EventDirection direction;</span>  <span class="f4">EventState state;</span>
+  <span class="f5">Optional&lt;String&gt; messageTopic;  Optional&lt;Date&gt; lastUpdate; …</span>
+}</pre>
+    <h5>Objektdiagramm</h5>
+    <pre><span class="f1">⟨name⟩</span>:<span class="f1">⟨Name⟩</span> { <span class="f3">direction = EventDirection.OUTPUT;</span> <span class="f4">state = EventState.ON;</span> … };</pre>
+  </div>
+</div>
+<ul class="rules">
+  <li><code>EventDirection</code> und <code>EventState</code> sind gemeinsame Enums für alle Events.</li>
+  <li><code>messageBroker</code> wird bisher nicht übersetzt.</li>
+</ul>
+<div class="stack">
+  <details open><summary>Eingabe</summary>{{json:k3-event}}</details>
+  <div class="pair"><div><h5>Klassendiagramm</h5>{{cd:k3-event}}</div><div>{{cdsvg:k3-event}}</div></div>
+  <div class="pair"><div><h5>Objektdiagramm</h5>{{od:k3-event}}</div><div>{{odsvg:k3-event}}</div></div>
+</div>
+
+<!-- 3.13 Capability -->
+<h3 id="k3-capability">3.13 Capability</h3>
+<p>Eine Capability beschreibt eine Fähigkeit des Assets. Sie hat keinen Wert, wird aber eine eigene Klasse,
+damit Relationen auf sie (etwa von einem Skill) als Assoziationen auflösbar sind.</p>
+<div class="schema">
+  <div class="meta"><div class="head"><small>«metaclass»</small>Capability</div><ul>
+    <li><span class="f1">idShort : String</span></li>
+    <li><span class="f4">semanticId : Reference [0..1]</span></li>
+    <li><span class="f5">qualifiers : Qualifier [*]</span></li>
+  </ul></div>
+  <div class="arrow">→</div>
+  <div class="target">
+    <h5>Klassendiagramm</h5>
+    <pre>&lt;&lt;capability, <span class="f4">semanticId="⟨id⟩"</span>&gt;&gt; class <span class="f1">⟨Name⟩</span>;
+composition ⟨Besitzer⟩ -&gt; (<span class="f1">⟨name⟩</span>) <span class="f1">⟨Name⟩</span> [<span class="f5">⟨m⟩</span>];</pre>
+    <h5>Objektdiagramm</h5>
+    <pre><span class="f1">⟨name⟩</span>:<span class="f1">⟨Name⟩</span> {};   composition ⟨besitzer⟩ -&gt; (<span class="f1">⟨name⟩</span>) <span class="f1">⟨name⟩</span>;</pre>
+  </div>
+</div>
+<div class="stack">
+  <details open><summary>Eingabe</summary>{{json:k3-capability}}</details>
+  <div class="pair"><div><h5>Klassendiagramm</h5>{{cd:k3-capability}}</div><div>{{cdsvg:k3-capability}}</div></div>
+  <div class="pair"><div><h5>Objektdiagramm</h5>{{od:k3-capability}}</div><div>{{odsvg:k3-capability}}</div></div>
+</div>
+
+<!-- 3.14 AssetAdministrationShell -->
+<h3 id="k3-shell">3.14 AssetAdministrationShell</h3>
+<p>Die Verwaltungsschale selbst wird eine Klasse, die auf ihre Submodelle verweist. Die
+Asset-Informationen werden Stereotype (was die Art des Assets beschreibt) und Attribute (was je Asset
+verschieden ist).</p>
+<div class="schema">
+  <div class="meta"><div class="head"><small>«metaclass»</small>AssetAdministrationShell</div><ul>
+    <li><span class="f1">idShort : String</span></li>
+    <li><span class="f2">assetInformation.assetKind, assetType</span></li>
+    <li><span class="f3">assetInformation.globalAssetId, specificAssetIds, defaultThumbnail</span></li>
+    <li><span class="f4">submodels : Reference [*]</span></li>
+    <li class="off">derivedFrom : Reference [0..1]</li>
+  </ul></div>
+  <div class="arrow">→</div>
+  <div class="target">
+    <h5>Klassendiagramm</h5>
+    <pre>&lt;&lt;aas, <span class="f2">assetKind="⟨k⟩", assetType="⟨t⟩"</span>&gt;&gt; class <span class="f1">⟨Name⟩</span> {
+  <span class="f3">String globalAssetId;  Map&lt;String, String&gt; specificAssetIds;
+  &lt;&lt;file&gt;&gt; String defaultThumbnail;</span>
+}
+association [*] <span class="f1">⟨Name⟩</span> -&gt; (⟨submodel⟩) <span class="f4">⟨Submodel⟩</span> [1];</pre>
+    <h5>Objektdiagramm (nur mit Instanz-Submodellen)</h5>
+    <pre><span class="f1">⟨name⟩</span>:<span class="f1">⟨Name⟩</span> { <span class="f3">globalAssetId = "⟨id⟩";</span> };   link <span class="f1">⟨name⟩</span> -&gt; (⟨submodel⟩) <span class="f4">⟨submodel⟩</span>;</pre>
+  </div>
+</div>
+<ul class="rules">
+  <li>Attribute entstehen nur für Angaben, die die Shell macht.</li>
+  <li>Ein Verweis auf ein Submodel, das nicht in der Eingabe liegt, wird ein Kommentar mit Hinweis.</li>
+  <li><code>--no-shells</code> lässt Shells weg.</li>
+</ul>
+<div class="stack">
+  <details open><summary>Eingabe</summary>{{json:k3-shell}}</details>
+  <div class="pair"><div><h5>Klassendiagramm</h5>{{cd:k3-shell}}</div><div>{{cdsvg:k3-shell}}</div></div>
+  <div class="pair"><div><h5>Objektdiagramm</h5>{{od:k3-shell}}</div><div>{{odsvg:k3-shell}}</div></div>
+</div>
+
+<!-- 3.15 Qualifier -->
+<h3 id="k3-qualifier">3.15 Qualifier</h3>
+<p>Qualifier schränken Elemente ein. aas2cd wertet die Qualifier der IDTA-Templates aus: Kardinalität wird
+Multiplizität, Auswahllisten werden Enums, die übrigen Einschränkungen werden Stereotype.</p>
+<div class="schema">
+  <div class="meta"><div class="head"><small>«metaclass»</small>Qualifier</div><ul>
+    <li><span class="f1">type = SMT/Cardinality</span></li>
+    <li><span class="f2">type = SMT/FormChoices, SMT/AllowedValue</span></li>
+    <li><span class="f3">type = SMT/AllowedRange, RequiredLang, …</span></li>
+    <li><span class="f4">value : ValueDataType [0..1]</span></li>
+  </ul></div>
+  <div class="arrow">→</div>
+  <div class="target">
+    <h5>Klassendiagramm</h5>
+    <table style="margin:0 0 .75rem">
+      <tr><th>Qualifier</th><th>Ergebnis</th></tr>
+      <tr><td><span class="f1">SMT/Cardinality</span> = <span class="f4">One</span>, <span class="f4">ZeroToOne</span>, <span class="f4">ZeroToMany</span>, <span class="f4">OneToMany</span></td>
+          <td><code>T</code>, <code>Optional&lt;T&gt;</code>, <code>List&lt;T&gt;</code> bzw. <code>[1]</code>, <code>[0..1]</code>, <code>[*]</code>, <code>[1..*]</code></td></tr>
+      <tr><td><span class="f2">SMT/FormChoices</span> = <span class="f4">"Auto;Manual"</span>, <span class="f2">SMT/AllowedValue</span> = <span class="f4">^(good|bad)$</span></td>
+          <td><code>enum ⟨Name⟩ { AUTO, MANUAL; }</code> als Attributtyp</td></tr>
+      <tr><td><span class="f3">SMT/AllowedRange</span> = <span class="f4">[0, 100]</span> und weitere</td>
+          <td><code>&lt;&lt;allowedRange="[0, 100]"&gt;&gt; ⟨Typ⟩ ⟨name⟩;</code></td></tr>
+    </table>
+    <h5>Objektdiagramm</h5>
+    <pre>⟨name⟩ = <span class="f2">⟨Enum⟩.⟨WERT⟩</span>;</pre>
+  </div>
+</div>
+<ul class="rules">
+  <li>Enum-Werte kommen aus der IEC-61360-Werteliste, sonst aus <code>FormChoices</code>, sonst aus einem
+    <code>SMT/AllowedValue</code>, der nur Alternativen aufzählt. Konstanten werden in
+    <code>UPPER_SNAKE_CASE</code> gesetzt; der Originalwert steht als Kommentar am Enum.</li>
+  <li>Weitere Stereotype: <code>allowedValue</code>, <code>allowedRange</code>, <code>requiredLang</code>,
+    <code>defaultValue</code>, <code>initialValue</code>, <code>eitherOr</code>, <code>accessMode</code>.</li>
+  <li>Editorhinweise wie <code>SMT/ExampleValue</code> oder <code>EditIdShort</code> werden ignoriert.</li>
+</ul>
+<div class="stack">
+  <details open><summary>Eingabe</summary>{{json:k3-qualifier}}</details>
+  <div class="pair"><div><h5>Klassendiagramm</h5>{{cd:k3-qualifier}}</div><div>{{cdsvg:k3-qualifier}}</div></div>
+  <div class="pair"><div><h5>Objektdiagramm</h5>{{od:k3-qualifier}}</div><div>{{odsvg:k3-qualifier}}</div></div>
+</div>
+
+<!-- 3.16 ConceptDescription -->
+<h3 id="k3-conceptdescription">3.16 ConceptDescription (IEC 61360)</h3>
+<p>Eine Concept Description erklärt die Bedeutung einer semanticId. Sie wird kein eigenes Modellelement;
+ihre IEC-61360-Angaben ergänzen das Attribut, dessen semanticId auf sie zeigt.</p>
+<div class="schema">
+  <div class="meta"><div class="head"><small>«DataSpecificationIec61360»</small>ConceptDescription</div><ul>
+    <li><span class="f1">definition : LangString [*]</span></li>
+    <li><span class="f2">unit, unitId, dataType, valueFormat</span></li>
+    <li><span class="f3">preferredName, shortName, symbol, levelType</span></li>
+    <li><span class="f4">valueList : ValueReferencePair [*]</span></li>
+    <li><span class="f5">idShort</span></li>
+  </ul></div>
+  <div class="arrow">→</div>
+  <div class="target">
+    <h5>Klassendiagramm</h5>
+    <pre><span class="f1">// ⟨definition⟩</span>
+&lt;&lt;semanticId="⟨id⟩", <span class="f2">unit="⟨u⟩", dataType="⟨t⟩"</span>, <span class="f3">preferredName="⟨n⟩", symbol="⟨s⟩"</span>&gt;&gt; ⟨Typ⟩ ⟨name⟩;
+<span class="f4">enum ⟨Name⟩ { ⟨WERTE⟩ }</span>
+<span class="f5">⟨Name der Listenelement-Klasse⟩</span></pre>
+  </div>
+</div>
+<ul class="rules">
+  <li>Eingebettete Data Specifications am Element haben Vorrang vor der Concept Description.</li>
+  <li>Texte in der bevorzugten Sprache: Englisch, sonst Deutsch, sonst die erste.</li>
+  <li>Eine Definition, die der description gleicht, wird nicht wiederholt.</li>
+  <li><code>--no-documentation</code> lässt Kommentare und IEC-61360-Stereotype weg.</li>
+</ul>
+<div class="stack">
+  <details open><summary>Eingabe</summary>{{json:k3-conceptdescription}}</details>
+  <div class="pair"><div><h5>Klassendiagramm</h5>{{cd:k3-conceptdescription}}</div><div>{{cdsvg:k3-conceptdescription}}</div></div>
+  <div class="pair"><div><h5>Objektdiagramm</h5>{{od:k3-conceptdescription}}</div><div>{{odsvg:k3-conceptdescription}}</div></div>
+</div>
+
+<p style="margin-top:4rem;color:var(--muted);font-size:13px">Erzeugt mit aas2cd. Quelle:
+<code>docs/handbuch/vorlage.html</code>, Beispiele in <code>docs/handbuch/beispiele/</code> und
+<code>src/test/resources/</code>. Neu erzeugen: <code>mvn package</code>, dann
+<code>python3 docs/handbuch/build.py</code>.</p>
+</main>
+<script>
+document.querySelectorAll("figure.diagram").forEach(function (f) {
+  f.addEventListener("click", function () { f.classList.toggle("zoom"); });
+});
+</script>
+</body>
+</html>

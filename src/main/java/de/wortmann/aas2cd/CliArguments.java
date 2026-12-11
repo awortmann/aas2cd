@@ -32,9 +32,11 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
    * @param detail level of detail of the PlantUML and SVG diagrams
    * @param od object diagram file, {@code null} for the default next to {@code cd}
    * @param objectDiagram whether to write an object diagram if there are instance values
+   * @param odPlantUml PlantUML output file of the object diagram, {@code null} for none
+   * @param odSvg SVG output file of the object diagram, {@code null} for none
    */
   record Outputs(Path cd, Path plantUml, Path svg, PlantUmlPrinter.Detail detail, Path od,
-      boolean objectDiagram) {}
+      boolean objectDiagram, Path odPlantUml, Path odSvg) {}
 
   /** The command line cannot be run: help was requested or the arguments are wrong. */
   static final class UsageException extends Exception {
@@ -66,6 +68,8 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
     private Path plantUml;
     private Path svg;
     private Path od;
+    private Path odPlantUml;
+    private Path odSvg;
     private boolean objectDiagram = true;
     private PlantUmlPrinter.Detail detail = PlantUmlPrinter.Detail.COMPACT;
     private String name;
@@ -96,16 +100,18 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
       "--plantuml-detail", b -> { b.detail = PlantUmlPrinter.Detail.DETAILED; });
 
   /** Options with a value and their effect. */
-  private static final Map<String, BiConsumer<Builder, String>> VALUED = Map.of(
-      "-o", (b, v) -> { b.output = Path.of(v); },
-      "--output", (b, v) -> { b.output = Path.of(v); },
-      "--plantuml", (b, v) -> { b.plantUml = Path.of(v); },
-      "--svg", (b, v) -> { b.svg = Path.of(v); },
-      "--od", (b, v) -> { b.od = Path.of(v); },
-      "-n", (b, v) -> { b.name = v; },
-      "--name", (b, v) -> { b.name = v; },
-      "-p", (b, v) -> { b.packageName = v; },
-      "--package", (b, v) -> { b.packageName = v; });
+  private static final Map<String, BiConsumer<Builder, String>> VALUED = Map.ofEntries(
+      Map.entry("-o", (b, v) -> { b.output = Path.of(v); }),
+      Map.entry("--output", (b, v) -> { b.output = Path.of(v); }),
+      Map.entry("--plantuml", (b, v) -> { b.plantUml = Path.of(v); }),
+      Map.entry("--svg", (b, v) -> { b.svg = Path.of(v); }),
+      Map.entry("--od", (b, v) -> { b.od = Path.of(v); }),
+      Map.entry("--od-plantuml", (b, v) -> { b.odPlantUml = Path.of(v); }),
+      Map.entry("--od-svg", (b, v) -> { b.odSvg = Path.of(v); }),
+      Map.entry("-n", (b, v) -> { b.name = v; }),
+      Map.entry("--name", (b, v) -> { b.name = v; }),
+      Map.entry("-p", (b, v) -> { b.packageName = v; }),
+      Map.entry("--package", (b, v) -> { b.packageName = v; }));
 
   /**
    * Parses the command line.
@@ -140,7 +146,8 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
       throw new UsageException("No input file", Aas2CdCli.USAGE_ERROR);
     }
     return new CliArguments(List.copyOf(b.inputs),
-        new Outputs(b.output, b.plantUml, b.svg, b.detail, b.od, b.objectDiagram), b.name,
+        new Outputs(b.output, b.plantUml, b.svg, b.detail, b.od, b.objectDiagram,
+            b.odPlantUml, b.odSvg), b.name,
         b.packageName,
         new AasToCdTranslator.Options(b.shells, b.semanticIds, b.merge, b.documentation,
             b.mergeInstances),

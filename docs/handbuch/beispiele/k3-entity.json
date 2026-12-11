@@ -1,0 +1,45 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:plant",
+      "idShort": "Plant",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "Entity",
+          "idShort": "Motor",
+          "entityType": "SelfManagedEntity",
+          "globalAssetId": "urn:example:asset:motor-1",
+          "specificAssetIds": [
+            {
+              "name": "serialNumber",
+              "value": "SN-1"
+            }
+          ],
+          "statements": [
+            {
+              "modelType": "Property",
+              "idShort": "Power",
+              "valueType": "xs:double",
+              "value": "7.5"
+            }
+          ]
+        },
+        {
+          "modelType": "Entity",
+          "idShort": "Gearbox",
+          "entityType": "CoManagedEntity",
+          "statements": [
+            {
+              "modelType": "Property",
+              "idShort": "Ratio",
+              "valueType": "xs:double",
+              "value": "3.5"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

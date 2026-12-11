@@ -1,0 +1,54 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:machine",
+      "idShort": "Machine",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "SubmodelElementCollection",
+          "idShort": "Spindle",
+          "value": [
+            {
+              "modelType": "Property",
+              "idShort": "Speed",
+              "valueType": "xs:int",
+              "value": "8000"
+            }
+          ]
+        },
+        {
+          "modelType": "ReferenceElement",
+          "idShort": "ActiveUnit",
+          "value": {
+            "type": "ModelReference",
+            "keys": [
+              {
+                "type": "Submodel",
+                "value": "urn:example:sm:machine"
+              },
+              {
+                "type": "SubmodelElementCollection",
+                "value": "Spindle"
+              }
+            ]
+          }
+        },
+        {
+          "modelType": "ReferenceElement",
+          "idShort": "Datasheet",
+          "value": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://example.com/datasheet.pdf"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

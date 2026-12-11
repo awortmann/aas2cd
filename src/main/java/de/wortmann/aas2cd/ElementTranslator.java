@@ -310,16 +310,16 @@ final class ElementTranslator {
   }
 
   /**
-   * Entity type, global and specific asset ids of self-managed entities (specific asset ids also
-   * where an entity states them), and the statements.
+   * Entity type, the global asset id of self-managed entities, specific asset ids where an
+   * entity states them, and the statements.
    */
   private void entityMembers(CdClass c, int occ, JsonNode e, String path) {
     String entityType = text(e, "entityType").orElse("CoManagedEntity");
     c.addStereotype(Stereotype.of("entityType", entityType));
     if ("SelfManagedEntity".equals(entityType)) {
       ctx.attribute(c, occ, null, "globalAssetId", "String", Card.ONE);
-      ctx.attribute(c, occ, null, "specificAssetIds", SPECIFIC_ASSET_IDS, Card.ONE);
-    } else if (!e.path("specificAssetIds").isEmpty()) {
+    }
+    if (!e.path("specificAssetIds").isEmpty()) {
       ctx.attribute(c, occ, null, "specificAssetIds", SPECIFIC_ASSET_IDS, Card.ONE);
     }
     members(c, occ, e.path("statements"), path);

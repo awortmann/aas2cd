@@ -1,0 +1,37 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:capabilities",
+      "idShort": "Capabilities",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "SubmodelElementCollection",
+          "idShort": "Drilling",
+          "value": [
+            {
+              "modelType": "Capability",
+              "idShort": "DrillingCapability",
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "urn:example:cap:Drilling"
+                  }
+                ]
+              }
+            },
+            {
+              "modelType": "Property",
+              "idShort": "MaxDepth",
+              "valueType": "xs:double",
+              "value": "120"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

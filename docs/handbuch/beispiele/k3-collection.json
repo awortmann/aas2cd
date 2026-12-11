@@ -1,0 +1,30 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:machine",
+      "idShort": "Machine",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "SubmodelElementCollection",
+          "idShort": "Spindle",
+          "value": [
+            {
+              "modelType": "Property",
+              "idShort": "Speed",
+              "valueType": "xs:int",
+              "value": "8000"
+            },
+            {
+              "modelType": "Property",
+              "idShort": "Power",
+              "valueType": "xs:double",
+              "value": "11.0"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

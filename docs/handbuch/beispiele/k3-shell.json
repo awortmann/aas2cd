@@ -1,0 +1,41 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:nameplate",
+      "idShort": "Nameplate",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "ManufacturerName",
+          "valueType": "xs:string",
+          "value": "ACME"
+        }
+      ]
+    }
+  ],
+  "assetAdministrationShells": [
+    {
+      "modelType": "AssetAdministrationShell",
+      "id": "urn:example:aas:pump",
+      "idShort": "PumpAAS",
+      "assetInformation": {
+        "assetKind": "Instance",
+        "globalAssetId": "urn:example:asset:pump-1",
+        "assetType": "urn:example:type:pump"
+      },
+      "submodels": [
+        {
+          "type": "ModelReference",
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "urn:example:sm:nameplate"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

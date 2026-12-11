@@ -1,0 +1,19 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:axis",
+      "idShort": "Axis",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "Range",
+          "idShort": "Travel",
+          "valueType": "xs:double",
+          "min": "0",
+          "max": "500"
+        }
+      ]
+    }
+  ]
+}

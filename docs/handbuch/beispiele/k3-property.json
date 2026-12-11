@@ -1,0 +1,59 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:drill",
+      "idShort": "Drill",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "MaxSpeed",
+          "valueType": "xs:int",
+          "value": "1200",
+          "qualifiers": [
+            {
+              "type": "SMT/Cardinality",
+              "valueType": "xs:string",
+              "value": "One"
+            }
+          ]
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Coolant",
+          "valueType": "xs:boolean",
+          "value": "true",
+          "qualifiers": [
+            {
+              "type": "SMT/Cardinality",
+              "valueType": "xs:string",
+              "value": "ZeroToOne"
+            }
+          ]
+        },
+        {
+          "modelType": "Property",
+          "idShort": "CycleTime",
+          "valueType": "xs:duration",
+          "value": "PT2M"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Torque",
+          "valueType": "xs:double",
+          "value": "35.5",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:cd:Torque"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

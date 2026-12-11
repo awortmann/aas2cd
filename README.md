@@ -11,6 +11,20 @@ MontiCores Java-Generatoren weiterverarbeiten.
 Die Übersetzung abstrahiert von Werten zu Typen. Sie beschreibt die Struktur der Submodelle,
 die konkreten Property-Werte fallen weg.
 
+## Handbuch
+
+[docs/handbuch/index.html](docs/handbuch/index.html) erklärt die Funktionsweise, zeigt die Übersetzung
+an einem kleinen (Fräsmaschine) und einem umfangreichen Beispiel (Digital Nameplate 4.0) und
+beschreibt für jedes wichtige Metamodell-Element schematisch, wie es übersetzt wird, jeweils mit
+Klassen- und Objektdiagramm als Text und Grafik. Die Datei ist eigenständig und offline lesbar. Alle
+Ausgaben darin sind echte Ergebnisse von aas2cd; nach Änderungen am Werkzeug neu erzeugen mit:
+
+```bash
+mvn package
+python3 docs/handbuch/make_examples.py   # nur nach Änderung der Beispiele für Kapitel 3
+python3 docs/handbuch/build.py
+```
+
 ## Bauen und benutzen
 
 **Ohne eigenen Build:** Das ausführbare Jar jeder Version liegt unter
@@ -67,6 +81,8 @@ gleicher semanticId werden dabei zu einer Klasse zusammengeführt.
 | `--no-documentation` | keine Dokumentation: weder Beschreibungen und Definitionen als Kommentar noch displayName- und IEC-61360-Stereotype (früherer Name `--no-concept-descriptions` gilt weiter) |
 | `--od <file>` | Objektdiagramm mit den Instanzwerten nach `<file>` schreiben (Standard: neben `-o`, siehe [Objektdiagramme](#objektdiagramme)) |
 | `--no-od` | nie ein Objektdiagramm schreiben |
+| `--od-plantuml <file>` | Objektdiagramm zusätzlich als PlantUML schreiben |
+| `--od-svg <file>` | Objektdiagramm zusätzlich als SVG rendern |
 | `--no-validate` | MontiCore-Validierung überspringen |
 | `-V, --version` | Version ausgeben (z. B. `aas2cd 0.1.0`) |
 | `-h, --help` | Hilfe ausgeben |
@@ -89,7 +105,7 @@ auf stderr.
 | AssetAdministrationShell | `<<aas, assetKind="…", assetType="…">> class`, Assoziation `[*] Shell -> (submodel) Submodel [1]`; aus den Asset-Informationen, soweit angegeben, die Attribute `String globalAssetId`, `Map<String, String> specificAssetIds` (Name → Wert) und `<<file, contentType="…">> String defaultThumbnail` |
 | Submodel | `<<submodel>> class` |
 | SubmodelElementCollection | `<<collection>> class` + `composition Parent -> (idShort) Child [m]` |
-| Entity | `<<entity, entityType="…">> class`; `statements` werden Member; SelfManagedEntity erhält `String globalAssetId` und `Map<String, String> specificAssetIds`, andere Entities letzteres, wenn sie specificAssetIds angeben |
+| Entity | `<<entity, entityType="…">> class`; `statements` werden Member; SelfManagedEntity erhält `String globalAssetId`; jede Entity, die specificAssetIds angibt, `Map<String, String> specificAssetIds` |
 | Capability | `<<capability>> class` + `composition Parent -> (idShort) Capability [m]`; damit sind Relationen auf Capabilities auflösbar |
 | SubmodelElementList von SMC/Entity | eine Klasse für alle Listenelemente, `composition … [*]` bzw. `[1..*]`, `{ordered}` falls `orderRelevant` |
 | SubmodelElementList von Property/MLP/File/Blob | Attribut `List<T>` |
@@ -343,6 +359,13 @@ Fassung dient der Ansicht; maßgeblich bleibt der CD4Code-Text.
 | kompakt (Standard) | Klassen, Enums, Attribute, Methoden, Assoziationen mit Multiplizitäten und Rollen; nur Stereotype ohne Wert (`<<submodel>>`) |
 | ausführlich (`--plantuml-detail`) | zusätzlich Einheiten als `[mm]`, kurze Stereotyp-Werte als `{allowedRange=[0, 100]}` bzw. `<<entityType: SelfManagedEntity>>`, Dokumentation und Kommentare von Klassen und Enums als Notiz, Originalwerte der Enum-Konstanten (`VERY_HIGH (Very high)`), Übersetzungshinweise als Legende |
 
+Objektdiagramme gibt es mit `--od-plantuml <file>` und `--od-svg <file>` ebenso grafisch:
+Objekte mit unterstrichenem Namen und Typ und ihren Werten, Kompositionen und Links mit Rolle,
+mehrsprachige Werte inline, benannte Objekte in Listen als eigene Kästen mit gestricheltem Pfeil.
+Kompakt werden Werte über 60 Zeichen gekürzt; ausführlich (`--plantuml-detail`) erscheinen alle
+Werte, Kommentare der Objekte (Operationswerte, valueIds) als Notiz und die Übersetzungshinweise
+als Legende.
+
 semanticIds und Unit-IDs erscheinen in keiner Stufe, weil lange IRIs und IRDIs das Layout
 sprengen; Stereotyp-Werte über 40 Zeichen werden ebenfalls weggelassen. Die Dokumentation von
 Attributen steht nur im CD4Code-Text.
@@ -381,6 +404,7 @@ Packages: `de.wortmann.aas2cd` (Übersetzung) und `de.wortmann.aas2cd.model` (Zw
 | `OperationValues` | Variablenwerte von Operationen als Kommentar am Objekt |
 | `OdConformance` | prüft das Objektdiagramm gegen die Klassen (Attribute, Pflichtwerte, Schachtelung von Listen, Links, Multiplizitäten) |
 | `OdPrinter` | gibt das Objektdiagramm als OD4Development aus |
+| `OdPlantUmlPrinter` | gibt das Objektdiagramm als PlantUML aus (für `--od-plantuml` und `--od-svg`) |
 | `OdValidator` | prüft das Objektdiagramm mit MontiCore (Parser, Symboltabelle, CoCos) |
 | `model.OdModel` | Zwischenmodell des Objektdiagramms |
 | `ConceptDescriptions` | Index der Concept Descriptions und ihrer IEC-61360-Angaben |
@@ -457,8 +481,8 @@ Ohne `-Drevision` baut Maven die Version aus der `pom.xml` (`<revision>`), z. B.
 
 ## Tests
 
-`mvn test` führt 35 Ende-zu-Ende-Testfälle (T1 bis T35) und 15 Unit-Tests (U1 bis U15) aus,
-zusammen 257 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
+`mvn test` führt 36 Ende-zu-Ende-Testfälle (T1 bis T36) und 16 Unit-Tests (U1 bis U16) aus,
+zusammen 262 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
 IDTA-Submodel-Templates als JSON, XML und AASX (Digital Nameplate 3.0.3 und 4.0, Contact
 Information 1.0.4, Hierarchical Structures/BoM 1.1.2, Time Series Data 1.1.3 mit Operationen)
 und mit selbst erstellten Modellen für die übrigen Regeln. Alle Ergebnisse werden mit MontiCore

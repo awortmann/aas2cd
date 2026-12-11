@@ -24,9 +24,18 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
   - `valueId`: in Templates als Stereotyp, im Objektdiagramm als Kommentar am Objekt;
   - Asset-Informationen der Shell: `assetType` als Stereotyp, `globalAssetId`,
     `specificAssetIds` und `defaultThumbnail` als Attribute, mit Werten im Objektdiagramm;
-  - `specificAssetIds` von Entities als Attribut, mit Werten im Objektdiagramm;
+  - `specificAssetIds` von Entities, die welche angeben, als Attribut, mit Werten im
+    Objektdiagramm;
   - `SMT/AllowedValue`, dessen regulärer Ausdruck nur Alternativen aufzählt
     (`^(good|bad)$`), wird ein Enum.
+
+- Objektdiagramme auch grafisch: `--od-plantuml <file>` schreibt PlantUML, `--od-svg <file>`
+  rendert SVG; `--plantuml-detail` zeigt zusätzlich Kommentare als Notizen und die
+  Übersetzungshinweise als Legende.
+
+- Handbuch `docs/handbuch/index.html`: Funktionsweise, zwei Beispiele und die Übersetzung jedes
+  wichtigen Metamodell-Elements, erzeugt aus echten Ausgaben von aas2cd
+  (`docs/handbuch/build.py`).
 
 ### Behoben
 

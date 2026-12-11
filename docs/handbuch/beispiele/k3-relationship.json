@@ -1,0 +1,68 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:machine",
+      "idShort": "Machine",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "Entity",
+          "idShort": "Controller",
+          "entityType": "CoManagedEntity",
+          "statements": [
+            {
+              "modelType": "Property",
+              "idShort": "Firmware",
+              "valueType": "xs:string",
+              "value": "2.1"
+            }
+          ]
+        },
+        {
+          "modelType": "Entity",
+          "idShort": "Spindle",
+          "entityType": "CoManagedEntity",
+          "statements": [
+            {
+              "modelType": "Property",
+              "idShort": "Speed",
+              "valueType": "xs:int",
+              "value": "8000"
+            }
+          ]
+        },
+        {
+          "modelType": "RelationshipElement",
+          "idShort": "Controls",
+          "first": {
+            "type": "ModelReference",
+            "keys": [
+              {
+                "type": "Submodel",
+                "value": "urn:example:sm:machine"
+              },
+              {
+                "type": "Entity",
+                "value": "Controller"
+              }
+            ]
+          },
+          "second": {
+            "type": "ModelReference",
+            "keys": [
+              {
+                "type": "Submodel",
+                "value": "urn:example:sm:machine"
+              },
+              {
+                "type": "Entity",
+                "value": "Spindle"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
