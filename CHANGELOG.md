@@ -9,6 +9,16 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
 
 ### Hinzugefügt
 
+- Klassen- und Objektdiagramm auch als PDF: `--pdf <file>` und `--od-pdf <file>`, mit
+  `--plantuml-detail` ausführlich; `--no-od` unterdrückt `--od-pdf`. Für andere Programme rendert
+  die neue öffentliche Klasse `DiagramRenderer` (`render(String plantUml, Format format)`,
+  `Format.SVG` oder `Format.PDF`) mit demselben Sicherheitsprofil `SANDBOX`;
+  `SvgRenderer.render(String)` bleibt unverändert. Das PDF ist deterministisch und enthält Text
+  als Text. Hinweise melden Seiten über 14 400 pt, die manche Betrachter nicht anzeigen, und
+  Zeichen außerhalb von WinAnsi, die die Standardschriften des PDF nicht zeigen.
+- `NOTICE` mit den Lizenzhinweisen für OpenPDF (MPL 2.0), das `plantuml-mit` für die
+  PDF-Ausgabe enthält; im Jar unter `META-INF/aas2cd/`.
+
 - Jedes Release baut das Handbuch mit seinem Jar und hängt es als
   `aas2cd-<version>-handbuch.html` samt Prüfsumme an. Die Web-App veröffentlicht es unter
   <https://awortmann.github.io/aas2cd-web/handbuch/>.

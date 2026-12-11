@@ -1,0 +1,19 @@
+aas2cd
+Copyright (c) 2026 Andreas Wortmann
+Licensed under the MIT License (see LICENSE).
+
+The executable jar (aas2cd-<version>.jar) bundles third-party software under its own licenses.
+Among it:
+
+PlantUML, MIT edition (net.sourceforge.plantuml:plantuml-mit)
+  License: MIT, https://plantuml.com/download
+  Source: https://github.com/plantuml/plantuml
+
+OpenPDF (package org.openpdf, contained in plantuml-mit for PDF output)
+  License: Mozilla Public License 2.0 (https://www.mozilla.org/MPL/2.0/), used under the MPL 2.0
+  of its dual license MPL 2.0 / LGPL 2.1
+  Source code: https://github.com/LibrePDF/OpenPDF
+
+The other dependencies (MontiCore, Eclipse AAS4J, Jackson, SLF4J, Log4j API) and their
+licenses are listed in pom.xml; their license files are contained in the jar where the
+libraries ship them.

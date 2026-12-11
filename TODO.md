@@ -46,6 +46,10 @@ der [README](README.md), die Abdeckung der Tests in
   einer Verwaltungsschale ein Java-Datenmodell samt Methodenrümpfen für die Operationen
   erzeugt.
 - [ ] **Gradle-/Maven-Plugin** für den Einsatz in MontiCore-Generatorketten.
+- [ ] **PDF mit eingebetteter Unicode-Schrift.** PlantUML schreibt nur die Standardschriften mit
+  WinAnsi-Kodierung; Griechisch, mathematische Zeichen und CJK fehlen im PDF. Möglich wäre SVG →
+  PDF über eine eigene Bibliothek (Apache Batik/FOP oder PDFBox) mit eingebetteter Schrift wie
+  Noto Sans (mehrere MB, CJK deutlich mehr). Damit ließen sich auch große Seiten verkleinern.
 
 ## 5. Qualität und Betrieb
 

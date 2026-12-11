@@ -74,9 +74,10 @@ gleicher semanticId werden dabei zu einer Klasse zusammengeführt.
 | Option | Wirkung |
 |---|---|
 | `-o, --output <file>` | Ausgabedatei für CD4Code (Standard: stdout) |
-| `--plantuml <file>` | zusätzlich das Diagramm als PlantUML schreiben (siehe [PlantUML und SVG](#plantuml-und-svg)) |
+| `--plantuml <file>` | zusätzlich das Diagramm als PlantUML schreiben (siehe [PlantUML, SVG und PDF](#plantuml-svg-und-pdf)) |
 | `--svg <file>` | zusätzlich das Diagramm als SVG rendern |
-| `--plantuml-detail` | PlantUML und SVG mit Einheiten, kurzen Stereotyp-Werten, Notizen und Übersetzungshinweisen |
+| `--pdf <file>` | zusätzlich das Diagramm als PDF rendern |
+| `--plantuml-detail` | PlantUML, SVG und PDF mit Einheiten, kurzen Stereotyp-Werten, Notizen und Übersetzungshinweisen |
 | `-n, --name <name>` | Name des Klassendiagramms (Standard: Name der ersten Eingabedatei) |
 | `-p, --package <pkg>` | `package`-Deklaration |
 | `--no-shells` | keine Klassen für die Verwaltungsschalen selbst |
@@ -88,6 +89,7 @@ gleicher semanticId werden dabei zu einer Klasse zusammengeführt.
 | `--no-od` | nie ein Objektdiagramm schreiben |
 | `--od-plantuml <file>` | Objektdiagramm zusätzlich als PlantUML schreiben |
 | `--od-svg <file>` | Objektdiagramm zusätzlich als SVG rendern |
+| `--od-pdf <file>` | Objektdiagramm zusätzlich als PDF rendern; `--no-od` unterdrückt es |
 | `--no-validate` | MontiCore-Validierung überspringen |
 | `-V, --version` | Version ausgeben (z. B. `aas2cd 0.2.0`) |
 | `-h, --help` | Hilfe ausgeben |
@@ -359,27 +361,58 @@ Leerzeichen in den Klammern.
 Ein ungültiges Objektdiagramm (MontiCore-Fehler) führt zu Exit-Code 1. od 7.9.0 verlangt eine
 `package`-Deklaration; aas2cd schreibt `package instances;` bzw. das Package des
 Klassendiagramms. Die GPL-Ausgabe von PlantUML, die `od` mitbringt, ist ausgeschlossen
-(aas2cd nutzt `plantuml-mit`).
+(aas2cd nutzt `plantuml-mit`). Für die PDF-Ausgabe enthält `plantuml-mit` Klassen von
+[OpenPDF](https://github.com/LibrePDF/OpenPDF) (Paket `org.openpdf`), die mit dem Jar von aas2cd
+weitergegeben werden. OpenPDF steht wahlweise unter MPL 2.0 oder LGPL 2.1; aas2cd nutzt es unter
+MPL 2.0. Die MPL erlaubt, die Klassen in ein größeres Werk unter anderer Lizenz (hier MIT)
+aufzunehmen, verlangt aber, dass Empfänger erfahren, wo es den Quelltext gibt, und dass die
+Lizenzhinweise erhalten bleiben (MPL 2.0, Abschnitte 3.2 bis 3.4). Weil `plantuml-mit` selbst
+keinen Hinweis auf OpenPDF mitbringt, legt aas2cd ihn als [NOTICE](NOTICE) bei; das Jar enthält
+ihn mit der Lizenz unter `META-INF/aas2cd/`. Das ist eine Einschätzung nach dem Lizenztext,
+keine Rechtsberatung.
 
-## PlantUML und SVG
+## PlantUML, SVG und PDF
 
 `--plantuml <file>` schreibt das Diagramm zusätzlich als PlantUML-Text, `--svg <file>` rendert
-es direkt als SVG. Für SVG nutzt aas2cd die PlantUML-Bibliothek (MIT-Ausgabe) mit ihrer
-eingebauten Layout-Engine Smetana, damit kein Graphviz installiert sein muss. Die grafische
-Fassung dient der Ansicht; maßgeblich bleibt der CD4Code-Text.
+es direkt als SVG, `--pdf <file>` als PDF. Dafür nutzt aas2cd die PlantUML-Bibliothek
+(MIT-Ausgabe) mit ihrer eingebauten Layout-Engine Smetana, damit kein Graphviz installiert sein
+muss. Die grafische Fassung dient der Ansicht; maßgeblich bleibt der CD4Code-Text. Andere
+Programme rendern über `DiagramRenderer.render(String plantUml, Format format)` mit
+`Format.SVG` oder `Format.PDF`; `SvgRenderer.render(String)` ist die Kurzform für SVG.
 
-PlantUML läuft dabei mit dem Sicherheitsprofil `SANDBOX`: Befehle wie `!include`,
-`!includeurl`, `<img:…>` oder `%getenv` lesen weder Dateien noch URLs noch Umgebungsvariablen.
-Das macht `SvgRenderer.render(String)` auch für PlantUML-Text aus fremder Quelle sicher, etwa in
-einem Webdienst. Das Profil gilt für die ganze JVM; wurde PlantUML vorher mit einem anderen
+PlantUML läuft dabei für alle Formate mit dem Sicherheitsprofil `SANDBOX`: Befehle wie
+`!include`, `!includeurl`, `<img:…>` oder `%getenv` lesen weder Dateien noch URLs noch
+Umgebungsvariablen. Das macht das Rendern auch für PlantUML-Text aus fremder Quelle sicher, etwa
+in einem Webdienst. Das Profil gilt für die ganze JVM; wurde PlantUML vorher mit einem anderen
 Profil benutzt, bricht das Rendern mit einer Fehlermeldung ab.
+
+### PDF
+
+Das PDF (Version 2.0) enthält Vektorgrafik und echten, markierbaren Text. Es ist deterministisch:
+Dieselbe Eingabe ergibt dieselben Bytes (ohne Zeitstempel). Zwei Grenzen kommen von PlantUML:
+
+- **Seitengröße.** Die Seite ist so groß wie das Diagramm; PlantUML ignoriert beim PDF sowohl
+  `scale` als auch einen Skalierungsfaktor. Das Objektdiagramm des R.-STAHL-Beispiels mit 316
+  Objekten wird 92 611 × 2 452 pt groß. PDF selbst setzt keine Grenze, verbreitete Betrachter wie
+  Adobe Acrobat zeigen aber höchstens 200 × 200 Zoll (14 400 pt). Poppler (`pdftotext`,
+  `pdftoppm`) und Ghostscript stellen die große Seite dar; Acrobat und die Vorschau von macOS
+  sind nicht geprüft. aas2cd schreibt das PDF trotzdem und meldet `note: <datei>: PDF page …
+  exceeds 14400 pt; …`. Für große Diagramme ist SVG die bessere Wahl.
+- **Schriften.** PlantUML verwendet die nicht eingebetteten PDF-Standardschriften Helvetica und
+  Courier mit WinAnsi-Kodierung (Windows-1252). Lateinische Schrift samt Umlauten, `µ`, `²`, `³`,
+  `½`, `°`, `±`, `€`, `„“` und `…` erscheint korrekt; der Halbgeviertstrich `–` wird zu `-`.
+  Griechische Buchstaben (`Ω`, `α`), mathematische Zeichen (`∑`, `→`, `≤`), chinesische und
+  japanische Schrift und Symbole wie `✓` fehlen ersatzlos. aas2cd meldet solche Zeichen
+  (`note: <datei>: PDF cannot show … character(s) …`, höchstens zehn); im SVG sind alle Zeichen
+  vorhanden. Eine Lösung mit eingebetteter Unicode-Schrift steht in [TODO.md](TODO.md).
 
 | Detailstufe | Inhalt |
 |---|---|
 | kompakt (Standard) | Klassen, Enums, Attribute, Methoden, Assoziationen mit Multiplizitäten und Rollen; nur Stereotype ohne Wert (`<<submodel>>`) |
 | ausführlich (`--plantuml-detail`) | zusätzlich Einheiten als `[mm]`, kurze Stereotyp-Werte als `{allowedRange=[0, 100]}` bzw. `<<entityType: SelfManagedEntity>>`, Dokumentation und Kommentare von Klassen und Enums als Notiz, Originalwerte der Enum-Konstanten (`VERY_HIGH (Very high)`), Übersetzungshinweise als Legende |
 
-Objektdiagramme gibt es mit `--od-plantuml <file>` und `--od-svg <file>` ebenso grafisch:
+Objektdiagramme gibt es mit `--od-plantuml <file>`, `--od-svg <file>` und `--od-pdf <file>`
+ebenso grafisch:
 Objekte mit unterstrichenem Namen und Typ und ihren Werten, Kompositionen und Links mit Rolle,
 mehrsprachige Werte inline, benannte Objekte in Listen als eigene Kästen mit gestricheltem Pfeil.
 Kompakt werden Werte über 60 Zeichen gekürzt; ausführlich (`--plantuml-detail`) erscheinen alle
@@ -424,7 +457,7 @@ Packages: `de.wortmann.aas2cd` (Übersetzung) und `de.wortmann.aas2cd.model` (Zw
 | `OperationValues` | Variablenwerte von Operationen als Kommentar am Objekt |
 | `OdConformance` | prüft das Objektdiagramm gegen die Klassen (Attribute, Pflichtwerte, Schachtelung von Listen, Links, Multiplizitäten) |
 | `OdPrinter` | gibt das Objektdiagramm als OD4Development aus |
-| `OdPlantUmlPrinter` | gibt das Objektdiagramm als PlantUML aus (für `--od-plantuml` und `--od-svg`) |
+| `OdPlantUmlPrinter` | gibt das Objektdiagramm als PlantUML aus (für `--od-plantuml`, `--od-svg` und `--od-pdf`) |
 | `OdValidator` | prüft das Objektdiagramm mit MontiCore (Parser, Symboltabelle, CoCos) |
 | `model.OdModel` | Zwischenmodell des Objektdiagramms |
 | `ConceptDescriptions` | Index der Concept Descriptions und ihrer IEC-61360-Angaben |
@@ -436,7 +469,8 @@ Packages: `de.wortmann.aas2cd` (Übersetzung) und `de.wortmann.aas2cd.model` (Zw
 | `model.TypeKey` | Identität einer Klasse oder eines Enums (semanticId, Pfad, Shell, …) |
 | `CdPrinter` | gibt das Zwischenmodell als CD4Code aus |
 | `PlantUmlPrinter` | gibt das Zwischenmodell als PlantUML aus (kompakt oder ausführlich) |
-| `SvgRenderer` | rendert PlantUML mit der PlantUML-Bibliothek als SVG, im Sicherheitsprofil `SANDBOX`; öffentlich, damit andere Programme PlantUML genauso aufrufen |
+| `DiagramRenderer` | rendert PlantUML mit der PlantUML-Bibliothek als SVG oder PDF, im Sicherheitsprofil `SANDBOX`; meldet die Grenzen des PDF (Seitengröße, fehlende Zeichen); öffentlich, damit andere Programme PlantUML genauso aufrufen |
+| `SvgRenderer` | öffentliche Kurzform von `DiagramRenderer` für SVG |
 | `CdValidator` | prüft CD4Code mit MontiCore (Parser, Symboltabelle, CoCos) |
 
 ### Code-Qualität und CI
@@ -504,8 +538,8 @@ Ohne `-Drevision` baut Maven die Version aus der `pom.xml` (`<revision>`), z. B.
 
 ## Tests
 
-`mvn test` führt 39 Ende-zu-Ende-Testfälle (T1 bis T39) und 17 Unit-Tests (U1 bis U17) aus,
-zusammen 300 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
+`mvn test` führt 40 Ende-zu-Ende-Testfälle (T1 bis T40) und 18 Unit-Tests (U1 bis U18) aus,
+zusammen 306 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
 IDTA-Submodel-Templates als JSON, XML und AASX (Digital Nameplate 3.0.3 und 4.0, Contact
 Information 1.0.4, Hierarchical Structures/BoM 1.1.2, Time Series Data 1.1.3 mit Operationen)
 und mit selbst erstellten Modellen für die übrigen Regeln. Alle Ergebnisse werden mit MontiCore

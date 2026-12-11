@@ -131,7 +131,7 @@ weiterverarbeitbar:</p>
   <li><strong>Objektdiagramm (OD4Development):</strong> die <em>Instanzsicht</em>. Konkrete Werte
     aus Instanz-Submodellen werden Objekte mit Attributwerten und Links, die zum Klassendiagramm
     passen.</li>
-  <li><strong>Grafik (PlantUML, SVG):</strong> beide Diagramme zusätzlich zur Ansicht. Maßgeblich bleibt
+  <li><strong>Grafik (PlantUML, SVG, PDF):</strong> beide Diagramme zusätzlich zur Ansicht. Maßgeblich bleibt
     der Text, den MontiCore prüft.</li>
 </ul>
 <p>Beide Texte werden mit den MontiCore-Werkzeugen geprüft (Parser, Symboltabelle, Kontextbedingungen).
@@ -211,7 +211,7 @@ Sie lassen sich daher direkt in MontiCore-Werkzeugketten weiterverwenden, etwa z
   <li><strong>Ausgabe und Prüfung.</strong> Beide Modelle werden als Text ausgegeben und mit MontiCore
     geprüft. Für das Objektdiagramm schreibt aas2cd zusätzlich die Symboltabelle des Klassendiagramms
     (<code>Name.cdsym</code>), die das Objektdiagramm per <code>import</code> einbindet. Auf Wunsch
-    entstehen PlantUML-Text und SVG-Grafiken beider Diagramme.</li>
+    entstehen PlantUML-Text, SVG- und PDF-Grafiken beider Diagramme.</li>
 </ol>
 
 <h3 id="k1-prinzipien">1.3 Grundprinzipien</h3>
@@ -259,8 +259,8 @@ Modelle in ein Klassendiagramm, schreibt das Objektdiagramm daneben und erzeugt 
   <tr><th>Option</th><th>Wirkung</th></tr>
   <tr><td><code>-o, --output &lt;file&gt;</code></td><td>Klassendiagramm in eine Datei statt auf die Konsole</td></tr>
   <tr><td><code>--od &lt;file&gt;</code>, <code>--no-od</code></td><td>Ort des Objektdiagramms (Standard: neben <code>-o</code>) bzw. kein Objektdiagramm</td></tr>
-  <tr><td><code>--plantuml &lt;file&gt;</code>, <code>--svg &lt;file&gt;</code></td><td>Klassendiagramm als PlantUML bzw. SVG</td></tr>
-  <tr><td><code>--od-plantuml &lt;file&gt;</code>, <code>--od-svg &lt;file&gt;</code></td><td>Objektdiagramm als PlantUML bzw. SVG</td></tr>
+  <tr><td><code>--plantuml &lt;file&gt;</code>, <code>--svg &lt;file&gt;</code>, <code>--pdf &lt;file&gt;</code></td><td>Klassendiagramm als PlantUML, SVG bzw. PDF</td></tr>
+  <tr><td><code>--od-plantuml &lt;file&gt;</code>, <code>--od-svg &lt;file&gt;</code>, <code>--od-pdf &lt;file&gt;</code></td><td>Objektdiagramm als PlantUML, SVG bzw. PDF (PDF: lateinische Schrift; sehr große Seiten zeigen manche Betrachter nicht)</td></tr>
   <tr><td><code>--plantuml-detail</code></td><td>Grafiken mit Einheiten, kurzen Stereotyp-Werten, Notizen und Hinweisen</td></tr>
   <tr><td><code>-n, --name</code>, <code>-p, --package</code></td><td>Name und Package des Klassendiagramms</td></tr>
   <tr><td><code>--no-shells</code>, <code>--no-semantic-ids</code>, <code>--no-documentation</code></td><td>Shells, semanticId-Stereotype bzw. Dokumentation weglassen</td></tr>

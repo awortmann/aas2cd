@@ -120,6 +120,15 @@
 
   <build>
     <resources>
+      <!-- license and third-party notice (OpenPDF in plantuml-mit, MPL 2.0) inside the jar -->
+      <resource>
+        <directory>${project.basedir}</directory>
+        <targetPath>META-INF/aas2cd</targetPath>
+        <includes>
+          <include>LICENSE</include>
+          <include>NOTICE</include>
+        </includes>
+      </resource>
       <!-- aas2cd.properties carries the project version for the option "version" -->
       <resource>
         <directory>src/main/resources</directory>

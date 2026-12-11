@@ -29,14 +29,26 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
    * @param cd CD4Code output file, {@code null} for stdout
    * @param plantUml PlantUML output file, {@code null} for none
    * @param svg SVG output file, {@code null} for none
-   * @param detail level of detail of the PlantUML and SVG diagrams
+   * @param pdf PDF output file, {@code null} for none
+   * @param detail level of detail of the PlantUML, SVG and PDF diagrams
    * @param od object diagram file, {@code null} for the default next to {@code cd}
    * @param objectDiagram whether to write an object diagram if there are instance values
    * @param odPlantUml PlantUML output file of the object diagram, {@code null} for none
    * @param odSvg SVG output file of the object diagram, {@code null} for none
+   * @param odPdf PDF output file of the object diagram, {@code null} for none
    */
-  record Outputs(Path cd, Path plantUml, Path svg, PlantUmlPrinter.Detail detail, Path od,
-      boolean objectDiagram, Path odPlantUml, Path odSvg) {}
+  record Outputs(Path cd, Path plantUml, Path svg, Path pdf, PlantUmlPrinter.Detail detail,
+      Path od, boolean objectDiagram, Path odPlantUml, Path odSvg, Path odPdf) {
+
+    /**
+     * Whether any graphic of the object diagram is requested.
+     *
+     * @return true if a PlantUML, SVG or PDF file of the object diagram is given
+     */
+    boolean odGraphics() {
+      return odPlantUml != null || odSvg != null || odPdf != null;
+    }
+  }
 
   /** The command line cannot be run: help was requested or the arguments are wrong. */
   static final class UsageException extends Exception {
@@ -67,9 +79,11 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
     private Path output;
     private Path plantUml;
     private Path svg;
+    private Path pdf;
     private Path od;
     private Path odPlantUml;
     private Path odSvg;
+    private Path odPdf;
     private boolean objectDiagram = true;
     private PlantUmlPrinter.Detail detail = PlantUmlPrinter.Detail.COMPACT;
     private String name;
@@ -105,9 +119,11 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
       Map.entry("--output", (b, v) -> { b.output = Path.of(v); }),
       Map.entry("--plantuml", (b, v) -> { b.plantUml = Path.of(v); }),
       Map.entry("--svg", (b, v) -> { b.svg = Path.of(v); }),
+      Map.entry("--pdf", (b, v) -> { b.pdf = Path.of(v); }),
       Map.entry("--od", (b, v) -> { b.od = Path.of(v); }),
       Map.entry("--od-plantuml", (b, v) -> { b.odPlantUml = Path.of(v); }),
       Map.entry("--od-svg", (b, v) -> { b.odSvg = Path.of(v); }),
+      Map.entry("--od-pdf", (b, v) -> { b.odPdf = Path.of(v); }),
       Map.entry("-n", (b, v) -> { b.name = v; }),
       Map.entry("--name", (b, v) -> { b.name = v; }),
       Map.entry("-p", (b, v) -> { b.packageName = v; }),
@@ -146,8 +162,8 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
       throw new UsageException("No input file", Aas2CdCli.USAGE_ERROR);
     }
     return new CliArguments(List.copyOf(b.inputs),
-        new Outputs(b.output, b.plantUml, b.svg, b.detail, b.od, b.objectDiagram,
-            b.odPlantUml, b.odSvg), b.name,
+        new Outputs(b.output, b.plantUml, b.svg, b.pdf, b.detail, b.od, b.objectDiagram,
+            b.odPlantUml, b.odSvg, b.odPdf), b.name,
         b.packageName,
         new AasToCdTranslator.Options(b.shells, b.semanticIds, b.merge, b.documentation,
             b.mergeInstances),

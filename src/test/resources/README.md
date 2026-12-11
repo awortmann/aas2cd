@@ -3,15 +3,15 @@
 Jeder Testfall hat einen eigenen Ordner mit seinen Eingabedateien und einer `README.md`, die
 Zweck, Eingabe, Ablauf und erwartetes Ergebnis beschreibt. Es gibt zwei Arten:
 
-- **Ende-zu-Ende-Tests T1 bis T39** in
+- **Ende-zu-Ende-Tests T1 bis T40** in
   [`AasToCdTranslatorTest`](../java/de/wortmann/aas2cd/AasToCdTranslatorTest.java): übersetzen
   ganze AAS-Modelle und prüfen das Ergebnis.
-- **Unit-Tests U1 bis U17**, je eine Testklasse pro geprüfter Klasse (`<Klasse>Test`): prüfen
+- **Unit-Tests U1 bis U18**, je eine Testklasse pro geprüfter Klasse (`<Klasse>Test`): prüfen
   einzelne Hilfsklassen mit kleinen, im Test stehenden JSON-Bausteinen, auch Grenzfälle, die in
   keinem IDTA-Template vorkommen. Ihre Ordner enthalten nur die README.
 
-Ausführen mit `mvn test` (300 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T39 und
-U1 bis U17.
+Ausführen mit `mvn test` (306 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T40 und
+U1 bis U18.
 
 ## Prüfprinzip
 
@@ -73,6 +73,7 @@ identische Dateien nur einmal.
 | T37 | [t37-ziffer-am-anfang](t37-ziffer-am-anfang/README.md) | idShorts mit Ziffer oder Unterstrich am Anfang ergeben gültige Namen (`221-412` → `N221_412`) | JSON |
 | T38 | [t38-leere-instanzwerte](t38-leere-instanzwerte/README.md) | leere Instanz-Elemente ohne Kardinalitäts-Qualifier sind optional; Grenzen der Regel (Qualifier, Template, Instanz mit Template, Zusammenführen) | JSON |
 | T39 | [t39-operationen-valueid](t39-operationen-valueid/README.md) | `valueId` in Ergebnisklassen von Operationen hängt vom Submodel der Operation ab | JSON |
+| T40 | [t40-pdf](t40-pdf/README.md) | Klassen- und Objektdiagramm als PDF (`--pdf`, `--od-pdf`), kompakt und ausführlich, deterministisch | JSON |
 
 ## Unit-Tests
 
@@ -95,6 +96,7 @@ identische Dateien nur einmal.
 | U15 | [u15-placeholder-ends](u15-placeholder-ends/README.md) | `PlaceholderEnds` | Platzhalter erkennen, Enden von Relationen ableiten |
 | U16 | [u16-od-plantuml-printer](u16-od-plantuml-printer/README.md) | `OdPlantUmlPrinter` | Objektdiagramm als PlantUML, kompakt und ausführlich |
 | U17 | [u17-svg-renderer](u17-svg-renderer/README.md) | `SvgRenderer` | SVG-Ausgabe; Sicherheitsprofil `SANDBOX` verhindert `!include` und `%getenv` |
+| U18 | [u18-diagram-renderer](u18-diagram-renderer/README.md) | `DiagramRenderer` | SVG und PDF; deterministisches PDF mit Text; Sicherheitsprofil auch für PDF; Hinweise zu großen Seiten und fehlenden Zeichen |
 
 ## Nicht abgedeckt
 

@@ -1,5 +1,6 @@
 package de.wortmann.aas2cd;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -22,6 +23,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
@@ -779,6 +781,67 @@ class AasToCdTranslatorTest {
     assertContains(fromCli, "</svg>");
     assertContains(fromCli, "Translation notes:");
     assertContains(err.toString(StandardCharsets.UTF_8), "Wrote " + svgFile + " (SVG)");
+  }
+
+  /**
+   * T40: PDF output of class and object diagram via the command line ({@code --pdf},
+   * {@code --od-pdf}), compact and detailed: a PDF document with the class and object names as
+   * text, the same bytes on a second run, nothing for {@code --od-pdf} with {@code --no-od}.
+   */
+  @DisplayName("T40: PDF-Ausgabe")
+  @Test
+  void pdf() throws IOException {
+    String machine = file("t40-pdf", "milling-machine.json").toString();
+    Path out = Files.createDirectories(Path.of("target", "t40-pdf"));
+    for (String detail : List.of("compact", "detailed")) {
+      for (int run = 1; run <= 2; run++) {
+        List<String> args = new ArrayList<>(List.of("-o", out.resolve("m.cd").toString(),
+            "--pdf", out.resolve(detail + run + ".pdf").toString(),
+            "--od-pdf", out.resolve(detail + run + "-od.pdf").toString()));
+        if ("detailed".equals(detail)) {
+          args.add("--plantuml-detail");
+        }
+        args.add(machine);
+        String messages = runCli(args.toArray(String[]::new));
+        assertContains(messages, "(PDF)");
+        assertContains(messages, "(object diagram as PDF)");
+      }
+      byte[] cd = Files.readAllBytes(out.resolve(detail + "1.pdf"));
+      byte[] od = Files.readAllBytes(out.resolve(detail + "1-od.pdf"));
+      String cdText = new String(cd, StandardCharsets.ISO_8859_1);
+      String odText = new String(od, StandardCharsets.ISO_8859_1);
+      assertTrue(cdText.startsWith("%PDF-"), detail);
+      assertTrue(odText.startsWith("%PDF-"), detail);
+      // names are text of the PDF, not paths
+      assertContains(cdText, "(MillingMachine)");
+      assertContains(cdText, "(Axis)");
+      assertContains(odText, "(millingMachine : MillingMachine)");
+      // deterministic: a second run gives the same bytes
+      assertArrayEquals(cd, Files.readAllBytes(out.resolve(detail + "2.pdf")), detail);
+      assertArrayEquals(od, Files.readAllBytes(out.resolve(detail + "2-od.pdf")), detail);
+    }
+    // the detailed diagram is a different one (translation notes as legend)
+    assertFalse(Arrays.equals(Files.readAllBytes(out.resolve("compact1.pdf")),
+        Files.readAllBytes(out.resolve("detailed1.pdf"))));
+
+    Path suppressed = out.resolve("no-od.pdf");
+    Files.deleteIfExists(suppressed);
+    runCli("--no-od", "-o", out.resolve("m.cd").toString(), "--od-pdf", suppressed.toString(),
+        machine);
+    assertFalse(Files.exists(suppressed), "--no-od suppresses --od-pdf");
+  }
+
+  /** Runs the command line, expects exit code 0 and returns what it wrote to stderr. */
+  private static String runCli(String... args) throws IOException {
+    PrintStream originalErr = System.err;
+    ByteArrayOutputStream err = new ByteArrayOutputStream();
+    System.setErr(new PrintStream(err, true, StandardCharsets.UTF_8));
+    try {
+      assertEquals(0, Aas2CdCli.run(args), () -> err.toString(StandardCharsets.UTF_8));
+    } finally {
+      System.setErr(originalErr);
+    }
+    return err.toString(StandardCharsets.UTF_8);
   }
 
   /** Entries of the normal form that belong to the given class declarations. */

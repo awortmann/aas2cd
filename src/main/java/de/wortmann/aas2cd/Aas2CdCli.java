@@ -42,7 +42,8 @@ public final class Aas2CdCli {
         -o, --output <file>         write the class diagram to <file> (default: stdout)
             --plantuml <file>       also write the diagram as PlantUML to <file>
             --svg <file>            also render the diagram as SVG to <file>
-            --plantuml-detail       PlantUML/SVG with units, short stereotype values,
+            --pdf <file>            also render the diagram as PDF to <file>
+            --plantuml-detail       PlantUML/SVG/PDF with units, short stereotype values,
                                     notes and translation notes
         -n, --name <name>           name of the class diagram (default: name of the first input)
         -p, --package <pkg>         package declaration of the class diagram
@@ -59,6 +60,7 @@ public final class Aas2CdCli {
             --no-od                 never write an object diagram
             --od-plantuml <file>    also write the object diagram as PlantUML to <file>
             --od-svg <file>         also render the object diagram as SVG to <file>
+            --od-pdf <file>         also render the object diagram as PDF to <file>
             --no-validate           skip MontiCore validation
         -V, --version               show the version
         -h, --help                  show this help
@@ -131,8 +133,7 @@ public final class Aas2CdCli {
     writeOutputs(arguments, cd, text);
     if (translation.objectDiagram().isPresent()) {
       valid &= writeObjectDiagram(arguments, cd, text, translation.objectDiagram().get());
-    } else if (arguments.outputs().od() != null || arguments.outputs().odPlantUml() != null
-        || arguments.outputs().odSvg() != null) {
+    } else if (arguments.outputs().od() != null || arguments.outputs().odGraphics()) {
       System.err.println("note: no instance values, no object diagram written");
     }
     return valid ? OK : INVALID;
@@ -179,20 +180,42 @@ public final class Aas2CdCli {
     return result.isValid();
   }
 
-  /** The object diagram as PlantUML and SVG, if requested. */
+  /** The object diagram as PlantUML, SVG and PDF, if requested. */
   private static void writeObjectDiagramGraphics(CliArguments.Outputs outputs, CdModel cd,
       OdModel od) throws IOException {
-    if (outputs.odPlantUml() == null && outputs.odSvg() == null) {
-      return;
+    if (outputs.odGraphics()) {
+      writeGraphics(OdPlantUmlPrinter.print(od, cd.sources, outputs.detail()),
+          outputs.odPlantUml(), outputs.odSvg(), outputs.odPdf(), "object diagram as ");
     }
-    String plantUml = OdPlantUmlPrinter.print(od, cd.sources, outputs.detail());
-    if (outputs.odPlantUml() != null) {
-      write(outputs.odPlantUml(), plantUml);
-      System.err.println("Wrote " + outputs.odPlantUml() + " (object diagram as PlantUML)");
+  }
+
+  /**
+   * Writes a diagram as PlantUML, SVG and PDF, each if its file is given; notes on the
+   * limitations of the PDF go to stderr.
+   *
+   * @param plantUml the diagram as PlantUML text
+   * @param plantUmlFile PlantUML output file, or null
+   * @param svg SVG output file, or null
+   * @param pdf PDF output file, or null
+   * @param what prefix of the format in the messages, e.g. {@code "object diagram as "}
+   */
+  private static void writeGraphics(String plantUml, Path plantUmlFile, Path svg, Path pdf,
+      String what) throws IOException {
+    if (plantUmlFile != null) {
+      write(plantUmlFile, plantUml);
+      System.err.println("Wrote " + plantUmlFile + " (" + what + "PlantUML)");
     }
-    if (outputs.odSvg() != null) {
-      write(outputs.odSvg(), SvgRenderer.render(plantUml));
-      System.err.println("Wrote " + outputs.odSvg() + " (object diagram as SVG)");
+    if (svg != null) {
+      write(svg, SvgRenderer.render(plantUml));
+      System.err.println("Wrote " + svg + " (" + what + "SVG)");
+    }
+    if (pdf != null) {
+      byte[] document = DiagramRenderer.render(plantUml, DiagramRenderer.Format.PDF);
+      createParent(pdf);
+      Files.write(pdf, document);
+      System.err.println("Wrote " + pdf + " (" + what + "PDF)");
+      DiagramRenderer.pdfNotes(plantUml, document)
+          .forEach(n -> System.err.println("note: " + pdf.getFileName() + ": " + n));
     }
   }
 
@@ -226,7 +249,7 @@ public final class Aas2CdCli {
     return result.isValid();
   }
 
-  /** Writes CD4Code to the output file or stdout, and PlantUML and SVG if requested. */
+  /** Writes CD4Code to the output file or stdout, and PlantUML, SVG and PDF if requested. */
   private static void writeOutputs(CliArguments arguments, CdModel cd, String text)
       throws IOException {
     CliArguments.Outputs outputs = arguments.outputs();
@@ -237,25 +260,22 @@ public final class Aas2CdCli {
       System.err.println("Wrote " + outputs.cd() + " (" + cd.classes().size() + " classes, "
           + cd.enums().size() + " enums, " + cd.associations().size() + " associations)");
     }
-    if (outputs.plantUml() == null && outputs.svg() == null) {
-      return;
-    }
-    String plantUml = PlantUmlPrinter.print(cd, outputs.detail());
-    if (outputs.plantUml() != null) {
-      write(outputs.plantUml(), plantUml);
-      System.err.println("Wrote " + outputs.plantUml() + " (PlantUML)");
-    }
-    if (outputs.svg() != null) {
-      write(outputs.svg(), SvgRenderer.render(plantUml));
-      System.err.println("Wrote " + outputs.svg() + " (SVG)");
+    if (outputs.plantUml() != null || outputs.svg() != null || outputs.pdf() != null) {
+      writeGraphics(PlantUmlPrinter.print(cd, outputs.detail()), outputs.plantUml(),
+          outputs.svg(), outputs.pdf(), "");
     }
   }
 
   /** Writes {@code text} as UTF-8, creating missing parent directories. */
   private static void write(Path file, String text) throws IOException {
+    createParent(file);
+    Files.writeString(file, text, StandardCharsets.UTF_8);
+  }
+
+  /** Creates the missing parent directories of {@code file}. */
+  private static void createParent(Path file) throws IOException {
     if (file.getParent() != null) {
       Files.createDirectories(file.getParent());
     }
-    Files.writeString(file, text, StandardCharsets.UTF_8);
   }
 }
