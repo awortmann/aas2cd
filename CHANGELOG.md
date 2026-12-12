@@ -20,6 +20,19 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
   Klassensymbole und leere Abschnitte, mit Membern in CD4Code-Schreibweise
   (`Optional<Double> travelMin;`), Stereotypen nur bei Enums und Rolle samt Multiplizität am Ende
   jeder Assoziation. Gilt für PlantUML, SVG und PDF; Standard bleibt `classic`.
+- Metamodell V3.1: XML mit dem Namespace `https://admin-shell.io/aas/3/1` und die neuen
+  Konstrukte werden gelesen und übersetzt: `assetKind` `Role`, Entities ohne `entityType`
+  (kein Stereotyp `entityType`, `globalAssetId` nur wenn angegeben), File und Blob ohne
+  `contentType`, Relationen ohne `first`/`second` (eigener Hinweis) und Listenelemente mit
+  idShort, die im Objektdiagramm dem Objekt den Namen geben (`axis1` statt `axis`).
+
+### Geändert
+
+- Eclipse AAS4J 1.0.5 → 3.0.2 für XML und AASX. AAS4J 3 liest V3.0 und V3.1. Es liest eine Liste
+  ohne `orderRelevant` als ungeordnet; aas2cd ergänzt deshalb vor dem Einlesen den Standardwert
+  `true` des Metamodells (neue Klasse `XmlDefaults`). JSON-Teile von AASX-Paketen liest aas2cd
+  jetzt direkt wie JSON-Dateien. Die Ausgaben aller bisherigen Testeingaben sind unverändert; die
+  Warnungen der JVM zu `sun.misc.Unsafe` beim Lesen von XML und AASX entfallen.
 
 ### Behoben
 

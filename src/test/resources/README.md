@@ -3,15 +3,15 @@
 Jeder Testfall hat einen eigenen Ordner mit seinen Eingabedateien und einer `README.md`, die
 Zweck, Eingabe, Ablauf und erwartetes Ergebnis beschreibt. Es gibt zwei Arten:
 
-- **Ende-zu-Ende-Tests T1 bis T43** in
+- **Ende-zu-Ende-Tests T1 bis T44** in
   [`AasToCdTranslatorTest`](../java/de/wortmann/aas2cd/AasToCdTranslatorTest.java): übersetzen
   ganze AAS-Modelle und prüfen das Ergebnis.
-- **Unit-Tests U1 bis U18**, je eine Testklasse pro geprüfter Klasse (`<Klasse>Test`): prüfen
+- **Unit-Tests U1 bis U19**, je eine Testklasse pro geprüfter Klasse (`<Klasse>Test`): prüfen
   einzelne Hilfsklassen mit kleinen, im Test stehenden JSON-Bausteinen, auch Grenzfälle, die in
   keinem IDTA-Template vorkommen. Ihre Ordner enthalten nur die README.
 
-Ausführen mit `mvn test` (326 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T43 und
-U1 bis U18.
+Ausführen mit `mvn test` (332 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T44 und
+U1 bis U19.
 
 ## Prüfprinzip
 
@@ -77,6 +77,7 @@ identische Dateien nur einmal.
 | T41 | [t41-stil-uml](t41-stil-uml/README.md) | Klassen- und Objektdiagramm im Stil UML (`--plantuml-style uml`) als PlantUML, SVG und PDF | JSON |
 | T42 | [t42-od-referenzlisten](t42-od-referenzlisten/README.md) | Listen von ReferenceElements und RelationshipElements im Objektdiagramm: Links und Listenwerte statt Auslassung | JSON |
 | T43 | [t43-od-zahlenbereiche](t43-od-zahlenbereiche/README.md) | Zahlen außerhalb des Bereichs ihres CD4Code-Typs bleiben Text und werden gemeldet | JSON |
+| T44 | [t44-metamodell-v31](t44-metamodell-v31/README.md) | Metamodell V3.1: `Role`, optionale `entityType`, `contentType` und Relationsenden, idShort von Listenelementen, Standardwert von `orderRelevant`; JSON, XML und AASX gleich | JSON, XML, AASX |
 
 ## Unit-Tests
 
@@ -100,8 +101,8 @@ identische Dateien nur einmal.
 | U16 | [u16-od-plantuml-printer](u16-od-plantuml-printer/README.md) | `OdPlantUmlPrinter` | Objektdiagramm als PlantUML, kompakt und ausführlich |
 | U17 | [u17-svg-renderer](u17-svg-renderer/README.md) | `SvgRenderer` | SVG-Ausgabe; Sicherheitsprofil `SANDBOX` verhindert `!include` und `%getenv` |
 | U18 | [u18-diagram-renderer](u18-diagram-renderer/README.md) | `DiagramRenderer` | SVG und PDF; deterministisches PDF mit Text; Sicherheitsprofil auch für PDF; Hinweise zu großen Seiten und fehlenden Zeichen |
+| U19 | [u19-xml-defaults](u19-xml-defaults/README.md) | `XmlDefaults` | `orderRelevant = true` in XML-Listen ohne Angabe; vorhandene Werte, fehlerhaftes XML und DTDs bleiben unverändert |
 
 ## Nicht abgedeckt
 
-- Konstrukte, die es nur im Metamodell V3.1 gibt
 - Darstellung des SVG im Browser (geprüft werden Struktur und Texte des SVG, nicht das Layout)

@@ -252,9 +252,12 @@ final class ObjectDiagramBuilder {
         deferred.add(() -> links.relationship(item, idShort));
       }
     } else if ("SubmodelElementCollection".equals(elementType) || "Entity".equals(elementType)) {
+      // since metamodel V3.1, list items may carry an idShort; it names the object
       String itemName = Naming.singular(idShort);
       for (int i = 0; i < items.size(); i++) {
-        child(owner, withListSemantics(list, items.get(i)), itemName, childPath(path, i), idShort);
+        JsonNode item = items.get(i);
+        child(owner, withListSemantics(list, item), text(item, "idShort").orElse(itemName),
+            childPath(path, i), idShort);
       }
     } else if (!items.isEmpty()) {
       od.attribute(owner, list, idShort).ifPresent(a ->

@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * Translates shells, submodels and submodel elements into classes, attributes and
@@ -345,11 +346,16 @@ final class ElementTranslator {
   /**
    * Entity type, the global asset id of self-managed entities, specific asset ids where an
    * entity states them, and the statements.
+   *
+   * <p>Since metamodel V3.1, {@code entityType} is optional. Without it, the class carries no
+   * {@code entityType} stereotype, and a {@code globalAssetId} becomes an attribute only if the
+   * entity states one.
    */
   private void entityMembers(CdClass c, int occ, JsonNode e, String path) {
-    String entityType = text(e, "entityType").orElse("CoManagedEntity");
-    c.addStereotype(Stereotype.of("entityType", entityType));
-    if ("SelfManagedEntity".equals(entityType)) {
+    Optional<String> entityType = text(e, "entityType");
+    entityType.ifPresent(t -> c.addStereotype(Stereotype.of("entityType", t)));
+    if (entityType.map("SelfManagedEntity"::equals)
+        .orElseGet(() -> text(e, "globalAssetId").isPresent())) {
       ctx.attribute(c, occ, null, "globalAssetId", "String", Card.ONE);
     }
     if (!e.path("specificAssetIds").isEmpty()) {
@@ -534,10 +540,16 @@ final class ElementTranslator {
           + first.get().name + " -> " + second.get().name);
     }
     if (first.isEmpty() || second.isEmpty()) {
+      // since metamodel V3.1, first and second are optional
+      String missing = String.join(" and ", Stream.of("first", "second")
+          .filter(end -> !e.hasNonNull(end)).toList());
       owner.addComment("relationship " + idShort + ": " + describe(e.path("first")) + " -> "
-          + describe(e.path("second")) + " (end(s) not resolvable to classes)");
-      cd.warn(owner.name + "." + idShort
-          + ": relationship ends not resolvable to classes, kept as comment");
+          + describe(e.path("second")) + (missing.isEmpty()
+              ? " (end(s) not resolvable to classes)" : " (" + missing + " not stated)"));
+      cd.warn(owner.name + "." + idShort + (missing.isEmpty()
+          ? ": relationship ends not resolvable to classes, kept as comment"
+          : ": relationship without " + missing + " (optional since metamodel V3.1),"
+              + " kept as comment"));
       return;
     }
     String role = first.get().reserveMember(memberName(idShort), "rel:" + second.get().key);

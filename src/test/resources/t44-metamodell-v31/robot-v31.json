@@ -1,0 +1,135 @@
+{
+  "assetAdministrationShells": [
+    {
+      "idShort": "Robot-Arm",
+      "id": "urn:t44:aas:robot",
+      "modelType": "AssetAdministrationShell",
+      "assetInformation": {
+        "assetKind": "Role",
+        "globalAssetId": "urn:t44:asset:robot"
+      },
+      "submodels": [
+        {
+          "type": "ModelReference",
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "urn:t44:sm:robot"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "submodels": [
+    {
+      "idShort": "Robot-Data",
+      "id": "urn:t44:sm:robot",
+      "kind": "Instance",
+      "modelType": "Submodel",
+      "submodelElements": [
+        {
+          "idShort": "Serial-No",
+          "modelType": "Property",
+          "valueType": "xs:string",
+          "value": "R-42"
+        },
+        {
+          "idShort": "Gripper",
+          "modelType": "Entity",
+          "statements": [
+            {
+              "idShort": "Force",
+              "modelType": "Property",
+              "valueType": "xs:double",
+              "value": "12.5"
+            }
+          ]
+        },
+        {
+          "idShort": "Base",
+          "modelType": "Entity",
+          "globalAssetId": "urn:t44:asset:base",
+          "statements": [
+            {
+              "idShort": "Height",
+              "modelType": "Property",
+              "valueType": "xs:double",
+              "value": "0.8"
+            }
+          ]
+        },
+        {
+          "idShort": "Manual",
+          "modelType": "File",
+          "value": "https://example.org/manual.pdf"
+        },
+        {
+          "idShort": "Axes",
+          "modelType": "SubmodelElementList",
+          "typeValueListElement": "SubmodelElementCollection",
+          "value": [
+            {
+              "modelType": "SubmodelElementCollection",
+              "value": [
+                {
+                  "idShort": "Angle",
+                  "modelType": "Property",
+                  "valueType": "xs:double",
+                  "value": "90"
+                }
+              ],
+              "idShort": "Axis1"
+            },
+            {
+              "modelType": "SubmodelElementCollection",
+              "value": [
+                {
+                  "idShort": "Angle",
+                  "modelType": "Property",
+                  "valueType": "xs:double",
+                  "value": "45"
+                }
+              ],
+              "idShort": "Axis2"
+            },
+            {
+              "modelType": "SubmodelElementCollection",
+              "value": [
+                {
+                  "idShort": "Angle",
+                  "modelType": "Property",
+                  "valueType": "xs:double",
+                  "value": "0"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "idShort": "Tools",
+          "modelType": "SubmodelElementList",
+          "orderRelevant": false,
+          "typeValueListElement": "SubmodelElementCollection",
+          "value": [
+            {
+              "modelType": "SubmodelElementCollection",
+              "value": [
+                {
+                  "idShort": "Name",
+                  "modelType": "Property",
+                  "valueType": "xs:string",
+                  "value": "drill"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "idShort": "Mounted",
+          "modelType": "RelationshipElement"
+        }
+      ]
+    }
+  ]
+}

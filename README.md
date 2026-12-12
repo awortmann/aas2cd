@@ -1,6 +1,6 @@
 # aas2cd: Verwaltungsschale → UML/P-Klassendiagramm
 
-Übersetzt Modelle der Verwaltungsschale (Asset Administration Shell, AAS V3.0) aus JSON, XML
+Übersetzt Modelle der Verwaltungsschale (Asset Administration Shell, AAS V3.0 und V3.1) aus JSON, XML
 oder AASX-Paketen in UML/P-Klassendiagramme (CD4Code, MontiCore). Jedes erzeugte Diagramm wird
 mit der MontiCore-CD4Code-Infrastruktur (Parser, Symboltabelle, Default-CoCos) geprüft.
 
@@ -57,14 +57,31 @@ Ein nacktes `mvn` kompiliert, testet und baut `target/aas2cd-cli.jar`. Die Javad
 | Format | Endung | Einlesen |
 |---|---|---|
 | JSON | `.json` | direkt (Jackson) |
-| XML | `.xml` | Eclipse AAS4J 1.0.5 (`XmlDeserializer`) |
-| AASX | `.aasx` | Eclipse AAS4J 1.0.5 (`AASXDeserializer`), AAS-Teil als XML oder JSON; AAS4J wählt nach dem Content-Type des Teils (`text/xml`, `application/xml` bzw. `text/json`, `application/json`) |
+| XML | `.xml` | Eclipse AAS4J 3.0.2 (`XmlDeserializer`) |
+| AASX | `.aasx` | Eclipse AAS4J 3.0.2 (`AASXDeserializer`) findet den AAS-Teil; einen XML-Teil liest AAS4J, einen JSON-Teil liest aas2cd direkt wie eine JSON-Datei |
 
-XML und AASX werden ins AAS-Metamodell gelesen und mit AAS4J in die standardisierte JSON-Form
-gebracht. Danach läuft dieselbe Übersetzung wie für JSON, deshalb ergibt dasselbe Modell in
+XML wird ins AAS-Metamodell gelesen und mit AAS4J in die standardisierte JSON-Form gebracht. Danach läuft dieselbe Übersetzung wie für JSON, deshalb ergibt dasselbe Modell in
 jedem Format dasselbe Diagramm. Bei unbekannter Endung wird das Format am Inhalt erkannt:
 `PK` bedeutet AASX, `<` XML und `{` JSON. Supplementary Files in AASX-Paketen (Bilder, PDFs)
 werden ignoriert.
+
+### Metamodell V3.0 und V3.1
+
+aas2cd liest Dateien nach dem Metamodell V3.0 und V3.1, im XML mit dem Namespace
+`https://admin-shell.io/aas/3/0` oder `https://admin-shell.io/aas/3/1`. Für die Übersetzung
+relevante Neuerungen von V3.1:
+
+| V3.1 | Übersetzung |
+|---|---|
+| `assetKind` `Role` | Stereotyp `assetKind="Role"` an der Klasse der Verwaltungsschale |
+| `entityType` optional | ohne Angabe kein Stereotyp `entityType`; `globalAssetId` wird Attribut, wenn die Entity eine angibt |
+| `contentType` bei File und Blob optional | ohne Angabe fehlt `contentType` im Stereotyp |
+| `first` und `second` einer Relation optional | Kommentar und Hinweis „relationship without first and second (optional since metamodel V3.1)“ |
+| idShort von Listenelementen erlaubt | im Objektdiagramm Name des Objekts (`axis1` statt `axis`); die Klasse bleibt der gemeinsame Typ der Listenelemente |
+| idShort mit Bindestrich | wie andere Sonderzeichen entfernt, aus `Robot-Arm` wird `RobotArm` |
+
+`DateTimeUtc` (z. B. `lastUpdate` eines Events) und längere Identifier ändern an der Übersetzung
+nichts. Getestet in T13 und T44.
 
 Mehrere Eingabedateien, auch in gemischten Formaten, ergeben **ein** Diagramm. Elemente mit
 gleicher semanticId werden dabei zu einer Klasse zusammengeführt.
@@ -454,6 +471,7 @@ Packages: `de.wortmann.aas2cd` (Übersetzung) und `de.wortmann.aas2cd.model` (Zw
 | `Aas2CdCli` | Kommandozeile: laden, übersetzen, prüfen, schreiben; Exit-Codes |
 | `CliArguments` | parst die Kommandozeile über zwei Optionstabellen (Schalter, Optionen mit Wert) |
 | `AasLoader` | liest JSON, XML und AASX (über AAS4J) in den JSON-Baum des Metamodells |
+| `XmlDefaults` | ergänzt in XML vor dem Einlesen `orderRelevant = true` bei Listen ohne Angabe (Standardwert des Metamodells, den AAS4J 3 sonst als `false` liest) |
 | `AasToCdTranslator` | öffentliche Schnittstelle; steuert die Phasen: Submodelle, Shells, Operationen, Referenzen/Relationen, Optionalität zusammengeführter Member |
 | `TranslationContext` | Zustand eines Laufs (pro Aufruf neu) und gemeinsame Bausteine: Typidentität, Namen, Attribute, Kompositionen, Annotationen |
 | `ElementTranslator` | Shells, Submodelle und Submodell-Elemente; eine Verteilertabelle ordnet jedem `modelType` einen Handler zu |
@@ -536,8 +554,6 @@ Ohne `-Drevision` baut Maven die Version aus der `pom.xml` (`<revision>`), z. B.
 
 ## Grenzen
 
-- Ziel ist das Metamodell V3.0. Dateien für V3.1 werden gelesen, solange sie keine
-  V3.1-spezifischen Konstrukte enthalten (getestet am Digital Nameplate, T13).
 - ReferenceElements als Operationsparameter werden zu `String` und nicht zu Assoziationen
   aufgelöst.
 - Werte von Operationsvariablen stehen im Objektdiagramm nur als Kommentar. Das
@@ -551,8 +567,8 @@ Ohne `-Drevision` baut Maven die Version aus der `pom.xml` (`<revision>`), z. B.
 
 ## Tests
 
-`mvn test` führt 43 Ende-zu-Ende-Testfälle (T1 bis T43) und 18 Unit-Tests (U1 bis U18) aus,
-zusammen 326 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
+`mvn test` führt 44 Ende-zu-Ende-Testfälle (T1 bis T44) und 19 Unit-Tests (U1 bis U19) aus,
+zusammen 332 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
 IDTA-Submodel-Templates als JSON, XML und AASX (Digital Nameplate 3.0.3 und 4.0, Contact
 Information 1.0.4, Hierarchical Structures/BoM 1.1.2, Time Series Data 1.1.3 mit Operationen)
 und mit selbst erstellten Modellen für die übrigen Regeln. Alle Ergebnisse werden mit MontiCore

@@ -3,6 +3,7 @@ package de.wortmann.aas2cd;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.eclipse.digitaltwin.aas4j.v3.dataformat.aasx.AASXDeserializer;
+import org.eclipse.digitaltwin.aas4j.v3.dataformat.core.SerializationException;
 import org.eclipse.digitaltwin.aas4j.v3.dataformat.json.JsonSerializer;
 import org.eclipse.digitaltwin.aas4j.v3.dataformat.xml.XmlDeserializer;
 import org.eclipse.digitaltwin.aas4j.v3.model.Environment;
@@ -97,24 +98,39 @@ public final class AasLoader {
     try {
       return switch (format) {
         case JSON -> JSON.readTree(content);
-        case XML -> toJson(new XmlDeserializer().read(stripBom(content)));
+        case XML -> readXml(content);
         case AASX -> {
           try (InputStream in = new ByteArrayInputStream(content)) {
-            yield toJson(new AASXDeserializer(in).read());
+            byte[] part = new AASXDeserializer(in).getResourceString()
+                .getBytes(StandardCharsets.UTF_8);
+            yield Format.detect("environment", part) == Format.XML ? readXml(part) : JSON.readTree(part);
           }
         }
       };
     } catch (IOException e) {
-      throw new IOException(fileName + ": cannot read " + format + ": " + e.getMessage(), e);
+      // inside AASX packages, report like AAS4J did: first line only, without parser location
+      String message = format == Format.AASX ? rootMessage(e) : e.getMessage();
+      throw new IOException(fileName + ": cannot read " + format + ": " + message, e);
     } catch (Exception e) {
       // AAS4J reports malformed content with DeserializationException and POI exceptions
       throw new IOException(fileName + ": cannot read " + format + ": " + rootMessage(e), e);
     }
   }
 
-  /** Serializes an AAS4J environment to the standardized JSON tree. */
-  private static JsonNode toJson(Environment environment) {
-    return new JsonSerializer().toNode(environment);
+  /** Reads an XML environment with AAS4J, after restoring metamodel defaults it would lose. */
+  private static JsonNode readXml(byte[] content) throws Exception {
+    return toJson(new XmlDeserializer().read(XmlDefaults.withOrderRelevant(stripBom(content))));
+  }
+
+  /**
+   * Serializes an AAS4J environment to the standardized JSON tree.
+   *
+   * <p>AAS4J 3 builds its trees with Jackson 3 ({@code tools.jackson}), while aas2cd works
+   * with Jackson 2. The environment therefore passes through its JSON text.
+   */
+  private static JsonNode toJson(Environment environment)
+      throws SerializationException, IOException {
+    return JSON.readTree(new JsonSerializer().write(environment));
   }
 
   /** Some AAS tools write a UTF-8 byte order mark, which the XML parser rejects. */

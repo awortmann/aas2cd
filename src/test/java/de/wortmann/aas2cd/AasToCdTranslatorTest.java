@@ -864,6 +864,56 @@ class AasToCdTranslatorTest {
         StandardCharsets.ISO_8859_1), "(String name;)");
   }
 
+  /**
+   * T44: metamodel V3.1. The same environment as JSON, as XML with the 3/1 namespace and as AASX
+   * yields the same class and object diagram: assetKind {@code Role}, entities without
+   * {@code entityType}, a file without {@code contentType}, list items named by their idShort, a
+   * relationship without ends and the default {@code orderRelevant = true}. A V3.0 document with
+   * the 3/1 namespace yields the V3.0 diagram.
+   */
+  @DisplayName("T44: Metamodell V3.1")
+  @Test
+  void metamodelV31() throws IOException {
+    String folder = "t44-metamodell-v31";
+    AasToCdTranslator.Translation json = translation(folder, "Robot", "robot-v31.json");
+    String cd = CdPrinter.print(json.classDiagram());
+    assertValid(cd);
+    assertContains(cd, "<<aas, assetKind=\"Role\">> class RobotArm {");
+    // no entityType: no stereotype; globalAssetId only where the entity states one
+    assertContains(cd, "  <<entity>> class Gripper {\n    double force;\n  }");
+    assertContains(cd, "  <<entity>> class Base {\n    String globalAssetId;\n    double height;\n  }");
+    assertContains(cd, "    <<file>> String manual;\n");
+    // orderRelevant missing: ordered (the default); false: unordered
+    assertContains(cd, "composition RobotData -> (axes) Axis [*] {ordered};");
+    assertContains(cd, "composition RobotData -> (tools) Tool [*];");
+    assertContains(cd, "// RobotData: relationship Mounted: (empty) -> (empty) "
+        + "(first and second not stated)");
+    assertTrue(json.classDiagram().warnings.contains("RobotData.Mounted: relationship without "
+        + "first and second (optional since metamodel V3.1), kept as comment"),
+        () -> json.classDiagram().warnings.toString());
+
+    String od = validObjectDiagram(json);
+    // list items with idShort are named after it; the one without keeps the list name
+    assertContains(od, "  axis1:Axis {\n    angle = 90;\n  };");
+    assertContains(od, "  axis2:Axis {\n    angle = 45;\n  };");
+    assertContains(od, "  axis:Axis {\n    angle = 0;\n  };");
+    assertContains(od, "composition robotData -> (axes) axis1;");
+    assertContains(od, "  base:Base {\n    globalAssetId = \"urn:t44:asset:base\";");
+
+    for (String other : List.of("robot-v31.xml", "robot-v31.aasx")) {
+      AasToCdTranslator.Translation t = translation(folder, "Robot", other);
+      assertSameDiagram(cd, CdPrinter.print(t.classDiagram()));
+      String otherOd = OdPrinter.print(t.objectDiagram().orElseThrow(), t.classDiagram().sources);
+      // equal up to the header comment, which names the input file
+      assertEquals(od.substring(od.indexOf("package")),
+          otherOd.substring(otherOd.indexOf("package")), other);
+    }
+
+    // a V3.0 document read with the 3/1 namespace
+    assertSameDiagram(translate("t11-xml-nameplate", "nameplate-3-0-3.xml"),
+        translate(folder, "nameplate-3-0-3-ns31.xml"));
+  }
+
   /** Runs the command line, expects exit code 0 and returns what it wrote to stderr. */
   private static String runCli(String... args) throws IOException {
     PrintStream originalErr = System.err;

@@ -6,9 +6,8 @@ Testmethode: `aasxMetamodelV31` in [`AasToCdTranslatorTest`](../../java/de/wortm
 ## Zweck
 
 Die IDTA veröffentlicht viele Templates zusätzlich für das AAS-Metamodell V3.1
-(`_forAASMetamodelV3.1.aasx`). Der Übersetzer zielt auf V3.0 (AAS4J 1.0.5). Der Test sichert ab,
-dass solche Pakete trotzdem gelesen werden, solange sie keine V3.1-spezifischen Konstrukte
-verwenden.
+(`_forAASMetamodelV3.1.aasx`). Der Test sichert ab, dass ein solches Paket gelesen wird und
+dasselbe Diagramm ergibt wie die V3.0-Fassung desselben Templates.
 
 ## Eingabe
 
@@ -24,4 +23,5 @@ verwenden.
 
 ## Grenze
 
-Neue Konstrukte von V3.1 werden nicht geprüft und von AAS4J 1.0.5 nicht unterstützt.
+Das Template nutzt keine V3.1-spezifischen Konstrukte. Diese prüft
+[T44](../t44-metamodell-v31/README.md).

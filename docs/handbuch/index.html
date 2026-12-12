@@ -110,7 +110,7 @@ ul.notes code { background: none; }
 </nav>
 <main>
 <h1>aas2cd – Handbuch</h1>
-<p class="lead">Übersetzung von Modellen der Verwaltungsschale (Asset Administration Shell, AAS V3.0) in
+<p class="lead">Übersetzung von Modellen der Verwaltungsschale (Asset Administration Shell, AAS V3.0 und V3.1) in
 UML/P-Klassendiagramme (CD4Code) und -Objektdiagramme (OD4Development) von MontiCore.</p>
 <p>Alle Diagramme und Ausgaben in diesem Handbuch sind echte Ergebnisse von aas2cd. Das Skript
 <code>docs/handbuch/build.py</code> übersetzt die Beispiele bei jedem Erzeugen neu, damit das Handbuch
@@ -155,7 +155,7 @@ Sie lassen sich daher direkt in MontiCore-Werkzeugketten weiterverwenden, etwa z
     <text x="275" y="88" text-anchor="middle" fill="#57606a" font-size="12">erkennt das Format</text>
     <text x="275" y="106" text-anchor="middle" fill="#57606a" font-size="12">am Inhalt, liest über</text>
     <text x="275" y="124" text-anchor="middle" fill="#57606a" font-size="12">Eclipse AAS4J in einen</text>
-    <text x="275" y="142" text-anchor="middle" fill="#57606a" font-size="12">JSON-Baum (V3.0)</text>
+    <text x="275" y="142" text-anchor="middle" fill="#57606a" font-size="12">JSON-Baum (V3.0/V3.1)</text>
 
     <rect x="390" y="10" width="230" height="170" rx="6" fill="#eeedfe" stroke="#534ab7"/>
     <text x="505" y="33" text-anchor="middle" font-weight="600" fill="#3c3489">AasToCdTranslator</text>
@@ -199,7 +199,7 @@ Sie lassen sich daher direkt in MontiCore-Werkzeugketten weiterverwenden, etwa z
 </svg>
 <ol>
   <li><strong>Laden.</strong> Jede Eingabedatei wird am Inhalt erkannt (JSON, XML oder AASX-Paket) und über
-    Eclipse AAS4J in den JSON-Baum des Metamodells V3.0 überführt. Mehrere Dateien werden gemeinsam
+    Eclipse AAS4J in den JSON-Baum des Metamodells (V3.0 oder V3.1) überführt. Mehrere Dateien werden gemeinsam
     übersetzt.</li>
   <li><strong>Übersetzen in Phasen.</strong> Der Übersetzer arbeitet in einer festen Reihenfolge: Erst
     entstehen die Klassen aus Templates und Submodellen, dann die der Shells, dann die Methoden der
@@ -1002,7 +1002,7 @@ Template nicht kennt. Die ersten Hinweise stammen aus der Prüfung gegen das Tem
 <h2 id="k3">3 Übersetzung der Metamodell-Elemente</h2>
 
 <h3 id="k3-lesen">3.0 Lesehilfe</h3>
-<p>Jeder Abschnitt zeigt links einen Ausschnitt der Metaklasse aus dem AAS-Metamodell V3.0 mit den
+<p>Jeder Abschnitt zeigt links einen Ausschnitt der Metaklasse aus dem AAS-Metamodell V3.1 mit den
 Eigenschaften, die für die Übersetzung zählen. Rechts steht das Schema des Ergebnisses im Klassen- und
 im Objektdiagramm. Gleiche Farbe bedeutet: Diese Eigenschaft landet an dieser Stelle.
 <code>⟨…⟩</code> steht für einen Wert aus dem Modell, grau gesetzte Eigenschaften werden im Abschnitt
@@ -1545,7 +1545,10 @@ eine geordnete Komposition zu einer Klasse für die Listenelemente.</p>
 <ul class="rules">
   <li>Die Elementklasse heißt nach der Concept Description der semanticId, sonst nach dem Listennamen in
     der Einzahl (<code>Axes</code> → <code>Axis</code>).</li>
-  <li><code>orderRelevant = false</code> lässt <code>{ordered}</code> weg.</li>
+  <li><code>orderRelevant = false</code> lässt <code>{ordered}</code> weg; ohne Angabe gilt der Standardwert
+    <code>true</code>.</li>
+  <li>Seit V3.1 dürfen Listenelemente eine idShort tragen. Sie gibt im Objektdiagramm dem Objekt den Namen
+    (<code>axis1</code> statt <code>axis</code>); die Klasse bleibt der gemeinsame Typ der Elemente.</li>
   <li>Listen von Listen werden verschachtelte Listentypen (<code>List&lt;List&lt;Double&gt;&gt;</code>);
     Collections darin werden benannte Objekte im Listenwert.</li>
 </ul>
@@ -1666,7 +1669,7 @@ eine Klasse wie eine Collection; ihre <code>statements</code> werden Member.</p>
 <div class="schema">
   <div class="meta"><div class="head"><small>«metaclass»</small>Entity</div><ul>
     <li><span class="f1">idShort : String</span></li>
-    <li><span class="f2">entityType : EntityType</span></li>
+    <li><span class="f2">entityType : EntityType [0..1]</span></li>
     <li><span class="f3">statements : SubmodelElement [*]</span></li>
     <li><span class="f4">globalAssetId : Identifier [0..1]</span></li>
     <li><span class="f5">specificAssetIds : SpecificAssetId [*]</span></li>
@@ -1675,7 +1678,7 @@ eine Klasse wie eine Collection; ihre <code>statements</code> werden Member.</p>
   <div class="target">
     <h5>Klassendiagramm</h5>
     <pre>&lt;&lt;entity, <span class="f2">entityType="⟨typ⟩"</span>&gt;&gt; class <span class="f1">⟨Name⟩</span> {
-  <span class="f4">String globalAssetId;</span>                     // nur SelfManagedEntity
+  <span class="f4">String globalAssetId;</span>                     // SelfManagedEntity, ohne entityType falls angegeben
   <span class="f5">Map&lt;String, String&gt; specificAssetIds;</span>  // falls angegeben
   <span class="f3">⟨Member der statements⟩</span>
 }</pre>
@@ -1684,6 +1687,7 @@ eine Klasse wie eine Collection; ihre <code>statements</code> werden Member.</p>
   </div>
 </div>
 <ul class="rules">
+  <li>Seit V3.1 ist <code>entityType</code> optional. Ohne Angabe trägt die Klasse nur <code>&lt;&lt;entity&gt;&gt;</code>.</li>
   <li>Entities mit derselben semanticId werden eine Klasse; rekursive Stücklisten ergeben eine
     Selbstkomposition (siehe HSEBoM in den Tests T4 und T34).</li>
   <li>Relationen mit Platzhalter-Enden innerhalb einer Entity werden aus dem Entity-Baum abgeleitet
@@ -1897,8 +1901,8 @@ zwischen ihnen; der Besitzer der Relation spielt dabei keine Rolle.</p>
 <div class="schema">
   <div class="meta"><div class="head"><small>«metaclass»</small>RelationshipElement</div><ul>
     <li><span class="f1">idShort : String</span></li>
-    <li><span class="f2">first : Reference</span></li>
-    <li><span class="f3">second : Reference</span></li>
+    <li><span class="f2">first : Reference [0..1]</span></li>
+    <li><span class="f3">second : Reference [0..1]</span></li>
     <li class="off">annotations : DataElement [*]</li>
   </ul></div>
   <div class="arrow">→</div>
@@ -1914,7 +1918,8 @@ zwischen ihnen; der Besitzer der Relation spielt dabei keine Rolle.</p>
     (<code>…/SMT/General/IntentionallyEmpty</code>). Liegt die Relation in einer Entity, ist das erste Ende
     die Entity, das zweite ihre einzige Kind-Entity-Klasse, sonst die Entity selbst. Solche Assoziationen
     tragen <code>&lt;&lt;derivedEnds&gt;&gt;</code>.</li>
-  <li>Ist ein Ende nicht auflösbar, bleibt die Relation ein Kommentar mit Hinweis.</li>
+  <li>Ist ein Ende nicht auflösbar oder fehlt es (seit V3.1 erlaubt), bleibt die Relation ein Kommentar
+    mit Hinweis.</li>
   <li>Assoziationsnamen sind im Diagramm eindeutig; ein vergebener Name wird mit der Quellklasse
     qualifiziert (<code>entryNodeHasPart</code>).</li>
   <li>Die Annotationen eines AnnotatedRelationshipElement werden bisher nur gemeldet.</li>

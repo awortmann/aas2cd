@@ -38,8 +38,6 @@ der [README](README.md), die Abdeckung der Tests in
 
 ## 3. Eingabe
 
-- [ ] **Metamodell V3.1.** AAS4J 1.0.5 implementiert V3.0. V3.1-Dateien werden nur gelesen,
-  solange sie keine neuen Konstrukte enthalten. Umstieg auf AAS4J 2.x/3.x und eigene Tests.
 - [ ] **Supplementary Files** in AASX-Paketen (Bilder, PDFs) werden ignoriert; denkbar wären
   Verweise im Diagramm.
 - [ ] **AAS-Server als Quelle.** Modelle direkt über die AAS-API (IDTA 01002, z. B. Eclipse
@@ -81,5 +79,5 @@ der [README](README.md), die Abdeckung der Tests in
   Komplexität 12–13 bei `ElementTranslator.list`, `CliArguments.parse`,
   `InstanceValues.anyValue` und `ObjectDiagramBuilder.element` (Schranke 15);
   `Naming.singular` mit kognitiver Komplexität 16.
-- [ ] **Jar-Größe.** Das CLI-Jar ist durch Apache POI, AAS4J und MontiCore ca. 70 MB groß; nicht benötigte
+- [ ] **Jar-Größe.** Das CLI-Jar ist durch Apache POI, AAS4J und MontiCore ca. 76 MB groß; nicht benötigte
   Abhängigkeiten ausschließen (shade `minimizeJar`, prüfen).

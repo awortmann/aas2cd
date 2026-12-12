@@ -53,7 +53,8 @@ final class OdListValues {
 
   /**
    * Values of the items of a list of data elements, or of a list of lists. Collections and
-   * entities in nested lists become objects named {@code <attribute>_<i>_<j>}, typed by the
+   * entities in nested lists become objects named after their idShort (allowed since metamodel
+   * V3.1) or, without one, {@code <attribute>_<i>_<j>}, typed by the
    * innermost type of the attribute; they are registered under their element path, so that
    * references and relationships can link them.
    *
@@ -78,9 +79,10 @@ final class OdListValues {
         }
         case "SubmodelElementList" -> values.add(of(owner, a, item.path("value"),
             childPath(path, i), nameBase + "_" + i));
-        case "SubmodelElementCollection", "Entity" ->
-            itemObject(owner, a, item, childPath(path, i), nameBase + "_" + i)
-                .ifPresent(values::add);
+        case "SubmodelElementCollection", "Entity" -> itemObject(owner, a, item,
+            childPath(path, i), text(item, "idShort").map(Naming::memberName)
+                .orElse(nameBase + "_" + i))
+            .ifPresent(values::add);
         default -> ctx.od().warn(where(owner, a.name) + ": list item of type "
             + modelType(item) + " omitted");
       }
