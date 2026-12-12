@@ -37,7 +37,7 @@ aas2cd-Version unter <https://awortmann.github.io/aas2cd-web/handbuch/>.
 Java 21 oder neuer:
 
 ```bash
-java -jar aas2cd-0.3.0.jar --version
+java -jar aas2cd-0.4.0.jar --version
 ```
 
 **Selbst bauen:** Voraussetzungen: JDK 21+ (MontiCore 7.9 ist für Java 21 kompiliert) und Maven. MontiCore wird
@@ -117,7 +117,7 @@ gleicher semanticId werden dabei zu einer Klasse zusammengeführt.
 | `--od-svg <file>` | Objektdiagramm zusätzlich als SVG rendern |
 | `--od-pdf <file>` | Objektdiagramm zusätzlich als PDF rendern; `--no-od` unterdrückt es |
 | `--no-validate` | MontiCore-Validierung überspringen |
-| `-V, --version` | Version ausgeben (z. B. `aas2cd 0.3.0`) |
+| `-V, --version` | Version ausgeben (z. B. `aas2cd 0.4.0`) |
 | `-h, --help` | Hilfe ausgeben |
 
 Hinweise zur Übersetzung (verlustbehaftete Stellen) stehen im Kopfkommentar des Diagramms und
