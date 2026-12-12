@@ -7,6 +7,15 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
 
 ## [Unreleased]
 
+### Geändert
+
+- Eingaben für das Metamodell V1.0 oder V2.0 werden mit einer klaren Meldung und Exit-Code 3
+  abgewiesen (`metamodel V2.0 is not supported; aas2cd reads V3.0 and V3.1 …`). Bisher brach
+  XML mit einer unverständlichen Parser-Meldung ab, und JSON ergab mit Exit-Code 0 ein fast leeres
+  Diagramm mit irreführenden Hinweisen. Erkannt werden der XML-Namespace `…/aas/1/0` bzw.
+  `…/aas/2/0` und in JSON `assets`, `identification` und `modelType` als Objekt (neue Klasse
+  `MetamodelVersion`).
+
 ## [0.4.0] - 2026-12-12
 
 ### Hinzugefügt

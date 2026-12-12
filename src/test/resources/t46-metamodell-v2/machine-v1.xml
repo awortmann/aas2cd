@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<aas:aasenv xmlns:aas="http://www.admin-shell.io/aas/1/0">
+  <aas:assetAdministrationShells>
+    <aas:assetAdministrationShell>
+      <aas:idShort>Machine</aas:idShort>
+      <aas:identification idType="IRI">urn:t46:aas</aas:identification>
+    </aas:assetAdministrationShell>
+  </aas:assetAdministrationShells>
+  <aas:submodels>
+    <aas:submodel>
+      <aas:idShort>Data</aas:idShort>
+      <aas:identification idType="IRI">urn:t46:sm</aas:identification>
+      <aas:submodelElements>
+        <aas:submodelElement>
+          <aas:property>
+            <aas:idShort>Speed</aas:idShort>
+            <aas:valueType>double</aas:valueType>
+            <aas:value>12.5</aas:value>
+          </aas:property>
+        </aas:submodelElement>
+      </aas:submodelElements>
+    </aas:submodel>
+  </aas:submodels>
+</aas:aasenv>

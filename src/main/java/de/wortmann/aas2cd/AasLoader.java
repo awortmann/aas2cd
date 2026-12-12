@@ -121,16 +121,19 @@ public final class AasLoader {
     Format format = Format.detect(fileName, content);
     try {
       return switch (format) {
-        case JSON -> JSON.readTree(content);
-        case XML -> readXml(content);
+        case JSON -> readJson(fileName, content);
+        case XML -> readXml(fileName, content);
         case AASX -> {
           try (InputStream in = new ByteArrayInputStream(content)) {
             byte[] part = new AASXDeserializer(in).getResourceString()
                 .getBytes(StandardCharsets.UTF_8);
-            yield Format.detect("environment", part) == Format.XML ? readXml(part) : JSON.readTree(part);
+            yield Format.detect("environment", part) == Format.XML
+                ? readXml(fileName, part) : readJson(fileName, part);
           }
         }
       };
+    } catch (MetamodelVersion.UnsupportedVersionException e) {
+      throw e;
     } catch (IOException e) {
       // inside AASX packages, report like AAS4J did: first line only, without parser location
       String message = format == Format.AASX ? rootMessage(e) : e.getMessage();
@@ -142,8 +145,16 @@ public final class AasLoader {
   }
 
   /** Reads an XML environment with AAS4J, after restoring metamodel defaults it would lose. */
-  private static JsonNode readXml(byte[] content) throws Exception {
+  private static JsonNode readXml(String fileName, byte[] content) throws Exception {
+    MetamodelVersion.checkXml(fileName, content);
     return toJson(new XmlDeserializer().read(XmlDefaults.withOrderRelevant(stripBom(content))));
+  }
+
+  /** Reads a JSON environment; rejects one serialized for the metamodel V2.0 or older. */
+  private static JsonNode readJson(String fileName, byte[] content) throws IOException {
+    JsonNode environment = JSON.readTree(content);
+    MetamodelVersion.checkJson(fileName, environment);
+    return environment;
   }
 
   /**

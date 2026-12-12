@@ -1,0 +1,73 @@
+{
+  "assetAdministrationShells": [
+    {
+      "idShort": "Machine",
+      "identification": {
+        "idType": "IRI",
+        "id": "urn:t46:aas"
+      },
+      "modelType": {
+        "name": "AssetAdministrationShell"
+      },
+      "asset": {
+        "keys": [
+          {
+            "type": "Asset",
+            "local": true,
+            "value": "urn:t46:asset",
+            "idType": "IRI"
+          }
+        ]
+      },
+      "submodels": [
+        {
+          "keys": [
+            {
+              "type": "Submodel",
+              "local": true,
+              "value": "urn:t46:sm",
+              "idType": "IRI"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "idShort": "Asset",
+      "identification": {
+        "idType": "IRI",
+        "id": "urn:t46:asset"
+      },
+      "kind": "Instance",
+      "modelType": {
+        "name": "Asset"
+      }
+    }
+  ],
+  "submodels": [
+    {
+      "idShort": "Data",
+      "identification": {
+        "idType": "IRI",
+        "id": "urn:t46:sm"
+      },
+      "kind": "Instance",
+      "modelType": {
+        "name": "Submodel"
+      },
+      "submodelElements": [
+        {
+          "idShort": "Speed",
+          "modelType": {
+            "name": "Property"
+          },
+          "valueType": "double",
+          "value": "12.5"
+        }
+      ]
+    }
+  ],
+  "conceptDescriptions": []
+}

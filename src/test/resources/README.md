@@ -3,15 +3,15 @@
 Jeder Testfall hat einen eigenen Ordner mit seinen Eingabedateien und einer `README.md`, die
 Zweck, Eingabe, Ablauf und erwartetes Ergebnis beschreibt. Es gibt zwei Arten:
 
-- **Ende-zu-Ende-Tests T1 bis T45** in
+- **Ende-zu-Ende-Tests T1 bis T46** in
   [`AasToCdTranslatorTest`](../java/de/wortmann/aas2cd/AasToCdTranslatorTest.java): übersetzen
   ganze AAS-Modelle und prüfen das Ergebnis.
-- **Unit-Tests U1 bis U19**, je eine Testklasse pro geprüfter Klasse (`<Klasse>Test`): prüfen
+- **Unit-Tests U1 bis U20**, je eine Testklasse pro geprüfter Klasse (`<Klasse>Test`): prüfen
   einzelne Hilfsklassen mit kleinen, im Test stehenden JSON-Bausteinen, auch Grenzfälle, die in
   keinem IDTA-Template vorkommen. Ihre Ordner enthalten nur die README.
 
-Ausführen mit `mvn test` (333 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T45 und
-U1 bis U19.
+Ausführen mit `mvn test` (338 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T46 und
+U1 bis U20.
 
 ## Prüfprinzip
 
@@ -79,6 +79,7 @@ identische Dateien nur einmal.
 | T43 | [t43-od-zahlenbereiche](t43-od-zahlenbereiche/README.md) | Zahlen außerhalb des Bereichs ihres CD4Code-Typs bleiben Text und werden gemeldet | JSON |
 | T44 | [t44-metamodell-v31](t44-metamodell-v31/README.md) | Metamodell V3.1: `Role`, optionale `entityType`, `contentType` und Relationsenden, idShort von Listenelementen, Standardwert von `orderRelevant`; JSON, XML und AASX gleich | JSON, XML, AASX |
 | T45 | [t45-aasx-kompression](t45-aasx-kompression/README.md) | AASX mit stark komprimiertem Teil (1:117) wird gelesen, eine Zip-Bombe (1:1030) weiter abgelehnt | AASX |
+| T46 | [t46-metamodell-v2](t46-metamodell-v2/README.md) | Eingaben für Metamodell V1.0 und V2.0 werden mit klarer Meldung und Exit-Code 3 abgewiesen | JSON, XML, AASX |
 
 ## Unit-Tests
 
@@ -103,6 +104,7 @@ identische Dateien nur einmal.
 | U17 | [u17-svg-renderer](u17-svg-renderer/README.md) | `SvgRenderer` | SVG-Ausgabe; Sicherheitsprofil `SANDBOX` verhindert `!include` und `%getenv` |
 | U18 | [u18-diagram-renderer](u18-diagram-renderer/README.md) | `DiagramRenderer` | SVG und PDF; deterministisches PDF mit Text; Sicherheitsprofil auch für PDF; Hinweise zu großen Seiten und fehlenden Zeichen |
 | U19 | [u19-xml-defaults](u19-xml-defaults/README.md) | `XmlDefaults` | `orderRelevant = true` in XML-Listen ohne Angabe; vorhandene Werte, fehlerhaftes XML und DTDs bleiben unverändert |
+| U20 | [u20-metamodel-version](u20-metamodel-version/README.md) | `MetamodelVersion` | Merkmale von V2.0 in JSON, XML-Namespaces von V1.0/V2.0; V3-Eingaben bleiben unberührt |
 
 ## Nicht abgedeckt
 

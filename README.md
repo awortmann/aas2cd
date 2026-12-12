@@ -91,6 +91,14 @@ relevante Neuerungen von V3.1:
 `DateTimeUtc` (z. B. `lastUpdate` eines Events) und längere Identifier ändern an der Übersetzung
 nichts. Getestet in T13 und T44.
 
+Dateien für das Metamodell **V1.0 oder V2.0** liest aas2cd nicht. Sie werden mit einer Meldung
+und Exit-Code 3 abgewiesen, zum Beispiel
+`error: machine.json: metamodel V2.0 or older is not supported; aas2cd reads V3.0 and V3.1
+(convert the file, e.g. with the AASX Package Explorer)`. Erkannt werden sie am XML-Namespace
+`http://www.admin-shell.io/aas/1/0` bzw. `…/2/0` und in JSON an einem Abschnitt `assets`, an
+`identification` statt `id` oder an `modelType` als Objekt (`{"name": "Submodel"}`). Getestet in
+T46.
+
 Mehrere Eingabedateien, auch in gemischten Formaten, ergeben **ein** Diagramm. Elemente mit
 gleicher semanticId werden dabei zu einer Klasse zusammengeführt.
 
@@ -479,6 +487,7 @@ Packages: `de.wortmann.aas2cd` (Übersetzung) und `de.wortmann.aas2cd.model` (Zw
 | `Aas2CdCli` | Kommandozeile: laden, übersetzen, prüfen, schreiben; Exit-Codes |
 | `CliArguments` | parst die Kommandozeile über zwei Optionstabellen (Schalter, Optionen mit Wert) |
 | `AasLoader` | liest JSON, XML und AASX (über AAS4J) in den JSON-Baum des Metamodells |
+| `MetamodelVersion` | erkennt Eingaben für das Metamodell V1.0 und V2.0 und weist sie mit klarer Meldung ab |
 | `XmlDefaults` | ergänzt in XML vor dem Einlesen `orderRelevant = true` bei Listen ohne Angabe (Standardwert des Metamodells, den AAS4J 3 sonst als `false` liest) |
 | `AasToCdTranslator` | öffentliche Schnittstelle; steuert die Phasen: Submodelle, Shells, Operationen, Referenzen/Relationen, Optionalität zusammengeführter Member |
 | `TranslationContext` | Zustand eines Laufs (pro Aufruf neu) und gemeinsame Bausteine: Typidentität, Namen, Attribute, Kompositionen, Annotationen |
@@ -575,8 +584,8 @@ Ohne `-Drevision` baut Maven die Version aus der `pom.xml` (`<revision>`), z. B.
 
 ## Tests
 
-`mvn test` führt 45 Ende-zu-Ende-Testfälle (T1 bis T45) und 19 Unit-Tests (U1 bis U19) aus,
-zusammen 333 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
+`mvn test` führt 46 Ende-zu-Ende-Testfälle (T1 bis T46) und 20 Unit-Tests (U1 bis U20) aus,
+zusammen 338 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
 IDTA-Submodel-Templates als JSON, XML und AASX (Digital Nameplate 3.0.3 und 4.0, Contact
 Information 1.0.4, Hierarchical Structures/BoM 1.1.2, Time Series Data 1.1.3 mit Operationen)
 und mit selbst erstellten Modellen für die übrigen Regeln. Alle Ergebnisse werden mit MontiCore

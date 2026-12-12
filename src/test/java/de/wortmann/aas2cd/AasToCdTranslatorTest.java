@@ -936,6 +936,35 @@ class AasToCdTranslatorTest {
         translate(folder, "nameplate-3-0-3-ns31.xml"));
   }
 
+  /**
+   * T46: input for the metamodel V1.0 or V2.0 is rejected with a clear message and exit code 3,
+   * as JSON, XML and AASX, instead of a nearly empty diagram or an unrelated parser error.
+   */
+  @DisplayName("T46: Metamodell V1.0 und V2.0 werden abgewiesen")
+  @Test
+  void metamodelV2Rejected() throws IOException {
+    String folder = "t46-metamodell-v2";
+    String supported = "is not supported; aas2cd reads V3.0 and V3.1 "
+        + "(convert the file, e.g. with the AASX Package Explorer)";
+    for (String[] c : new String[][] {
+        {"machine-v2.json", "V2.0 or older"}, {"machine-v2.xml", "V2.0"},
+        {"machine-v1.xml", "V1.0"}, {"machine-v2.aasx", "V2.0"}}) {
+      IOException e = assertThrows(IOException.class, () -> AasLoader.load(file(folder, c[0])));
+      assertEquals(c[0] + ": metamodel " + c[1] + " " + supported, e.getMessage());
+    }
+    PrintStream originalErr = System.err;
+    ByteArrayOutputStream err = new ByteArrayOutputStream();
+    System.setErr(new PrintStream(err, true, StandardCharsets.UTF_8));
+    try {
+      assertEquals(Aas2CdCli.INPUT_ERROR,
+          Aas2CdCli.run(file(folder, "machine-v2.json").toString()));
+    } finally {
+      System.setErr(originalErr);
+    }
+    assertContains(err.toString(StandardCharsets.UTF_8),
+        "error: machine-v2.json: metamodel V2.0 or older " + supported);
+  }
+
   /** Runs the command line, expects exit code 0 and returns what it wrote to stderr. */
   private static String runCli(String... args) throws IOException {
     PrintStream originalErr = System.err;
