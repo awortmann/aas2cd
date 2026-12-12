@@ -153,9 +153,9 @@ Sie lassen sich daher direkt in MontiCore-Werkzeugketten weiterverwenden, etwa z
     <rect x="200" y="40" width="150" height="110" rx="6" fill="#f6f8fa" stroke="#57606a"/>
     <text x="275" y="65" text-anchor="middle" font-weight="600">AasLoader</text>
     <text x="275" y="88" text-anchor="middle" fill="#57606a" font-size="12">erkennt das Format</text>
-    <text x="275" y="106" text-anchor="middle" fill="#57606a" font-size="12">am Inhalt, liest über</text>
-    <text x="275" y="124" text-anchor="middle" fill="#57606a" font-size="12">Eclipse AAS4J in einen</text>
-    <text x="275" y="142" text-anchor="middle" fill="#57606a" font-size="12">JSON-Baum (V3.0/V3.1)</text>
+    <text x="275" y="106" text-anchor="middle" fill="#57606a" font-size="12">am Inhalt; XML/AASX</text>
+    <text x="275" y="124" text-anchor="middle" fill="#57606a" font-size="12">über Eclipse AAS4J, alle</text>
+    <text x="275" y="142" text-anchor="middle" fill="#57606a" font-size="12">als JSON-Baum (V3.0/V3.1)</text>
 
     <rect x="390" y="10" width="230" height="170" rx="6" fill="#eeedfe" stroke="#534ab7"/>
     <text x="505" y="33" text-anchor="middle" font-weight="600" fill="#3c3489">AasToCdTranslator</text>
@@ -184,7 +184,7 @@ Sie lassen sich daher direkt in MontiCore-Werkzeugketten weiterverwenden, etwa z
     <rect x="660" y="230" width="310" height="80" rx="6" fill="#faeeda" stroke="#854f0b"/>
     <text x="815" y="255" text-anchor="middle" font-weight="600" fill="#633806">Prüfung und Grafik</text>
     <text x="815" y="277" text-anchor="middle" fill="#854f0b" font-size="12">MontiCore: Parser, Symboltabelle, CoCos;</text>
-    <text x="815" y="295" text-anchor="middle" fill="#854f0b" font-size="12">Konformität OD↔CD; PlantUML und SVG</text>
+    <text x="815" y="295" text-anchor="middle" fill="#854f0b" font-size="12">Konformität OD↔CD; PlantUML, SVG, PDF</text>
 
     <line x1="160" y1="95" x2="198" y2="95" stroke="#57606a" stroke-width="1.5" marker-end="url(#ar)"/>
     <line x1="350" y1="95" x2="388" y2="95" stroke="#57606a" stroke-width="1.5" marker-end="url(#ar)"/>
@@ -198,9 +198,9 @@ Sie lassen sich daher direkt in MontiCore-Werkzeugketten weiterverwenden, etwa z
   </g>
 </svg>
 <ol>
-  <li><strong>Laden.</strong> Jede Eingabedatei wird am Inhalt erkannt (JSON, XML oder AASX-Paket) und über
-    Eclipse AAS4J in den JSON-Baum des Metamodells (V3.0 oder V3.1) überführt. Mehrere Dateien werden gemeinsam
-    übersetzt.</li>
+  <li><strong>Laden.</strong> Jede Eingabedatei wird am Inhalt erkannt (JSON, XML oder AASX-Paket) und in den
+    JSON-Baum des Metamodells (V3.0 oder V3.1) überführt. JSON liest aas2cd direkt, XML und AASX über Eclipse
+    AAS4J. Mehrere Dateien werden gemeinsam übersetzt.</li>
   <li><strong>Übersetzen in Phasen.</strong> Der Übersetzer arbeitet in einer festen Reihenfolge: Erst
     entstehen die Klassen aus Templates und Submodellen, dann die der Shells, dann die Methoden der
     Operationen. Referenzen und Relationen werden zuletzt aufgelöst, wenn alle Zielklassen existieren.
@@ -246,9 +246,11 @@ fehlende Pflichtwerte im Objektdiagramm. Angaben ohne UML-Gegenstück, etwa Einh
 semanticIds, werden Stereotype.</p>
 <h4>Namen</h4>
 <p>Klassen heißen wie das <code>idShort</code> in UpperCamelCase, Attribute und Rollen in lowerCamelCase.
-IDTA-Zählplatzhalter wie <code>{00}</code> werden entfernt, Java-Schlüsselwörter bekommen ein angehängtes
-<code>_</code> (<code>class_</code>). Namen von Listenelementen werden aus dem Listennamen in die Einzahl
-gesetzt (<code>Markings</code> → <code>Marking</code>).</p>
+IDTA-Zählplatzhalter wie <code>{00}</code> werden entfernt, führende Unterstriche ebenfalls. Schlüsselwörter
+von CD4Code und Java sowie eingebaute Typnamen bekommen ein angehängtes <code>_</code> (<code>class_</code>,
+<code>Date_</code>). Beginnt ein idShort mit einer Ziffer, wird <code>N</code> bzw. <code>n</code> vorangestellt
+(<code>221-412</code> → Klasse <code>N221_412</code>, Rolle <code>n221_412</code>). Namen von Listenelementen
+werden aus dem Listennamen in die Einzahl gesetzt (<code>Markings</code> → <code>Marking</code>).</p>
 
 <h3 id="k1-aufruf">1.4 Aufruf</h3>
 <p>aas2cd ist ein ausführbares Jar (Java 21 oder neuer). Ein typischer Aufruf übersetzt ein oder mehrere
@@ -262,11 +264,12 @@ Modelle in ein Klassendiagramm, schreibt das Objektdiagramm daneben und erzeugt 
   <tr><td><code>--plantuml &lt;file&gt;</code>, <code>--svg &lt;file&gt;</code>, <code>--pdf &lt;file&gt;</code></td><td>Klassendiagramm als PlantUML, SVG bzw. PDF</td></tr>
   <tr><td><code>--od-plantuml &lt;file&gt;</code>, <code>--od-svg &lt;file&gt;</code>, <code>--od-pdf &lt;file&gt;</code></td><td>Objektdiagramm als PlantUML, SVG bzw. PDF (PDF: lateinische Schrift; sehr große Seiten zeigen manche Betrachter nicht)</td></tr>
   <tr><td><code>--plantuml-detail</code></td><td>Grafiken mit Einheiten, kurzen Stereotyp-Werten, Notizen und Hinweisen</td></tr>
-  <tr><td><code>--plantuml-style uml</code></td><td>Grafiken schwarz-weiß im UML-Stil, Member in CD4Code-Schreibweise</td></tr>
+  <tr><td><code>--plantuml-style classic|uml</code></td><td>Stil der Grafiken: <code>classic</code> (Standard) farbig mit Klassensymbolen, <code>uml</code> schwarz-weiß mit Membern in CD4Code-Schreibweise</td></tr>
   <tr><td><code>-n, --name</code>, <code>-p, --package</code></td><td>Name und Package des Klassendiagramms</td></tr>
   <tr><td><code>--no-shells</code>, <code>--no-semantic-ids</code>, <code>--no-documentation</code></td><td>Shells, semanticId-Stereotype bzw. Dokumentation weglassen</td></tr>
   <tr><td><code>--no-merge</code>, <code>--merge-instances</code></td><td>nicht über die semanticId zusammenführen bzw. Instanzen mit dem Template zusammenführen statt sie zu prüfen</td></tr>
   <tr><td><code>--no-validate</code></td><td>MontiCore-Prüfung überspringen</td></tr>
+  <tr><td><code>-V, --version</code>, <code>-h, --help</code></td><td>Version bzw. Hilfe ausgeben</td></tr>
 </table>
 <p>Exit-Codes: 0 bei Erfolg, 1 bei ungültigem Ergebnis (MontiCore-Fehler), 2 bei falschem Aufruf, 3 bei
 nicht lesbarer Eingabe.</p>
@@ -624,10 +627,12 @@ zwei Shells, von denen eine auf ein fehlendes Submodel verweist. Ergebnis: 7 Kla
 <p>Was hier passiert:</p>
 <ul>
   <li>Die Listenelemente von <code>Axes</code> haben die semanticId <code>…/Axis</code> und werden zur Klasse
-    <code>Axis</code>, die Liste zur geordneten Komposition <code>[*] {ordered}</code>. Die zwei Achsen
-    haben verschiedene Elemente, daher sind <code>travel…</code> und <code>homed</code> optional.</li>
-  <li>Der <code>Range</code> <em>Travel</em> wird zu <code>travelMin</code> und <code>travelMax</code>,
-    die Liste von Ganzzahlen zu <code>List&lt;Integer&gt;</code>.</li>
+    <code>Axis</code>, die Liste zur geordneten Komposition <code>[*] {ordered}</code>. Nur eine der zwei Achsen
+    hat <em>Homed</em>, daher ist <code>homed</code> optional.</li>
+  <li>Der <code>Range</code> <em>Travel</em> wird zu den optionalen Attributen <code>travelMin</code> und
+    <code>travelMax</code>, die Liste von Ganzzahlen zu <code>List&lt;Integer&gt;</code>.</li>
+  <li>Der Blob <em>Configuration</em> der Steuerung hat keinen Wert und keinen Kardinalitäts-Qualifier; in einer
+    Instanz ohne Template wird er deshalb <code>Optional&lt;String&gt;</code>.</li>
   <li>Die Relation <em>ControlledBy</em> wird eine benannte Assoziation, der auflösbare Verweis
     <em>ActiveAxis</em> eine gerichtete Assoziation, der externe Verweis <em>Manual</em> ein
     <code>&lt;&lt;reference&gt;&gt; String</code>.</li>
@@ -1551,6 +1556,9 @@ eine geordnete Komposition zu einer Klasse für die Listenelemente.</p>
     (<code>axis1</code> statt <code>axis</code>); die Klasse bleibt der gemeinsame Typ der Elemente.</li>
   <li>Listen von Listen werden verschachtelte Listentypen (<code>List&lt;List&lt;Double&gt;&gt;</code>);
     Collections darin werden benannte Objekte im Listenwert.</li>
+  <li>Listen von ReferenceElements und RelationshipElements werden Element für Element übersetzt (siehe 3.9
+    und 3.10). Listen gemischter Elemente (<code>typeValueListElement = SubmodelElement</code>) haben in
+    CD4Code keinen Typ; sie bleiben ein Kommentar mit Hinweis.</li>
 </ul>
 <div class="stack">
   <details open><summary>Eingabe</summary><pre class="code json"><code>{
@@ -1922,6 +1930,8 @@ zwischen ihnen; der Besitzer der Relation spielt dabei keine Rolle.</p>
     mit Hinweis.</li>
   <li>Assoziationsnamen sind im Diagramm eindeutig; ein vergebener Name wird mit der Quellklasse
     qualifiziert (<code>entryNodeHasPart</code>).</li>
+  <li>In einer Liste von RelationshipElements wird jedes Element eine Relation; im Objektdiagramm entsteht je
+    Element ein Link.</li>
   <li>Die Annotationen eines AnnotatedRelationshipElement werden bisher nur gemeldet.</li>
 </ul>
 <div class="stack">
@@ -2034,7 +2044,8 @@ zwischen ihnen; der Besitzer der Relation spielt dabei keine Rolle.</p>
 <!-- 3.11 Operation -->
 <h3 id="k3-operation">3.11 Operation</h3>
 <p>Eine Operation wird eine Methode der umgebenden Klasse. Eingaben werden Parameter, die Ausgabe der
-Rückgabetyp.</p>
+Rückgabetyp. Weil eine Methode nur einen Rückgabetyp hat, fasst eine Ergebnisklasse mehrere Ausgaben
+zusammen.</p>
 <div class="schema">
   <div class="meta"><div class="head"><small>«metaclass»</small>Operation</div><ul>
     <li><span class="f1">idShort : String</span></li>
@@ -2046,13 +2057,24 @@ Rückgabetyp.</p>
   <div class="target">
     <h5>Klassendiagramm</h5>
     <pre><span class="f3">⟨Rückgabe⟩</span> <span class="f1">⟨name⟩</span>(<span class="f2">⟨Typ⟩ ⟨eingabe⟩</span>, <span class="f4">⟨Typ⟩ ⟨inout⟩</span>);</pre>
+    <h5>Klassendiagramm: mehrere Ausgaben oder inoutput-Variablen</h5>
+    <pre>&lt;&lt;<span class="f4">inout="⟨Inout⟩"</span>&gt;&gt; <span class="f1">⟨Name⟩</span>Result <span class="f1">⟨name⟩</span>(<span class="f2">⟨Typ⟩ ⟨eingabe⟩</span>, <span class="f4">⟨Typ⟩ ⟨inout⟩</span>);
+&lt;&lt;operationResult&gt;&gt; class <span class="f1">⟨Name⟩</span>Result {
+  <span class="f3">⟨Typ⟩ ⟨ausgabe1⟩;  ⟨Typ⟩ ⟨ausgabe2⟩;</span>  <span class="f4">⟨Typ⟩ ⟨inout⟩;</span>
+}</pre>
     <h5>Objektdiagramm (Kommentar am Objekt)</h5>
     <pre>// <span class="f1">⟨name⟩</span>(<span class="f2">⟨eingabe⟩ = ⟨wert⟩</span>) : <span class="f3">⟨ausgabe⟩ = ⟨wert⟩</span></pre>
   </div>
 </div>
 <ul class="rules">
-  <li>Rückgabetyp: keine Ausgabe → <code>void</code>; eine Ausgabe → ihr Typ; mehrere Ausgaben oder
-    inoutput-Variablen → eine Ergebnisklasse <code>⟨Name⟩Result</code>.</li>
+  <li>Rückgabetyp: ohne Ausgabe <code>void</code>; bei genau einer Ausgabe ihr Typ; bei mehreren Ausgaben,
+    einer Range-Ausgabe oder mindestens einer inoutput-Variable eine Ergebnisklasse
+    <code>⟨Name⟩Result</code> mit dem Stereotyp <code>&lt;&lt;operationResult&gt;&gt;</code>. Jede Ausgabe wird
+    ein Attribut dieser Klasse, nach denselben Regeln wie Submodel-Elemente.</li>
+  <li>Eine inoutput-Variable ist Ein- und Ausgabe zugleich: Sie wird Parameter und Attribut der
+    Ergebnisklasse, und der Stereotyp <code>&lt;&lt;inout="…"&gt;&gt;</code> an der Methode nennt sie.</li>
+  <li>Gleichnamige Operationen in zusammengeführten Vorkommen werden eine Methode. Weicht die Signatur ab,
+    bleibt die erste, und ein Hinweis meldet den Konflikt.</li>
   <li>Parametertypen folgen den Regeln der Attribute (Property, MultiLanguageProperty, Range als zwei
     Parameter, Collections als eigene Klassen).</li>
   <li>Ein Objektdiagramm zeigt Zustände, keine Aufrufe. Werte von Variablen stehen daher als Kommentar
@@ -2090,6 +2112,48 @@ Rückgabetyp.</p>
               }
             }
           ]
+        },
+        {
+          &quot;modelType&quot;: &quot;Operation&quot;,
+          &quot;idShort&quot;: &quot;Calibrate&quot;,
+          &quot;inputVariables&quot;: [
+            {
+              &quot;value&quot;: {
+                &quot;modelType&quot;: &quot;Property&quot;,
+                &quot;idShort&quot;: &quot;Axis&quot;,
+                &quot;valueType&quot;: &quot;xs:string&quot;,
+                &quot;value&quot;: &quot;X&quot;
+              }
+            }
+          ],
+          &quot;outputVariables&quot;: [
+            {
+              &quot;value&quot;: {
+                &quot;modelType&quot;: &quot;Property&quot;,
+                &quot;idShort&quot;: &quot;Deviation&quot;,
+                &quot;valueType&quot;: &quot;xs:double&quot;,
+                &quot;value&quot;: &quot;0.02&quot;
+              }
+            },
+            {
+              &quot;value&quot;: {
+                &quot;modelType&quot;: &quot;Property&quot;,
+                &quot;idShort&quot;: &quot;Passed&quot;,
+                &quot;valueType&quot;: &quot;xs:boolean&quot;,
+                &quot;value&quot;: &quot;true&quot;
+              }
+            }
+          ],
+          &quot;inoutputVariables&quot;: [
+            {
+              &quot;value&quot;: {
+                &quot;modelType&quot;: &quot;Property&quot;,
+                &quot;idShort&quot;: &quot;Offset&quot;,
+                &quot;valueType&quot;: &quot;xs:double&quot;,
+                &quot;value&quot;: &quot;0.15&quot;
+              }
+            }
+          ]
         }
       ]
     }
@@ -2099,8 +2163,15 @@ Rückgabetyp.</p>
 
   <span class="tok-stereo">&lt;&lt;submodel&gt;&gt;</span> <span class="tok-kw">class</span> Control {
     boolean startProgram(String program);
+    <span class="tok-stereo">&lt;&lt;inout=&quot;Offset&quot;&gt;&gt;</span> CalibrateResult calibrate(String axis, double offset);
   }
-}</code></pre></div><div><figure class="diagram"><img alt="Klassendiagramm" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJDTEFTUyIgc3R5bGU9IndpZHRoOjMxMXB4O2hlaWdodDoxMzBweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB3aWR0aD0iMzExcHgiIGhlaWdodD0iMTMwcHgiIHZpZXdCb3g9IjAgMCAzMTEgMTMwIiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48ZyBjbGFzcz0idGl0bGUiIGRhdGEtc291cmNlLWxpbmU9IjMiPjx0ZXh0IHg9IjEyMy45NjIiIHk9IjIzLjUzNSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNTYuMDc1IiBmb250LXdlaWdodD0iNzAwIj5CZWlzcGllbDwvdGV4dD48L2c+PCEtLWNsYXNzIENvbnRyb2wtLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJDb250cm9sIiBpZD0iZW50MDAwMSIgZGF0YS1zb3VyY2UtbGluZT0iNyI+PHJlY3QgeD0iNiIgeT0iNDkuNDg4IiB3aWR0aD0iMjg4LjcyNiIgaGVpZ2h0PSI2NS4xMDkiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjxlbGxpcHNlIGN4PSIxMTMuMTI2IiBjeT0iNjkuNzk5IiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0iI0FERDFCMiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwYXRoIGQ9Ik0xMTUuNiw3NS45NDIgUTExNS4wMTksNzYuMjQxIDExNC4zNzksNzYuMzkgUTExMy43NCw3Ni41NCAxMTMuMDM1LDc2LjU0IFExMTAuNTI4LDc2LjU0IDEwOS4yMDgsNzQuODg4IFExMDcuODg4LDczLjIzNiAxMDcuODg4LDcwLjExNSBRMTA3Ljg4OCw2Ni45ODUgMTA5LjIwOCw2NS4zMzMgUTExMC41MjgsNjMuNjgyIDExMy4wMzUsNjMuNjgyIFExMTMuNzQsNjMuNjgyIDExNC4zODgsNjMuODMxIFExMTUuMDM1LDYzLjk4IDExNS42LDY0LjI3OSBMMTE1LjYsNjcuMDAyIFExMTQuOTY5LDY2LjQyMSAxMTQuMzc1LDY2LjE1MSBRMTEzLjc4Miw2NS44ODEgMTEzLjE1MSw2NS44ODEgUTExMS44MDYsNjUuODgxIDExMS4xMjEsNjYuOTQ4IFExMTAuNDM3LDY4LjAxNSAxMTAuNDM3LDcwLjExNSBRMTEwLjQzNyw3Mi4yMDcgMTExLjEyMSw3My4yNzMgUTExMS44MDYsNzQuMzQgMTEzLjE1MSw3NC4zNCBRMTEzLjc4Miw3NC4zNCAxMTQuMzc1LDc0LjA3IFExMTQuOTY5LDczLjggMTE1LjYsNzMuMjE5IFogIiBmaWxsPSIjMDAwIi8+PHRleHQgeD0iMTMxLjYyNiIgeT0iNjYuMDkiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTIiIHRleHRMZW5ndGg9IjY5Ljk3MyIgZm9udC1zdHlsZT0iaXRhbGljIj7Cq3N1Ym1vZGVswrs8L3RleHQ+PHRleHQgeD0iMTQxLjMyIiB5PSI4Mi4xNTYiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjUwLjU4NiI+Q29udHJvbDwvdGV4dD48bGluZSB4MT0iNyIgeTE9IjkwLjEwOSIgeDI9IjI5My43MjYiIHkyPSI5MC4xMDkiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjx0ZXh0IHg9IjEyIiB5PSIxMDcuNjQ1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIyNzYuNzI2Ij5zdGFydFByb2dyYW0ocHJvZ3JhbSA6IFN0cmluZykgOiBib29sZWFuPC90ZXh0PjwvZz48P3BsYW50dW1sLXNyYyA5T21uSldEMTM0THhkLTlKMUdmR0gzZUtIRzhBYjJ2SUprM1BEU2tHY1Y3OHpYT0J1a3ZQZUZkbElxendEenJ1Z2VwMll5dTFobkJTYzNQdWFvUjY4SUZJMGNQXzc0UXljclBTVGxWUVZyTk16bDNmd3IzYUE4OE5vVHdwNUZoOGVxMWdabUxMUVg5cHlhamtkT3FoWGlCa3BuNk1xbm5vN0JJVHl2VFdJX0hkeUFlakowbHNVdnpKckw3QXVPMWwwWnBPdWNHd2hQTlJfYXl5dVJvTXNkSXRsZ0hRWDFsenExSzA/PjwvZz48L3N2Zz4="><figcaption>Klassendiagramm – zum Vergrößern anklicken</figcaption></figure></div></div>
+
+  <span class="tok-stereo">&lt;&lt;operationResult&gt;&gt;</span> <span class="tok-kw">class</span> CalibrateResult {
+    double deviation;
+    boolean passed;
+    double offset;
+  }
+}</code></pre></div><div><figure class="diagram"><img alt="Klassendiagramm" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJDTEFTUyIgc3R5bGU9IndpZHRoOjU1OXB4O2hlaWdodDoxNjNweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB3aWR0aD0iNTU5cHgiIGhlaWdodD0iMTYzcHgiIHZpZXdCb3g9IjAgMCA1NTkgMTYzIiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48ZyBjbGFzcz0idGl0bGUiIGRhdGEtc291cmNlLWxpbmU9IjMiPjx0ZXh0IHg9IjI0OC4yMTIiIHk9IjIzLjUzNSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNTYuMDc1IiBmb250LXdlaWdodD0iNzAwIj5CZWlzcGllbDwvdGV4dD48L2c+PCEtLWNsYXNzIENvbnRyb2wtLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJDb250cm9sIiBpZD0iZW50MDAwMSIgZGF0YS1zb3VyY2UtbGluZT0iNyI+PHJlY3QgeD0iNiIgeT0iNTcuNDg4IiB3aWR0aD0iMzg0LjAxMiIgaGVpZ2h0PSI4MS41OTgiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjxlbGxpcHNlIGN4PSIxNjAuNzciIGN5PSI3Ny43OTkiIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSIjQUREMUIyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBhdGggZD0iTTE2My4yNDMsODMuOTQyIFExNjIuNjYyLDg0LjI0MSAxNjIuMDIyLDg0LjM5IFExNjEuMzgzLDg0LjU0IDE2MC42NzgsODQuNTQgUTE1OC4xNzEsODQuNTQgMTU2Ljg1MSw4Mi44ODggUTE1NS41MzEsODEuMjM2IDE1NS41MzEsNzguMTE1IFExNTUuNTMxLDc0Ljk4NSAxNTYuODUxLDczLjMzMyBRMTU4LjE3MSw3MS42ODIgMTYwLjY3OCw3MS42ODIgUTE2MS4zODMsNzEuNjgyIDE2Mi4wMzEsNzEuODMxIFExNjIuNjc4LDcxLjk4IDE2My4yNDMsNzIuMjc5IEwxNjMuMjQzLDc1LjAwMiBRMTYyLjYxMiw3NC40MjEgMTYyLjAxOCw3NC4xNTEgUTE2MS40MjUsNzMuODgxIDE2MC43OTQsNzMuODgxIFExNTkuNDQ5LDczLjg4MSAxNTguNzY0LDc0Ljk0OCBRMTU4LjA4LDc2LjAxNSAxNTguMDgsNzguMTE1IFExNTguMDgsODAuMjA3IDE1OC43NjQsODEuMjczIFExNTkuNDQ5LDgyLjM0IDE2MC43OTQsODIuMzQgUTE2MS40MjUsODIuMzQgMTYyLjAxOCw4Mi4wNyBRMTYyLjYxMiw4MS44IDE2My4yNDMsODEuMjE5IFogIiBmaWxsPSIjMDAwIi8+PHRleHQgeD0iMTc5LjI3IiB5PSI3NC4wOSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMiIgdGV4dExlbmd0aD0iNjkuOTczIiBmb250LXN0eWxlPSJpdGFsaWMiPsKrc3VibW9kZWzCuzwvdGV4dD48dGV4dCB4PSIxODguOTYzIiB5PSI5MC4xNTYiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjUwLjU4NiI+Q29udHJvbDwvdGV4dD48bGluZSB4MT0iNyIgeTE9Ijk4LjEwOSIgeDI9IjM4OS4wMTIiIHkyPSI5OC4xMDkiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjx0ZXh0IHg9IjEyIiB5PSIxMTUuNjQ1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIyNzYuNzI2Ij5zdGFydFByb2dyYW0ocHJvZ3JhbSA6IFN0cmluZykgOiBib29sZWFuPC90ZXh0Pjx0ZXh0IHg9IjEyIiB5PSIxMzIuMTMzIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIzNzIuMDEyIj5jYWxpYnJhdGUoYXhpcyA6IFN0cmluZywgb2Zmc2V0IDogZG91YmxlKSA6IENhbGlicmF0ZVJlc3VsdDwvdGV4dD48L2c+PCEtLWNsYXNzIENhbGlicmF0ZVJlc3VsdC0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9IkNhbGlicmF0ZVJlc3VsdCIgaWQ9ImVudDAwMDIiIGRhdGEtc291cmNlLWxpbmU9IjEyIj48cmVjdCB4PSI0MDguNSIgeT0iNDkuNDg4IiB3aWR0aD0iMTM0LjU4IiBoZWlnaHQ9Ijk4LjA4NiIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PGVsbGlwc2UgY3g9IjQyMy41IiBjeT0iNjkuNzk5IiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0iI0FERDFCMiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwYXRoIGQ9Ik00MjUuOTczLDc1Ljk0MiBRNDI1LjM5Miw3Ni4yNDEgNDI0Ljc1Myw3Ni4zOSBRNDI0LjExNCw3Ni41NCA0MjMuNDA4LDc2LjU0IFE0MjAuOTAxLDc2LjU0IDQxOS41ODIsNzQuODg4IFE0MTguMjYyLDczLjIzNiA0MTguMjYyLDcwLjExNSBRNDE4LjI2Miw2Ni45ODUgNDE5LjU4Miw2NS4zMzMgUTQyMC45MDEsNjMuNjgyIDQyMy40MDgsNjMuNjgyIFE0MjQuMTE0LDYzLjY4MiA0MjQuNzYxLDYzLjgzMSBRNDI1LjQwOSw2My45OCA0MjUuOTczLDY0LjI3OSBMNDI1Ljk3Myw2Ny4wMDIgUTQyNS4zNDIsNjYuNDIxIDQyNC43NDksNjYuMTUxIFE0MjQuMTU1LDY1Ljg4MSA0MjMuNTI0LDY1Ljg4MSBRNDIyLjE4LDY1Ljg4MSA0MjEuNDk1LDY2Ljk0OCBRNDIwLjgxLDY4LjAxNSA0MjAuODEsNzAuMTE1IFE0MjAuODEsNzIuMjA3IDQyMS40OTUsNzMuMjczIFE0MjIuMTgsNzQuMzQgNDIzLjUyNCw3NC4zNCBRNDI0LjE1NSw3NC4zNCA0MjQuNzQ5LDc0LjA3IFE0MjUuMzQyLDczLjggNDI1Ljk3Myw3My4yMTkgWiAiIGZpbGw9IiMwMDAiLz48dGV4dCB4PSI0MzYuNjQ1IiB5PSI2Ni4wOSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMiIgdGV4dExlbmd0aD0iMTA0LjI5MSIgZm9udC1zdHlsZT0iaXRhbGljIj7Cq29wZXJhdGlvblJlc3VsdMK7PC90ZXh0Pjx0ZXh0IHg9IjQzNy41IiB5PSI4Mi4xNTYiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjEwMi41OCI+Q2FsaWJyYXRlUmVzdWx0PC90ZXh0PjxsaW5lIHgxPSI0MDkuNSIgeTE9IjkwLjEwOSIgeDI9IjU0Mi4wOCIgeTI9IjkwLjEwOSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iNDE0LjUiIHk9IjEwNy42NDUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjEyMi4yNTQiPmRldmlhdGlvbiA6IGRvdWJsZTwvdGV4dD48dGV4dCB4PSI0MTQuNSIgeT0iMTI0LjEzMyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTE0Ljk5NCI+cGFzc2VkIDogYm9vbGVhbjwvdGV4dD48dGV4dCB4PSI0MTQuNSIgeT0iMTQwLjYyMSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iOTkuMTE0Ij5vZmZzZXQgOiBkb3VibGU8L3RleHQ+PC9nPjw/cGxhbnR1bWwtc3JjIE5QMzFKV0NuMzRKbC1HZnBlYVkwNERuR0xHYndHRG1HX0c5ZHVydFM5ZDRLVW40NXlVemFNclcxYm9JUWNPblZTYjhnM1dhWHVidjYwcXJhY0Q2VG1XRGJnY1dLbUV5MUtRLXgwN3NMMUJrUjJvY0puUDhsanplTVBzb0h1OXZPMnJEcUJubThBMU5SR3dCYWdRaEo3VVUyNUhEcTRMTmxwMmh4cVVZbmF4cFhUdThodm11RWgyTFJiR1pCZk91LUlRMnVNaTY3MHIzM1FhekxYalFvQUNTVFJjN0pjbDltcmF2VTkxQmM1a3FtaWZfVzVfWjZFZVZFR1ZmVW9QZUdQRklIZmJsaGQtbXB3SFpEVlN1V1Z1cTZEM194ZzducDFOaGJXcGhORGg2cVhsUHJsdzctcE13M2xXMDA/PjwvZz48L3N2Zz4="><figcaption>Klassendiagramm – zum Vergrößern anklicken</figcaption></figure></div></div>
   <div class="pair"><div><h5>Objektdiagramm</h5><pre class="code od"><code><span class="tok-kw">package</span> instances;
 
 <span class="tok-kw">import</span> Beispiel.*;
@@ -2109,6 +2180,7 @@ Rückgabetyp.</p>
 
   control:Control {
 <span class="tok-comment">    // startProgram(program = &quot;P1&quot;) : accepted = true</span>
+<span class="tok-comment">    // calibrate(axis = &quot;X&quot;, offset = 0.15) : deviation = 0.02, passed = true, offset = 0.15</span>
   };
 }</code></pre></div><div><figure class="diagram"><img alt="Objektdiagramm" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJDTEFTUyIgc3R5bGU9IndpZHRoOjE1MXB4O2hlaWdodDoxMDFweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB3aWR0aD0iMTUxcHgiIGhlaWdodD0iMTAxcHgiIHZpZXdCb3g9IjAgMCAxNTEgMTAxIiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48ZyBjbGFzcz0idGl0bGUiIGRhdGEtc291cmNlLWxpbmU9IjMiPjx0ZXh0IHg9IjEwIiB5PSIyMy41MzUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjEyNC40OTYiIGZvbnQtd2VpZ2h0PSI3MDAiPkJlaXNwaWVsSW5zdGFuY2VzPC90ZXh0PjwvZz48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJjb250cm9sIiBpZD0iZW50MDAwMSIgZGF0YS1zb3VyY2UtbGluZT0iNSI+PHJlY3QgeD0iNy43NDgiIHk9IjQ5LjQ4OCIgd2lkdGg9IjEyNS45NDUiIGhlaWdodD0iMzYuNDg4IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSIxNC43NDgiIHk9IjY1LjAyMyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTExLjk0NSIgdGV4dC1kZWNvcmF0aW9uPSJ1bmRlcmxpbmUiPmNvbnRyb2wgOiBDb250cm9sPC90ZXh0PjxsaW5lIHgxPSI4Ljc0OCIgeTE9IjY5Ljk3NyIgeDI9IjEzMi42OTMiIHkyPSI2OS45NzciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjwvZz48P3BsYW50dW1sLXNyYyBCT29uM2k4bTMwTnRWQ01aMm5DV21PUWczWjFLVjhRUjZmSUluNTdpM0ZyeFljMHZkTkpJeEtnYkxvOTRNZ0tQREI1SDloVjdvOWFoNlMtT0xYM2ZzU3p1TGFidU5tdklsWWI4Rll3d21MY21vQlhucTE4dUZoOWszeV9nZDRtQlVxRk5qeTVCalllSEx6bl9yZl9RcTg0S18tOC0/PjwvZz48L3N2Zz4="><figcaption>Objektdiagramm – zum Vergrößern anklicken</figcaption></figure></div></div>
 </div>
@@ -2129,7 +2201,7 @@ Events zur Laufzeit, die mit einer Komposition am Besitzer hängt.</p>
   <div class="arrow">→</div>
   <div class="target">
     <h5>Klassendiagramm</h5>
-    <pre>&lt;&lt;event, <span class="f3">direction="⟨d⟩"</span>, <span class="f4">state="⟨s⟩"</span>, <span class="f2">observed="⟨ref⟩"</span>&gt;&gt; class <span class="f1">⟨Name⟩</span> {
+    <pre>&lt;&lt;event, <span class="f3">direction="⟨d⟩"</span>, <span class="f4">state="⟨s⟩"</span>, <span class="f2">observed="⟨ref⟩"</span>, <span class="f5">messageTopic="⟨t⟩"</span>&gt;&gt; class <span class="f1">⟨Name⟩</span> {
   <span class="f2">String observed;</span>  <span class="f3">EventDirection direction;</span>  <span class="f4">EventState state;</span>
   <span class="f5">Optional&lt;String&gt; messageTopic;  Optional&lt;Date&gt; lastUpdate; …</span>
 }</pre>

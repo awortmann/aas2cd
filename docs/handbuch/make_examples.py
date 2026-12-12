@@ -113,7 +113,12 @@ EXAMPLES = {
     "operation": env(submodel("Control", [
         {"modelType": "Operation", "idShort": "StartProgram",
          "inputVariables": [{"value": prop("Program", "xs:string", "P1")}],
-         "outputVariables": [{"value": prop("Accepted", "xs:boolean", "true")}]}])),
+         "outputVariables": [{"value": prop("Accepted", "xs:boolean", "true")}]},
+        {"modelType": "Operation", "idShort": "Calibrate",
+         "inputVariables": [{"value": prop("Axis", "xs:string", "X")}],
+         "outputVariables": [{"value": prop("Deviation", "xs:double", "0.02")},
+                             {"value": prop("Passed", "xs:boolean", "true")}],
+         "inoutputVariables": [{"value": prop("Offset", "xs:double", "0.15")}]}])),
     "event": env(submodel("Monitoring", [
         prop("Temperature", "xs:double", "71.5"),
         {"modelType": "BasicEventElement", "idShort": "Overheated",

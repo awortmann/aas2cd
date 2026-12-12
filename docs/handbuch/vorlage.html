@@ -153,9 +153,9 @@ Sie lassen sich daher direkt in MontiCore-Werkzeugketten weiterverwenden, etwa z
     <rect x="200" y="40" width="150" height="110" rx="6" fill="#f6f8fa" stroke="#57606a"/>
     <text x="275" y="65" text-anchor="middle" font-weight="600">AasLoader</text>
     <text x="275" y="88" text-anchor="middle" fill="#57606a" font-size="12">erkennt das Format</text>
-    <text x="275" y="106" text-anchor="middle" fill="#57606a" font-size="12">am Inhalt, liest über</text>
-    <text x="275" y="124" text-anchor="middle" fill="#57606a" font-size="12">Eclipse AAS4J in einen</text>
-    <text x="275" y="142" text-anchor="middle" fill="#57606a" font-size="12">JSON-Baum (V3.0/V3.1)</text>
+    <text x="275" y="106" text-anchor="middle" fill="#57606a" font-size="12">am Inhalt; XML/AASX</text>
+    <text x="275" y="124" text-anchor="middle" fill="#57606a" font-size="12">über Eclipse AAS4J, alle</text>
+    <text x="275" y="142" text-anchor="middle" fill="#57606a" font-size="12">als JSON-Baum (V3.0/V3.1)</text>
 
     <rect x="390" y="10" width="230" height="170" rx="6" fill="#eeedfe" stroke="#534ab7"/>
     <text x="505" y="33" text-anchor="middle" font-weight="600" fill="#3c3489">AasToCdTranslator</text>
@@ -184,7 +184,7 @@ Sie lassen sich daher direkt in MontiCore-Werkzeugketten weiterverwenden, etwa z
     <rect x="660" y="230" width="310" height="80" rx="6" fill="#faeeda" stroke="#854f0b"/>
     <text x="815" y="255" text-anchor="middle" font-weight="600" fill="#633806">Prüfung und Grafik</text>
     <text x="815" y="277" text-anchor="middle" fill="#854f0b" font-size="12">MontiCore: Parser, Symboltabelle, CoCos;</text>
-    <text x="815" y="295" text-anchor="middle" fill="#854f0b" font-size="12">Konformität OD↔CD; PlantUML und SVG</text>
+    <text x="815" y="295" text-anchor="middle" fill="#854f0b" font-size="12">Konformität OD↔CD; PlantUML, SVG, PDF</text>
 
     <line x1="160" y1="95" x2="198" y2="95" stroke="#57606a" stroke-width="1.5" marker-end="url(#ar)"/>
     <line x1="350" y1="95" x2="388" y2="95" stroke="#57606a" stroke-width="1.5" marker-end="url(#ar)"/>
@@ -198,9 +198,9 @@ Sie lassen sich daher direkt in MontiCore-Werkzeugketten weiterverwenden, etwa z
   </g>
 </svg>
 <ol>
-  <li><strong>Laden.</strong> Jede Eingabedatei wird am Inhalt erkannt (JSON, XML oder AASX-Paket) und über
-    Eclipse AAS4J in den JSON-Baum des Metamodells (V3.0 oder V3.1) überführt. Mehrere Dateien werden gemeinsam
-    übersetzt.</li>
+  <li><strong>Laden.</strong> Jede Eingabedatei wird am Inhalt erkannt (JSON, XML oder AASX-Paket) und in den
+    JSON-Baum des Metamodells (V3.0 oder V3.1) überführt. JSON liest aas2cd direkt, XML und AASX über Eclipse
+    AAS4J. Mehrere Dateien werden gemeinsam übersetzt.</li>
   <li><strong>Übersetzen in Phasen.</strong> Der Übersetzer arbeitet in einer festen Reihenfolge: Erst
     entstehen die Klassen aus Templates und Submodellen, dann die der Shells, dann die Methoden der
     Operationen. Referenzen und Relationen werden zuletzt aufgelöst, wenn alle Zielklassen existieren.
@@ -246,9 +246,11 @@ fehlende Pflichtwerte im Objektdiagramm. Angaben ohne UML-Gegenstück, etwa Einh
 semanticIds, werden Stereotype.</p>
 <h4>Namen</h4>
 <p>Klassen heißen wie das <code>idShort</code> in UpperCamelCase, Attribute und Rollen in lowerCamelCase.
-IDTA-Zählplatzhalter wie <code>{00}</code> werden entfernt, Java-Schlüsselwörter bekommen ein angehängtes
-<code>_</code> (<code>class_</code>). Namen von Listenelementen werden aus dem Listennamen in die Einzahl
-gesetzt (<code>Markings</code> → <code>Marking</code>).</p>
+IDTA-Zählplatzhalter wie <code>{00}</code> werden entfernt, führende Unterstriche ebenfalls. Schlüsselwörter
+von CD4Code und Java sowie eingebaute Typnamen bekommen ein angehängtes <code>_</code> (<code>class_</code>,
+<code>Date_</code>). Beginnt ein idShort mit einer Ziffer, wird <code>N</code> bzw. <code>n</code> vorangestellt
+(<code>221-412</code> → Klasse <code>N221_412</code>, Rolle <code>n221_412</code>). Namen von Listenelementen
+werden aus dem Listennamen in die Einzahl gesetzt (<code>Markings</code> → <code>Marking</code>).</p>
 
 <h3 id="k1-aufruf">1.4 Aufruf</h3>
 <p>aas2cd ist ein ausführbares Jar (Java 21 oder neuer). Ein typischer Aufruf übersetzt ein oder mehrere
@@ -262,11 +264,12 @@ Modelle in ein Klassendiagramm, schreibt das Objektdiagramm daneben und erzeugt 
   <tr><td><code>--plantuml &lt;file&gt;</code>, <code>--svg &lt;file&gt;</code>, <code>--pdf &lt;file&gt;</code></td><td>Klassendiagramm als PlantUML, SVG bzw. PDF</td></tr>
   <tr><td><code>--od-plantuml &lt;file&gt;</code>, <code>--od-svg &lt;file&gt;</code>, <code>--od-pdf &lt;file&gt;</code></td><td>Objektdiagramm als PlantUML, SVG bzw. PDF (PDF: lateinische Schrift; sehr große Seiten zeigen manche Betrachter nicht)</td></tr>
   <tr><td><code>--plantuml-detail</code></td><td>Grafiken mit Einheiten, kurzen Stereotyp-Werten, Notizen und Hinweisen</td></tr>
-  <tr><td><code>--plantuml-style uml</code></td><td>Grafiken schwarz-weiß im UML-Stil, Member in CD4Code-Schreibweise</td></tr>
+  <tr><td><code>--plantuml-style classic|uml</code></td><td>Stil der Grafiken: <code>classic</code> (Standard) farbig mit Klassensymbolen, <code>uml</code> schwarz-weiß mit Membern in CD4Code-Schreibweise</td></tr>
   <tr><td><code>-n, --name</code>, <code>-p, --package</code></td><td>Name und Package des Klassendiagramms</td></tr>
   <tr><td><code>--no-shells</code>, <code>--no-semantic-ids</code>, <code>--no-documentation</code></td><td>Shells, semanticId-Stereotype bzw. Dokumentation weglassen</td></tr>
   <tr><td><code>--no-merge</code>, <code>--merge-instances</code></td><td>nicht über die semanticId zusammenführen bzw. Instanzen mit dem Template zusammenführen statt sie zu prüfen</td></tr>
   <tr><td><code>--no-validate</code></td><td>MontiCore-Prüfung überspringen</td></tr>
+  <tr><td><code>-V, --version</code>, <code>-h, --help</code></td><td>Version bzw. Hilfe ausgeben</td></tr>
 </table>
 <p>Exit-Codes: 0 bei Erfolg, 1 bei ungültigem Ergebnis (MontiCore-Fehler), 2 bei falschem Aufruf, 3 bei
 nicht lesbarer Eingabe.</p>
@@ -289,10 +292,12 @@ zwei Shells, von denen eine auf ein fehlendes Submodel verweist. Ergebnis: {{sta
 <p>Was hier passiert:</p>
 <ul>
   <li>Die Listenelemente von <code>Axes</code> haben die semanticId <code>…/Axis</code> und werden zur Klasse
-    <code>Axis</code>, die Liste zur geordneten Komposition <code>[*] {ordered}</code>. Die zwei Achsen
-    haben verschiedene Elemente, daher sind <code>travel…</code> und <code>homed</code> optional.</li>
-  <li>Der <code>Range</code> <em>Travel</em> wird zu <code>travelMin</code> und <code>travelMax</code>,
-    die Liste von Ganzzahlen zu <code>List&lt;Integer&gt;</code>.</li>
+    <code>Axis</code>, die Liste zur geordneten Komposition <code>[*] {ordered}</code>. Nur eine der zwei Achsen
+    hat <em>Homed</em>, daher ist <code>homed</code> optional.</li>
+  <li>Der <code>Range</code> <em>Travel</em> wird zu den optionalen Attributen <code>travelMin</code> und
+    <code>travelMax</code>, die Liste von Ganzzahlen zu <code>List&lt;Integer&gt;</code>.</li>
+  <li>Der Blob <em>Configuration</em> der Steuerung hat keinen Wert und keinen Kardinalitäts-Qualifier; in einer
+    Instanz ohne Template wird er deshalb <code>Optional&lt;String&gt;</code>.</li>
   <li>Die Relation <em>ControlledBy</em> wird eine benannte Assoziation, der auflösbare Verweis
     <em>ActiveAxis</em> eine gerichtete Assoziation, der externe Verweis <em>Manual</em> ein
     <code>&lt;&lt;reference&gt;&gt; String</code>.</li>
@@ -598,6 +603,9 @@ eine geordnete Komposition zu einer Klasse für die Listenelemente.</p>
     (<code>axis1</code> statt <code>axis</code>); die Klasse bleibt der gemeinsame Typ der Elemente.</li>
   <li>Listen von Listen werden verschachtelte Listentypen (<code>List&lt;List&lt;Double&gt;&gt;</code>);
     Collections darin werden benannte Objekte im Listenwert.</li>
+  <li>Listen von ReferenceElements und RelationshipElements werden Element für Element übersetzt (siehe 3.9
+    und 3.10). Listen gemischter Elemente (<code>typeValueListElement = SubmodelElement</code>) haben in
+    CD4Code keinen Typ; sie bleiben ein Kommentar mit Hinweis.</li>
 </ul>
 <div class="stack">
   <details open><summary>Eingabe</summary>{{json:k3-list}}</details>
@@ -704,6 +712,8 @@ zwischen ihnen; der Besitzer der Relation spielt dabei keine Rolle.</p>
     mit Hinweis.</li>
   <li>Assoziationsnamen sind im Diagramm eindeutig; ein vergebener Name wird mit der Quellklasse
     qualifiziert (<code>entryNodeHasPart</code>).</li>
+  <li>In einer Liste von RelationshipElements wird jedes Element eine Relation; im Objektdiagramm entsteht je
+    Element ein Link.</li>
   <li>Die Annotationen eines AnnotatedRelationshipElement werden bisher nur gemeldet.</li>
 </ul>
 <div class="stack">
@@ -715,7 +725,8 @@ zwischen ihnen; der Besitzer der Relation spielt dabei keine Rolle.</p>
 <!-- 3.11 Operation -->
 <h3 id="k3-operation">3.11 Operation</h3>
 <p>Eine Operation wird eine Methode der umgebenden Klasse. Eingaben werden Parameter, die Ausgabe der
-Rückgabetyp.</p>
+Rückgabetyp. Weil eine Methode nur einen Rückgabetyp hat, fasst eine Ergebnisklasse mehrere Ausgaben
+zusammen.</p>
 <div class="schema">
   <div class="meta"><div class="head"><small>«metaclass»</small>Operation</div><ul>
     <li><span class="f1">idShort : String</span></li>
@@ -727,13 +738,24 @@ Rückgabetyp.</p>
   <div class="target">
     <h5>Klassendiagramm</h5>
     <pre><span class="f3">⟨Rückgabe⟩</span> <span class="f1">⟨name⟩</span>(<span class="f2">⟨Typ⟩ ⟨eingabe⟩</span>, <span class="f4">⟨Typ⟩ ⟨inout⟩</span>);</pre>
+    <h5>Klassendiagramm: mehrere Ausgaben oder inoutput-Variablen</h5>
+    <pre>&lt;&lt;<span class="f4">inout="⟨Inout⟩"</span>&gt;&gt; <span class="f1">⟨Name⟩</span>Result <span class="f1">⟨name⟩</span>(<span class="f2">⟨Typ⟩ ⟨eingabe⟩</span>, <span class="f4">⟨Typ⟩ ⟨inout⟩</span>);
+&lt;&lt;operationResult&gt;&gt; class <span class="f1">⟨Name⟩</span>Result {
+  <span class="f3">⟨Typ⟩ ⟨ausgabe1⟩;  ⟨Typ⟩ ⟨ausgabe2⟩;</span>  <span class="f4">⟨Typ⟩ ⟨inout⟩;</span>
+}</pre>
     <h5>Objektdiagramm (Kommentar am Objekt)</h5>
     <pre>// <span class="f1">⟨name⟩</span>(<span class="f2">⟨eingabe⟩ = ⟨wert⟩</span>) : <span class="f3">⟨ausgabe⟩ = ⟨wert⟩</span></pre>
   </div>
 </div>
 <ul class="rules">
-  <li>Rückgabetyp: keine Ausgabe → <code>void</code>; eine Ausgabe → ihr Typ; mehrere Ausgaben oder
-    inoutput-Variablen → eine Ergebnisklasse <code>⟨Name⟩Result</code>.</li>
+  <li>Rückgabetyp: ohne Ausgabe <code>void</code>; bei genau einer Ausgabe ihr Typ; bei mehreren Ausgaben,
+    einer Range-Ausgabe oder mindestens einer inoutput-Variable eine Ergebnisklasse
+    <code>⟨Name⟩Result</code> mit dem Stereotyp <code>&lt;&lt;operationResult&gt;&gt;</code>. Jede Ausgabe wird
+    ein Attribut dieser Klasse, nach denselben Regeln wie Submodel-Elemente.</li>
+  <li>Eine inoutput-Variable ist Ein- und Ausgabe zugleich: Sie wird Parameter und Attribut der
+    Ergebnisklasse, und der Stereotyp <code>&lt;&lt;inout="…"&gt;&gt;</code> an der Methode nennt sie.</li>
+  <li>Gleichnamige Operationen in zusammengeführten Vorkommen werden eine Methode. Weicht die Signatur ab,
+    bleibt die erste, und ein Hinweis meldet den Konflikt.</li>
   <li>Parametertypen folgen den Regeln der Attribute (Property, MultiLanguageProperty, Range als zwei
     Parameter, Collections als eigene Klassen).</li>
   <li>Ein Objektdiagramm zeigt Zustände, keine Aufrufe. Werte von Variablen stehen daher als Kommentar
@@ -761,7 +783,7 @@ Events zur Laufzeit, die mit einer Komposition am Besitzer hängt.</p>
   <div class="arrow">→</div>
   <div class="target">
     <h5>Klassendiagramm</h5>
-    <pre>&lt;&lt;event, <span class="f3">direction="⟨d⟩"</span>, <span class="f4">state="⟨s⟩"</span>, <span class="f2">observed="⟨ref⟩"</span>&gt;&gt; class <span class="f1">⟨Name⟩</span> {
+    <pre>&lt;&lt;event, <span class="f3">direction="⟨d⟩"</span>, <span class="f4">state="⟨s⟩"</span>, <span class="f2">observed="⟨ref⟩"</span>, <span class="f5">messageTopic="⟨t⟩"</span>&gt;&gt; class <span class="f1">⟨Name⟩</span> {
   <span class="f2">String observed;</span>  <span class="f3">EventDirection direction;</span>  <span class="f4">EventState state;</span>
   <span class="f5">Optional&lt;String&gt; messageTopic;  Optional&lt;Date&gt; lastUpdate; …</span>
 }</pre>

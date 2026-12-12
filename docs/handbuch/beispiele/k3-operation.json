@@ -29,6 +29,48 @@
               }
             }
           ]
+        },
+        {
+          "modelType": "Operation",
+          "idShort": "Calibrate",
+          "inputVariables": [
+            {
+              "value": {
+                "modelType": "Property",
+                "idShort": "Axis",
+                "valueType": "xs:string",
+                "value": "X"
+              }
+            }
+          ],
+          "outputVariables": [
+            {
+              "value": {
+                "modelType": "Property",
+                "idShort": "Deviation",
+                "valueType": "xs:double",
+                "value": "0.02"
+              }
+            },
+            {
+              "value": {
+                "modelType": "Property",
+                "idShort": "Passed",
+                "valueType": "xs:boolean",
+                "value": "true"
+              }
+            }
+          ],
+          "inoutputVariables": [
+            {
+              "value": {
+                "modelType": "Property",
+                "idShort": "Offset",
+                "valueType": "xs:double",
+                "value": "0.15"
+              }
+            }
+          ]
         }
       ]
     }

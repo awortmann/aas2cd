@@ -7,6 +7,8 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-12
+
 ### Hinzugefügt
 
 - Listen von ReferenceElements und RelationshipElements im Objektdiagramm: Auflösbare Elemente
@@ -27,6 +29,12 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
   idShort, die im Objektdiagramm dem Objekt den Namen geben (`axis1` statt `axis`).
 
 ### Geändert
+
+- Handbuch gegen die aktuelle Version geprüft und korrigiert: Ergebnisklassen von Operationen mit
+  Schema und Beispiel (mehrere Ausgaben, inoutput-Variable), JSON wird ohne AAS4J gelesen,
+  Namensregeln für Ziffern und Unterstriche, fehlende Optionen (`--plantuml-style classic|uml`,
+  `--version`, `--help`), Listen von Referenzen, Relationen und gemischten Elementen, PDF im
+  Ablaufbild.
 
 - Eclipse AAS4J 1.0.5 → 3.0.2 für XML und AASX. AAS4J 3 liest V3.0 und V3.1. Es liest eine Liste
   ohne `orderRelevant` als ungeordnet; aas2cd ergänzt deshalb vor dem Einlesen den Standardwert
@@ -193,7 +201,8 @@ Erste veröffentlichte Version.
 - CI mit Tests (Mindestabdeckung), Javadoc-Prüfung, PMD-Schranke und Copy-Paste-Prüfung auf
   JDK 21 und 25; Releases per Git-Tag.
 
-[Unreleased]: https://github.com/awortmann/aas2cd/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/awortmann/aas2cd/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/awortmann/aas2cd/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/awortmann/aas2cd/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/awortmann/aas2cd/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/awortmann/aas2cd/releases/tag/v0.1.0
