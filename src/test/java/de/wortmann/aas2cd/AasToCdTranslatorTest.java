@@ -27,6 +27,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
+import org.apache.poi.openxml4j.util.ZipSecureFile;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -862,6 +863,27 @@ class AasToCdTranslatorTest {
     assertContains(Files.readString(out.resolve("m-od.svg")), "position = 12.5;");
     assertContains(new String(Files.readAllBytes(out.resolve("m.pdf")),
         StandardCharsets.ISO_8859_1), "(String name;)");
+  }
+
+  /**
+   * T45: zip-bomb limits for AASX packages. A package whose extra part compresses to 0.0086 of
+   * its size (as images in IDTA examples do) is read; Apache POI's default limit of 0.01 rejected
+   * it. A part of zeros (0.00097) is still rejected as zip bomb. Loading sets the limits of POI.
+   */
+  @DisplayName("T45: AASX mit hoher Kompression und Zip-Bombe")
+  @Test
+  void aasxCompressionLimits() throws IOException {
+    String folder = "t45-aasx-kompression";
+    String cd = translate(folder, "kompression-hoch.aasx");
+    assertValid(cd);
+    // the extra part is no AAS content: same diagram as the original package
+    assertEquals(normalForm(translate("t12-aasx-templates", "contact-1-0-4.aasx")),
+        normalForm(cd));
+    IOException bomb = assertThrows(IOException.class,
+        () -> AasLoader.load(file(folder, "zip-bombe.aasx")));
+    assertContains(bomb.getMessage(), "zip-bombe.aasx: cannot read AASX: Zip bomb detected!");
+    assertEquals(AasLoader.MIN_INFLATE_RATIO, ZipSecureFile.getMinInflateRatio());
+    assertEquals(AasLoader.MAX_ENTRY_SIZE, ZipSecureFile.getMaxEntrySize());
   }
 
   /**

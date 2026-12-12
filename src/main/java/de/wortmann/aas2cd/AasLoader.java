@@ -2,6 +2,7 @@ package de.wortmann.aas2cd;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.poi.openxml4j.util.ZipSecureFile;
 import org.eclipse.digitaltwin.aas4j.v3.dataformat.aasx.AASXDeserializer;
 import org.eclipse.digitaltwin.aas4j.v3.dataformat.core.SerializationException;
 import org.eclipse.digitaltwin.aas4j.v3.dataformat.json.JsonSerializer;
@@ -22,6 +23,9 @@ import java.util.Locale;
  *
  * <p>JSON is read directly. XML and AASX are read with Eclipse AAS4J into the AAS metamodel and
  * then serialized to the standardized JSON format, so that all formats share one translation.
+ *
+ * <p>Loading this class sets the zip-bomb limits of Apache POI for the whole process
+ * ({@link #MIN_INFLATE_RATIO}, {@link #MAX_ENTRY_SIZE}).
  */
 public final class AasLoader {
 
@@ -69,6 +73,26 @@ public final class AasLoader {
   }
 
   private static final ObjectMapper JSON = new ObjectMapper();
+
+  /**
+   * Smallest ratio of compressed to expanded size that an entry of an AASX package may have.
+   * Apache POI rejects below 0.01 by default as zip bomb; AASX packages exceed that with
+   * ordinary content, e.g. a PNG of the IDTA Digital Nameplate example that expands from 27 KB
+   * to 3 MB (0.009). 0.001 still rejects files of zeros, which reach about 0.00097.
+   */
+  static final double MIN_INFLATE_RATIO = 0.001;
+
+  /**
+   * Largest expanded size of one entry of an AASX package (256 MiB). Together with the ratio
+   * it bounds the memory a package can claim; POI's default allows 4 GiB.
+   */
+  static final long MAX_ENTRY_SIZE = 256L * 1024 * 1024;
+
+  static {
+    // process-wide settings of POI, which AAS4J uses to open AASX packages
+    ZipSecureFile.setMinInflateRatio(MIN_INFLATE_RATIO);
+    ZipSecureFile.setMaxEntrySize(MAX_ENTRY_SIZE);
+  }
 
   /** Not instantiable: static methods only. */
   private AasLoader() {}

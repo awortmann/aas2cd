@@ -3,14 +3,14 @@
 Jeder Testfall hat einen eigenen Ordner mit seinen Eingabedateien und einer `README.md`, die
 Zweck, Eingabe, Ablauf und erwartetes Ergebnis beschreibt. Es gibt zwei Arten:
 
-- **Ende-zu-Ende-Tests T1 bis T44** in
+- **Ende-zu-Ende-Tests T1 bis T45** in
   [`AasToCdTranslatorTest`](../java/de/wortmann/aas2cd/AasToCdTranslatorTest.java): übersetzen
   ganze AAS-Modelle und prüfen das Ergebnis.
 - **Unit-Tests U1 bis U19**, je eine Testklasse pro geprüfter Klasse (`<Klasse>Test`): prüfen
   einzelne Hilfsklassen mit kleinen, im Test stehenden JSON-Bausteinen, auch Grenzfälle, die in
   keinem IDTA-Template vorkommen. Ihre Ordner enthalten nur die README.
 
-Ausführen mit `mvn test` (332 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T44 und
+Ausführen mit `mvn test` (333 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T45 und
 U1 bis U19.
 
 ## Prüfprinzip
@@ -78,6 +78,7 @@ identische Dateien nur einmal.
 | T42 | [t42-od-referenzlisten](t42-od-referenzlisten/README.md) | Listen von ReferenceElements und RelationshipElements im Objektdiagramm: Links und Listenwerte statt Auslassung | JSON |
 | T43 | [t43-od-zahlenbereiche](t43-od-zahlenbereiche/README.md) | Zahlen außerhalb des Bereichs ihres CD4Code-Typs bleiben Text und werden gemeldet | JSON |
 | T44 | [t44-metamodell-v31](t44-metamodell-v31/README.md) | Metamodell V3.1: `Role`, optionale `entityType`, `contentType` und Relationsenden, idShort von Listenelementen, Standardwert von `orderRelevant`; JSON, XML und AASX gleich | JSON, XML, AASX |
+| T45 | [t45-aasx-kompression](t45-aasx-kompression/README.md) | AASX mit stark komprimiertem Teil (1:117) wird gelesen, eine Zip-Bombe (1:1030) weiter abgelehnt | AASX |
 
 ## Unit-Tests
 

@@ -40,6 +40,9 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
   übernommen: ganze Zahlen über `int` bzw. `long` (z. B. `xs:unsignedLong` `18446744073709551615`
   oder eine 70-stellige `xs:integer`) und Überläufe von `double` und `float` bleiben Zeichenkette
   und werden gemeldet, wie bisher schon `NaN` und `INF`.
+- AASX-Pakete mit stark komprimierten Teilen werden gelesen. Apache POI lehnte jeden Teil über
+  1:100 als Zip-Bombe ab, darunter das IDTA-Beispiel zu Digital Nameplate 4.0. aas2cd erlaubt
+  jetzt bis 1:1000 und begrenzt dafür jeden entpackten Teil auf 256 MiB.
 
 ## [0.3.0] - 2026-12-11
 

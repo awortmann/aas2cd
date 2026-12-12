@@ -65,6 +65,14 @@ jedem Format dasselbe Diagramm. Bei unbekannter Endung wird das Format am Inhalt
 `PK` bedeutet AASX, `<` XML und `{` JSON. Supplementary Files in AASX-Paketen (Bilder, PDFs)
 werden ignoriert.
 
+**Schutz vor Zip-Bomben:** AAS4J öffnet AASX-Pakete mit Apache POI, das jeden Teil beim
+Entpacken prüft. POI lehnt einen Teil ab, der stärker als 1:100 komprimiert ist (Verhältnis
+0,01). Gewöhnliche AASX-Pakete überschreiten das, etwa das IDTA-Beispiel zu Digital Nameplate
+4.0, dessen CE-Logo von 27 KB auf 3 MB wächst (0,009). aas2cd setzt die Grenze deshalb auf
+1:1000 (0,001) und begrenzt dafür jeden entpackten Teil auf 256 MiB (POI: 4 GiB). Eine Datei aus
+Nullen (etwa 0,00097) bleibt abgelehnt. Die Grenzen gelten für den ganzen Prozess, sobald
+`AasLoader` geladen ist, also auch in Programmen, die aas2cd einbinden. Getestet in T45.
+
 ### Metamodell V3.0 und V3.1
 
 aas2cd liest Dateien nach dem Metamodell V3.0 und V3.1, im XML mit dem Namespace
@@ -567,8 +575,8 @@ Ohne `-Drevision` baut Maven die Version aus der `pom.xml` (`<revision>`), z. B.
 
 ## Tests
 
-`mvn test` führt 44 Ende-zu-Ende-Testfälle (T1 bis T44) und 19 Unit-Tests (U1 bis U19) aus,
-zusammen 332 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
+`mvn test` führt 45 Ende-zu-Ende-Testfälle (T1 bis T45) und 19 Unit-Tests (U1 bis U19) aus,
+zusammen 333 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
 IDTA-Submodel-Templates als JSON, XML und AASX (Digital Nameplate 3.0.3 und 4.0, Contact
 Information 1.0.4, Hierarchical Structures/BoM 1.1.2, Time Series Data 1.1.3 mit Operationen)
 und mit selbst erstellten Modellen für die übrigen Regeln. Alle Ergebnisse werden mit MontiCore
