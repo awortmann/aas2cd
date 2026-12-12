@@ -77,6 +77,7 @@ gleicher semanticId werden dabei zu einer Klasse zusammengeführt.
 | `--plantuml <file>` | zusätzlich das Diagramm als PlantUML schreiben (siehe [PlantUML, SVG und PDF](#plantuml-svg-und-pdf)) |
 | `--svg <file>` | zusätzlich das Diagramm als SVG rendern |
 | `--pdf <file>` | zusätzlich das Diagramm als PDF rendern |
+| `--plantuml-style <s>` | Stil von PlantUML, SVG und PDF: `classic` (Standard) oder `uml` (schwarz-weiß, Member in CD4Code-Schreibweise, siehe [PlantUML, SVG und PDF](#plantuml-svg-und-pdf)) |
 | `--plantuml-detail` | PlantUML, SVG und PDF mit Einheiten, kurzen Stereotyp-Werten, Notizen und Übersetzungshinweisen |
 | `-n, --name <name>` | Name des Klassendiagramms (Standard: Name der ersten Eingabedatei) |
 | `-p, --package <pkg>` | `package`-Deklaration |
@@ -406,6 +407,14 @@ Dieselbe Eingabe ergibt dieselben Bytes (ohne Zeitstempel). Zwei Grenzen kommen 
   (`note: <datei>: PDF cannot show … character(s) …`, höchstens zehn); im SVG sind alle Zeichen
   vorhanden. Eine Lösung mit eingebetteter Unicode-Schrift steht in [TODO.md](TODO.md).
 
+Mit `--plantuml-style uml` (API: `PlantUmlPrinter.Style.UML`) erscheinen beide Diagramme im
+schlichten UML-Stil: weiße Kästen mit schwarzen Linien und fetten Namen, ohne Klassensymbole,
+Attribute und Methoden in CD4Code-Schreibweise (`Optional<Double> travelMin;`,
+`boolean startProgram(String program);`), Stereotype nur bei Enums (`«enum»`), Rolle und
+Multiplizität am Ende jeder Assoziation, Werte im Objektdiagramm mit Semikolon. Leere Abschnitte
+fehlen in beiden Stilen. Die Linien verlaufen auch hier schräg: Smetana kennt keine rechtwinklige
+Führung (`linetype ortho`); das ginge nur mit Graphviz oder ELK als weiterer Abhängigkeit.
+
 | Detailstufe | Inhalt |
 |---|---|
 | kompakt (Standard) | Klassen, Enums, Attribute, Methoden, Assoziationen mit Multiplizitäten und Rollen; nur Stereotype ohne Wert (`<<submodel>>`) |
@@ -468,7 +477,7 @@ Packages: `de.wortmann.aas2cd` (Übersetzung) und `de.wortmann.aas2cd.model` (Zw
 | `model.CdModel` | Zwischenmodell: Klassen, Enums, Attribute, Methoden, Assoziationen; gekapselt, Änderungen nur über Methoden mit Invarianten (Multiplizitäten werden nur weiter, Attributnamen sind reserviert, nur mehrwertige Rollen sind geordnet) |
 | `model.TypeKey` | Identität einer Klasse oder eines Enums (semanticId, Pfad, Shell, …) |
 | `CdPrinter` | gibt das Zwischenmodell als CD4Code aus |
-| `PlantUmlPrinter` | gibt das Zwischenmodell als PlantUML aus (kompakt oder ausführlich) |
+| `PlantUmlPrinter` | gibt das Zwischenmodell als PlantUML aus (kompakt oder ausführlich, Stil `CLASSIC` oder `UML`) |
 | `DiagramRenderer` | rendert PlantUML mit der PlantUML-Bibliothek als SVG oder PDF, im Sicherheitsprofil `SANDBOX`; meldet die Grenzen des PDF (Seitengröße, fehlende Zeichen); öffentlich, damit andere Programme PlantUML genauso aufrufen |
 | `SvgRenderer` | öffentliche Kurzform von `DiagramRenderer` für SVG |
 | `CdValidator` | prüft CD4Code mit MontiCore (Parser, Symboltabelle, CoCos) |
@@ -538,8 +547,8 @@ Ohne `-Drevision` baut Maven die Version aus der `pom.xml` (`<revision>`), z. B.
 
 ## Tests
 
-`mvn test` führt 40 Ende-zu-Ende-Testfälle (T1 bis T40) und 18 Unit-Tests (U1 bis U18) aus,
-zusammen 306 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
+`mvn test` führt 41 Ende-zu-Ende-Testfälle (T1 bis T41) und 18 Unit-Tests (U1 bis U18) aus,
+zusammen 309 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
 IDTA-Submodel-Templates als JSON, XML und AASX (Digital Nameplate 3.0.3 und 4.0, Contact
 Information 1.0.4, Hierarchical Structures/BoM 1.1.2, Time Series Data 1.1.3 mit Operationen)
 und mit selbst erstellten Modellen für die übrigen Regeln. Alle Ergebnisse werden mit MontiCore

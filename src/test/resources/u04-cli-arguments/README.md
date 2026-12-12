@@ -16,9 +16,9 @@ Argumente einzeln.
 
 | Fall | geprüft |
 |---|---|
-| Standardwerte | nur eine Eingabe: alle Ausgaben fehlen, Objektdiagramm an, kompaktes PlantUML, Validierung an, Standard-Optionen |
-| Optionen mit Wert | Kurz- und Langform, Optionen zwischen mehreren Eingaben, auch `--od-plantuml`, `--od-svg`, `--pdf` und `--od-pdf` |
+| Standardwerte | nur eine Eingabe: alle Ausgaben fehlen, Objektdiagramm an, kompaktes PlantUML im Stil `classic`, Validierung an, Standard-Optionen |
+| Optionen mit Wert | Kurz- und Langform, Optionen zwischen mehreren Eingaben, auch `--od-plantuml`, `--od-svg`, `--pdf`, `--od-pdf` und `--plantuml-style` (Groß-/Kleinschreibung egal) |
 | Schalter | jeder Schalter, auch der frühere Name `--no-concept-descriptions` |
 | Hilfe und Version | `-h`, `--help`, `-V`, `--version` beenden mit Exit-Code 0, auch nach anderen Argumenten |
-| Aufruffehler | unbekannte Option, fehlender Wert, keine Eingabe: Exit-Code 2 mit Meldung |
+| Aufruffehler | unbekannte Option, fehlender Wert, keine Eingabe, unbekannter Stil (`--plantuml-style fancy`): Exit-Code 2 mit Meldung |
 | Wert mit Bindestrich | ein Wert, der wie eine Option aussieht, wird als Wert genommen |

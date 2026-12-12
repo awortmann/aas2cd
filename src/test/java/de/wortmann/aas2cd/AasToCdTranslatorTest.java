@@ -831,6 +831,39 @@ class AasToCdTranslatorTest {
     assertFalse(Files.exists(suppressed), "--no-od suppresses --od-pdf");
   }
 
+  /**
+   * T41: the UML style ({@code --plantuml-style uml}) for class and object diagram via the
+   * command line: PlantUML in CD4Code notation without class icons and empty compartments; SVG
+   * and PDF from the same text, with the names as text.
+   */
+  @DisplayName("T41: Stil UML")
+  @Test
+  void umlStyle() throws IOException {
+    String machine = file("t41-stil-uml", "milling-machine.json").toString();
+    Path out = Files.createDirectories(Path.of("target", "t41-stil-uml"));
+    runCli("--plantuml-style", "uml", "-o", out.resolve("m.cd").toString(),
+        "--plantuml", out.resolve("m.puml").toString(), "--svg", out.resolve("m.svg").toString(),
+        "--pdf", out.resolve("m.pdf").toString(),
+        "--od-plantuml", out.resolve("m-od.puml").toString(),
+        "--od-svg", out.resolve("m-od.svg").toString(), machine);
+    String cd = Files.readString(out.resolve("m.puml"));
+    assertContains(cd, "hide circle\n<style>\nclassDiagram {\n");
+    assertContains(cd, "class Axis {\n  String name;\n  double position;\n"
+        + "  Optional<Double> travelMin;\n");
+    assertContains(cd, "  boolean startProgram(String program);\n");
+    assertContains(cd, "Axes *-- \"axes {ordered}\\n*\" Axis\n");
+    assertContains(cd, "Operation \"*\" --> \"activeAxis\\n1\" Axis\n");
+    assertFalse(cd.contains("<<submodel>>"), cd);
+    String od = Files.readString(out.resolve("m-od.puml"));
+    assertContains(od, "hide circle\nhide empty members\n<style>\nobjectDiagram {\n");
+    assertContains(od, "  position = 12.5;\n");
+    String svg = Files.readString(out.resolve("m.svg"));
+    assertContains(svg, ">Optional&lt;Double> travelMin;<");
+    assertContains(Files.readString(out.resolve("m-od.svg")), "position = 12.5;");
+    assertContains(new String(Files.readAllBytes(out.resolve("m.pdf")),
+        StandardCharsets.ISO_8859_1), "(String name;)");
+  }
+
   /** Runs the command line, expects exit code 0 and returns what it wrote to stderr. */
   private static String runCli(String... args) throws IOException {
     PrintStream originalErr = System.err;

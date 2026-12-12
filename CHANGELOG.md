@@ -7,6 +7,14 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- Stil UML für die Grafiken: `--plantuml-style uml` (API: `PlantUmlPrinter.Style.UML`, auch für
+  `OdPlantUmlPrinter`) zeichnet Klassen- und Objektdiagramm schwarz-weiß mit fetten Namen, ohne
+  Klassensymbole und leere Abschnitte, mit Membern in CD4Code-Schreibweise
+  (`Optional<Double> travelMin;`), Stereotypen nur bei Enums und Rolle samt Multiplizität am Ende
+  jeder Assoziation. Gilt für PlantUML, SVG und PDF; Standard bleibt `classic`.
+
 ## [0.3.0] - 2026-12-11
 
 ### Hinzugefügt

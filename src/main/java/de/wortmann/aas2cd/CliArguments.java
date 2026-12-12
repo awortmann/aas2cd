@@ -5,6 +5,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -31,6 +32,7 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
    * @param svg SVG output file, {@code null} for none
    * @param pdf PDF output file, {@code null} for none
    * @param detail level of detail of the PlantUML, SVG and PDF diagrams
+   * @param style visual style of the PlantUML, SVG and PDF diagrams
    * @param od object diagram file, {@code null} for the default next to {@code cd}
    * @param objectDiagram whether to write an object diagram if there are instance values
    * @param odPlantUml PlantUML output file of the object diagram, {@code null} for none
@@ -38,7 +40,7 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
    * @param odPdf PDF output file of the object diagram, {@code null} for none
    */
   record Outputs(Path cd, Path plantUml, Path svg, Path pdf, PlantUmlPrinter.Detail detail,
-      Path od, boolean objectDiagram, Path odPlantUml, Path odSvg, Path odPdf) {
+      PlantUmlPrinter.Style style, Path od, boolean objectDiagram, Path odPlantUml, Path odSvg, Path odPdf) {
 
     /**
      * Whether any graphic of the object diagram is requested.
@@ -86,6 +88,7 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
     private Path odPdf;
     private boolean objectDiagram = true;
     private PlantUmlPrinter.Detail detail = PlantUmlPrinter.Detail.COMPACT;
+    private String style = "classic";
     private String name;
     private String packageName;
     private boolean shells = true;
@@ -120,6 +123,7 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
       Map.entry("--plantuml", (b, v) -> { b.plantUml = Path.of(v); }),
       Map.entry("--svg", (b, v) -> { b.svg = Path.of(v); }),
       Map.entry("--pdf", (b, v) -> { b.pdf = Path.of(v); }),
+      Map.entry("--plantuml-style", (b, v) -> { b.style = v; }),
       Map.entry("--od", (b, v) -> { b.od = Path.of(v); }),
       Map.entry("--od-plantuml", (b, v) -> { b.odPlantUml = Path.of(v); }),
       Map.entry("--od-svg", (b, v) -> { b.odSvg = Path.of(v); }),
@@ -128,6 +132,23 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
       Map.entry("--name", (b, v) -> { b.name = v; }),
       Map.entry("-p", (b, v) -> { b.packageName = v; }),
       Map.entry("--package", (b, v) -> { b.packageName = v; }));
+
+  /**
+   * The style named on the command line: {@code classic} or {@code uml}, in any case.
+   *
+   * @param name value of {@code --plantuml-style}
+   * @return the style
+   * @throws UsageException for any other name
+   */
+  private static PlantUmlPrinter.Style style(String name) throws UsageException {
+    for (PlantUmlPrinter.Style style : PlantUmlPrinter.Style.values()) {
+      if (style.name().equals(name.toUpperCase(Locale.ROOT))) {
+        return style;
+      }
+    }
+    throw new UsageException("Unknown PlantUML style " + name + " (classic or uml)",
+        Aas2CdCli.USAGE_ERROR);
+  }
 
   /**
    * Parses the command line.
@@ -162,7 +183,8 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
       throw new UsageException("No input file", Aas2CdCli.USAGE_ERROR);
     }
     return new CliArguments(List.copyOf(b.inputs),
-        new Outputs(b.output, b.plantUml, b.svg, b.pdf, b.detail, b.od, b.objectDiagram,
+        new Outputs(b.output, b.plantUml, b.svg, b.pdf, b.detail, style(b.style), b.od,
+            b.objectDiagram,
             b.odPlantUml, b.odSvg, b.odPdf), b.name,
         b.packageName,
         new AasToCdTranslator.Options(b.shells, b.semanticIds, b.merge, b.documentation,

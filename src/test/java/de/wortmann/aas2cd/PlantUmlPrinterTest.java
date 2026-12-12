@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.wortmann.aas2cd.PlantUmlPrinter.Detail;
+import de.wortmann.aas2cd.PlantUmlPrinter.Style;
 import de.wortmann.aas2cd.model.CdModel;
 import de.wortmann.aas2cd.model.CdModel.Association;
 import de.wortmann.aas2cd.model.CdModel.Attribute;
@@ -80,6 +81,36 @@ class PlantUmlPrinterTest {
     assertFalse(uml.contains("legend"), uml);
     assertFalse(uml.contains("[mm]"), uml);
     assertEquals(PlantUmlPrinter.print(diagram(), Detail.COMPACT), uml);
+  }
+
+  /**
+   * UML style: style block, no class icons, members in CD4Code notation, no class stereotypes,
+   * {@code <<enum>>} for enums, role and multiplicity at the association end ({@code {ordered}}
+   * after the role, so that no line starts with {@code * }), the name only if it differs from
+   * the role. Detailed, class stereotypes and member details stay.
+   */
+  @DisplayName("Stil UML")
+  @Test
+  void umlStyle() {
+    String uml = PlantUmlPrinter.print(diagram(), Detail.COMPACT, Style.UML);
+    assertContains(uml, "skinparam classAttributeIconSize 0\nhide circle\n<style>\n"
+        + "classDiagram {\n");
+    assertContains(uml, "    header {\n      FontSize 16\n      FontStyle bold\n");
+    assertContains(uml, "class Drill {\n  Optional<Double> depth;\n"
+        + "  boolean start(String program, List<Double> speeds);\n}\n");
+    assertContains(uml, "\nclass Tool\n");
+    assertContains(uml, "enum Mode <<enum>> {\n  VERY_HIGH\n  LOW\n}\n");
+    assertContains(uml, "Drill *-- \"tool\\n*\" Tool\n");
+    assertContains(uml, "Tool \"*\" --> \"usedBy {ordered}\\n*\" Drill : uses\n");
+    assertFalse(uml.contains("<<submodel>>"), uml);
+    assertFalse(uml.contains("hide empty members\nhide empty members"), uml);
+    assertEquals(PlantUmlPrinter.print(diagram(), Detail.COMPACT), PlantUmlPrinter.print(
+        diagram(), Detail.COMPACT, Style.CLASSIC), "classic is the default");
+
+    String detailed = PlantUmlPrinter.print(diagram(), Detail.DETAILED, Style.UML);
+    assertContains(detailed, "class Drill <<submodel>> <<kind: Template>> {\n"
+        + "  Optional<Double> depth [mm] {dataType=REAL_MEASURE};\n");
+    assertContains(detailed, "note top of Drill\n");
   }
 
   /**

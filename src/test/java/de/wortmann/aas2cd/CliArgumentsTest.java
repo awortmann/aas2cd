@@ -39,6 +39,7 @@ class CliArgumentsTest {
     assertFalse(a.outputs().odGraphics());
     assertTrue(a.outputs().objectDiagram());
     assertEquals(PlantUmlPrinter.Detail.COMPACT, a.outputs().detail());
+    assertEquals(PlantUmlPrinter.Style.CLASSIC, a.outputs().style());
     assertNull(a.name());
     assertNull(a.packageName());
     assertTrue(a.validate());
@@ -51,7 +52,8 @@ class CliArgumentsTest {
   void valuedOptions() throws UsageException {
     CliArguments a = CliArguments.parse("a.json", "-o", "out/A.cd", "--plantuml", "a.puml",
         "b.aasx", "--svg", "a.svg", "--od", "a.od", "--od-plantuml", "a-od.puml", "--od-svg",
-        "a-od.svg", "--pdf", "a.pdf", "--od-pdf", "a-od.pdf", "-n", "Name", "-p", "de.example");
+        "a-od.svg", "--pdf", "a.pdf", "--od-pdf", "a-od.pdf", "--plantuml-style", "UML", "-n", "Name",
+        "-p", "de.example");
     assertEquals(List.of(Path.of("a.json"), Path.of("b.aasx")), a.inputs());
     assertEquals(Path.of("out/A.cd"), a.outputs().cd());
     assertEquals(Path.of("a.puml"), a.outputs().plantUml());
@@ -61,6 +63,7 @@ class CliArgumentsTest {
     assertEquals(Path.of("a-od.svg"), a.outputs().odSvg());
     assertEquals(Path.of("a.pdf"), a.outputs().pdf());
     assertEquals(Path.of("a-od.pdf"), a.outputs().odPdf());
+    assertEquals(PlantUmlPrinter.Style.UML, a.outputs().style());
     assertTrue(a.outputs().odGraphics());
     assertEquals("Name", a.name());
     assertEquals("de.example", a.packageName());
@@ -110,6 +113,8 @@ class CliArgumentsTest {
     assertUsageError("Option --od needs a value", "in.json", "--od");
     assertUsageError("No input file");
     assertUsageError("No input file", "-o", "out.cd");
+    assertUsageError("Unknown PlantUML style fancy (classic or uml)", "in.json",
+        "--plantuml-style", "fancy");
   }
 
   private static void assertUsageError(String message, String... args) {

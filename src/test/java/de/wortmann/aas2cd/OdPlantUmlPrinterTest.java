@@ -101,6 +101,28 @@ class OdPlantUmlPrinterTest {
         + "  - drill: something to note\nend legend\n"), puml);
   }
 
+  /**
+   * UML style: style block for object diagrams, no icons, no empty compartments, values ending
+   * with a semicolon; boxes, links and arrows as in the classic style.
+   */
+  @DisplayName("Stil UML")
+  @Test
+  void umlStyle() {
+    String puml = OdPlantUmlPrinter.print(diagram(), List.of("drill.json"),
+        PlantUmlPrinter.Detail.COMPACT, PlantUmlPrinter.Style.UML);
+    assertTrue(puml.contains("title DrillInstances\nhide circle\nhide empty members\n<style>\n"
+        + "objectDiagram {\n"), puml);
+    assertTrue(puml.contains("object \"<u>drill : Drill</u>\" as drill {\n"
+        + "  speed = 1200;\n  firmware = ...;\n"), puml);
+    assertTrue(puml.contains("  path = [ [path_0_0], [] ];\n"), puml);
+    assertTrue(puml.contains("object \"<u>tool : Tool</u>\" as tool\n"), puml);
+    assertTrue(puml.contains("drill *-- tool : tool\n"), puml);
+    assertEquals(OdPlantUmlPrinter.print(diagram(), List.of("drill.json"),
+        PlantUmlPrinter.Detail.COMPACT), OdPlantUmlPrinter.print(diagram(),
+        List.of("drill.json"), PlantUmlPrinter.Detail.COMPACT, PlantUmlPrinter.Style.CLASSIC),
+        "classic is the default");
+  }
+
   /** Values up to the limit stay, longer ones are cut to the limit with an ellipsis. */
   @DisplayName("Kürzen langer Werte")
   @Test

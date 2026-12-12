@@ -45,6 +45,8 @@ public final class Aas2CdCli {
             --pdf <file>            also render the diagram as PDF to <file>
             --plantuml-detail       PlantUML/SVG/PDF with units, short stereotype values,
                                     notes and translation notes
+            --plantuml-style <s>    style of PlantUML/SVG/PDF: classic (default) or uml
+                                    (black and white, members in CD4Code notation)
         -n, --name <name>           name of the class diagram (default: name of the first input)
         -p, --package <pkg>         package declaration of the class diagram
             --no-shells             omit classes for the asset administration shells
@@ -184,7 +186,7 @@ public final class Aas2CdCli {
   private static void writeObjectDiagramGraphics(CliArguments.Outputs outputs, CdModel cd,
       OdModel od) throws IOException {
     if (outputs.odGraphics()) {
-      writeGraphics(OdPlantUmlPrinter.print(od, cd.sources, outputs.detail()),
+      writeGraphics(OdPlantUmlPrinter.print(od, cd.sources, outputs.detail(), outputs.style()),
           outputs.odPlantUml(), outputs.odSvg(), outputs.odPdf(), "object diagram as ");
     }
   }
@@ -261,8 +263,8 @@ public final class Aas2CdCli {
           + cd.enums().size() + " enums, " + cd.associations().size() + " associations)");
     }
     if (outputs.plantUml() != null || outputs.svg() != null || outputs.pdf() != null) {
-      writeGraphics(PlantUmlPrinter.print(cd, outputs.detail()), outputs.plantUml(),
-          outputs.svg(), outputs.pdf(), "");
+      writeGraphics(PlantUmlPrinter.print(cd, outputs.detail(), outputs.style()),
+          outputs.plantUml(), outputs.svg(), outputs.pdf(), "");
     }
   }
 
