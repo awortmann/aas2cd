@@ -3,14 +3,14 @@
 Jeder Testfall hat einen eigenen Ordner mit seinen Eingabedateien und einer `README.md`, die
 Zweck, Eingabe, Ablauf und erwartetes Ergebnis beschreibt. Es gibt zwei Arten:
 
-- **Ende-zu-Ende-Tests T1 bis T41** in
+- **Ende-zu-Ende-Tests T1 bis T43** in
   [`AasToCdTranslatorTest`](../java/de/wortmann/aas2cd/AasToCdTranslatorTest.java): übersetzen
   ganze AAS-Modelle und prüfen das Ergebnis.
 - **Unit-Tests U1 bis U18**, je eine Testklasse pro geprüfter Klasse (`<Klasse>Test`): prüfen
   einzelne Hilfsklassen mit kleinen, im Test stehenden JSON-Bausteinen, auch Grenzfälle, die in
   keinem IDTA-Template vorkommen. Ihre Ordner enthalten nur die README.
 
-Ausführen mit `mvn test` (309 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T41 und
+Ausführen mit `mvn test` (326 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T43 und
 U1 bis U18.
 
 ## Prüfprinzip
@@ -75,6 +75,8 @@ identische Dateien nur einmal.
 | T39 | [t39-operationen-valueid](t39-operationen-valueid/README.md) | `valueId` in Ergebnisklassen von Operationen hängt vom Submodel der Operation ab | JSON |
 | T40 | [t40-pdf](t40-pdf/README.md) | Klassen- und Objektdiagramm als PDF (`--pdf`, `--od-pdf`), kompakt und ausführlich, deterministisch | JSON |
 | T41 | [t41-stil-uml](t41-stil-uml/README.md) | Klassen- und Objektdiagramm im Stil UML (`--plantuml-style uml`) als PlantUML, SVG und PDF | JSON |
+| T42 | [t42-od-referenzlisten](t42-od-referenzlisten/README.md) | Listen von ReferenceElements und RelationshipElements im Objektdiagramm: Links und Listenwerte statt Auslassung | JSON |
+| T43 | [t43-od-zahlenbereiche](t43-od-zahlenbereiche/README.md) | Zahlen außerhalb des Bereichs ihres CD4Code-Typs bleiben Text und werden gemeldet | JSON |
 
 ## Unit-Tests
 

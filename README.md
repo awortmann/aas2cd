@@ -187,6 +187,8 @@ Identifikation über die semanticId (nicht mit `--no-merge`).
 | `xs:date`, `xs:dateTime` | `Date` |
 
 Ist die Abbildung verlustbehaftet, steht der Originaltyp als `<<valueType="xs:…">>` am Attribut.
+Passt ein Instanzwert nicht in den Zieltyp, etwa ein `xs:unsignedLong` über `long` oder ein
+Überlauf von `double`, bleibt er im Objektdiagramm Zeichenkette, und ein Hinweis nennt ihn.
 
 ### Dokumentation (description, displayName, IEC 61360)
 
@@ -338,6 +340,8 @@ objectdiagram NameplateInstances {
 | BasicEventElement | Objekt der Event-Klasse mit Komposition vom Besitzer: `observed`, `direction = EventDirection.OUTPUT`, `state`, `messageTopic`, `lastUpdate`, Intervalle |
 | Operation mit Variablenwerten | Kommentar am Objekt des Besitzers: `// startProgram(program = "P1", counter = 3) : accepted = true, counter = 3` (inoutput-Variablen auf beiden Seiten) |
 | auflösbares ReferenceElement, RelationshipElement | Link mit der Rolle der Assoziation |
+| Liste von ReferenceElements | je Element ein Link (auflösbar) oder ein Wert der Liste `<<reference>> List<String>` (sonst); Elemente ohne Wert entfallen |
+| Liste von RelationshipElements | je Element ein Link |
 
 Elemente werden Attributen und Rollen über den Namen zugeordnet, ersatzweise über die semanticId
 (so werden in Instanzen umbenannte Template-Elemente gefunden).
@@ -547,8 +551,8 @@ Ohne `-Drevision` baut Maven die Version aus der `pom.xml` (`<revision>`), z. B.
 
 ## Tests
 
-`mvn test` führt 41 Ende-zu-Ende-Testfälle (T1 bis T41) und 18 Unit-Tests (U1 bis U18) aus,
-zusammen 309 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
+`mvn test` führt 43 Ende-zu-Ende-Testfälle (T1 bis T43) und 18 Unit-Tests (U1 bis U18) aus,
+zusammen 326 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
 IDTA-Submodel-Templates als JSON, XML und AASX (Digital Nameplate 3.0.3 und 4.0, Contact
 Information 1.0.4, Hierarchical Structures/BoM 1.1.2, Time Series Data 1.1.3 mit Operationen)
 und mit selbst erstellten Modellen für die übrigen Regeln. Alle Ergebnisse werden mit MontiCore

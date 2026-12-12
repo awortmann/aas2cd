@@ -432,6 +432,9 @@ der Stereotyp <code>&lt;&lt;valueType="xs:…"&gt;&gt;</code> den ursprüngliche
   <li>Im Objektdiagramm wird der Wert in der Schreibweise des Typs geschrieben: Zahlen ohne Exponent,
     <code>true</code>/<code>false</code>, Enum-Konstanten, sonst Zeichenkette. Die <code>valueId</code>
     steht als Kommentar am Objekt, in Templates als Stereotyp.</li>
+  <li>Passt ein Wert nicht in den Zieltyp, etwa ein <code>xs:unsignedLong</code> über dem Bereich von
+    <code>long</code>, <code>NaN</code> oder ein Überlauf von <code>double</code>, bleibt er Zeichenkette,
+    und ein Hinweis nennt ihn.</li>
 </ul>
 <div class="stack">
   <details open><summary>Eingabe</summary>{{json:k3-property}}</details>
@@ -658,6 +661,10 @@ wird er eine gerichtete Assoziation; sonst bleibt der Verweis als Text erhalten.
 <ul class="rules">
   <li>Referenzen werden nach allen Klassen aufgelöst, damit auch Verweise nach vorn oder in andere Dateien
     gelingen.</li>
+  <li>In einer Liste von ReferenceElements wird jedes Element wie eine einzelne Referenz übersetzt: auflösbare
+    werden Assoziationen zu ihrer Klasse (bei verschiedenen Zielklassen mit nummerierten Rollen), die übrigen
+    Werte eines <code>&lt;&lt;reference&gt;&gt; List&lt;String&gt;</code>. Im Objektdiagramm entstehen daraus
+    Links bzw. Listenwerte.</li>
 </ul>
 <div class="stack">
   <details open><summary>Eingabe</summary>{{json:k3-reference}}</details>

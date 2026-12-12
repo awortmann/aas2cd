@@ -8,7 +8,9 @@ import de.wortmann.aas2cd.model.CdModel;
 import de.wortmann.aas2cd.model.CdModel.Association;
 import de.wortmann.aas2cd.model.CdModel.Card;
 import de.wortmann.aas2cd.model.CdModel.CdClass;
+import de.wortmann.aas2cd.model.CdModel.Stereotype;
 import de.wortmann.aas2cd.model.OdModel;
+import de.wortmann.aas2cd.model.OdModel.ListValue;
 import de.wortmann.aas2cd.model.OdModel.Literal;
 import de.wortmann.aas2cd.model.OdModel.OdAttribute;
 import de.wortmann.aas2cd.model.OdModel.OdLink;
@@ -106,6 +108,42 @@ class OdLinksTest {
         new Literal("\"https://example.org/manual.pdf\""))), machine.attributes);
     links.reference(machine, json("{}"), "Manual");
     assertEquals(1, machine.attributes.size());
+  }
+
+  /**
+   * A list of references: items that resolve to an object become links of the association to
+   * its class (here with the numbered role {@code documents2}); the others become the values of
+   * the {@code List<String>} attribute; an item without association to its target's class or
+   * without value is reported or skipped.
+   */
+  @DisplayName("Referenzliste")
+  @Test
+  void referenceList() {
+    machine.type.addAttribute("documents", "String", Card.MANY)
+        .addStereotype(Stereotype.of("reference"));
+    ctx.cd().addAssociation(Association.directed(machine.type, axis.type, "documents2",
+        Card.MANY));
+    links.referenceList(machine, json("{'value': [{'value': " + modelRef("urn:sm:1", "Axis")
+        + "}, {'value': {'type': 'ExternalReference', 'keys': [{'type': 'GlobalReference', "
+        + "'value': 'urn:doc:1'}]}}, {'value': " + modelRef("urn:sm:1", "Controller")
+        + "}, {}]}"), "Documents");
+    assertEquals(List.of(new OdLink(false, machine, "documents2", axis)), ctx.od().links);
+    assertEquals(List.of(new OdAttribute("documents",
+        new ListValue(List.of(new Literal("\"urn:doc:1\""))))), machine.attributes);
+    assertEquals(List.of("machine.documents: no association to Controller; link omitted"),
+        ctx.od().warnings);
+  }
+
+  /** Without a text attribute an unresolved item is reported, as a single reference is. */
+  @DisplayName("Referenzliste ohne Textattribut")
+  @Test
+  void referenceListWithoutAttribute() {
+    links.referenceList(machine, json("{'value': [{'value': " + modelRef("urn:sm:1", "Spindle")
+        + "}]}"), "Spares");
+    assertTrue(ctx.od().links.isEmpty());
+    assertTrue(machine.attributes.isEmpty());
+    assertEquals(List.of("machine.spares: referenced element is not part of the instances; "
+        + "link omitted"), ctx.od().warnings);
   }
 
   /** A relationship between two objects becomes a link of the association with its name. */

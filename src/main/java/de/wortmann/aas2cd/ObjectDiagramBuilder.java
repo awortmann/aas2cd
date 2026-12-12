@@ -244,7 +244,14 @@ final class ObjectDiagramBuilder {
   private void list(OdObject owner, JsonNode list, String idShort, String path) {
     JsonNode items = list.path("value");
     String elementType = text(list, "typeValueListElement").orElse("?");
-    if ("SubmodelElementCollection".equals(elementType) || "Entity".equals(elementType)) {
+    if ("ReferenceElement".equals(elementType)) {
+      deferred.add(() -> links.referenceList(owner, list, idShort));
+    } else if ("RelationshipElement".equals(elementType)
+        || "AnnotatedRelationshipElement".equals(elementType)) {
+      for (JsonNode item : items) {
+        deferred.add(() -> links.relationship(item, idShort));
+      }
+    } else if ("SubmodelElementCollection".equals(elementType) || "Entity".equals(elementType)) {
       String itemName = Naming.singular(idShort);
       for (int i = 0; i < items.size(); i++) {
         child(owner, withListSemantics(list, items.get(i)), itemName, childPath(path, i), idShort);

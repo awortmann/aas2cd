@@ -9,6 +9,12 @@ der [README](README.md), die Abdeckung der Tests in
 - [ ] **Vererbung.** Erweiterte Templates (eigene Elemente zusätzlich zu einem IDTA-Template)
   werden mit dem Template zusammengeführt. Alternativ: `extends` zwischen Template-Klasse und
   erweiterter Klasse, sowie `derivedFrom` von Shells als Vererbung zwischen Shell-Klassen.
+- [ ] **Listen gemischter Elemente** (`typeValueListElement = SubmodelElement`, z. B. in Asset
+  Interfaces Description und Capability Description) werden nur als Kommentar übersetzt und
+  fehlen im Objektdiagramm. Möglich: gemeinsame Oberklasse der vorkommenden Elementtypen.
+- [ ] **Ganze Zahlen über `long`.** `xs:integer`, `xs:unsignedLong` und
+  `xs:nonNegativeInteger` werden `long`; größere Instanzwerte bleiben im Objektdiagramm Text
+  (mit Hinweis). Ein Typ mit unbegrenztem Bereich fehlt in CD4Code.
 
 ## 2. Übersetzung: bisher ungenutzte Angaben
 

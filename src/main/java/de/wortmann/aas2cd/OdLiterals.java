@@ -7,9 +7,11 @@ import de.wortmann.aas2cd.model.OdModel.Literal;
 import de.wortmann.aas2cd.model.OdModel.Value;
 
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
@@ -34,8 +36,12 @@ final class OdLiterals {
    */
   static Optional<Value> of(CdModel cd, String type, String raw) {
     return switch (type) {
-      case "int", "long" -> number(raw, true).map(Literal::new);
-      case "double", "float" -> number(raw, false).map(Literal::new);
+      case "int" -> integral(raw, BigInteger.valueOf(Integer.MIN_VALUE),
+          BigInteger.valueOf(Integer.MAX_VALUE)).map(Literal::new);
+      case "long" -> integral(raw, BigInteger.valueOf(Long.MIN_VALUE),
+          BigInteger.valueOf(Long.MAX_VALUE)).map(Literal::new);
+      case "double" -> decimal(raw, v -> Double.isInfinite(v.doubleValue())).map(Literal::new);
+      case "float" -> decimal(raw, v -> Float.isInfinite(v.floatValue())).map(Literal::new);
       case "boolean" -> bool(raw).map(Literal::new);
       case "String", "Date" -> Optional.of(quoted(raw));
       default -> enumConstant(cd, type, raw);
@@ -98,17 +104,36 @@ final class OdLiterals {
   }
 
   /**
-   * A number in the notation of MontiCore literals, which know neither a leading {@code +} nor
-   * exponents: {@code 2.5e1} becomes {@code 25}, {@code +3} becomes {@code 3}.
+   * An integral number in the notation of MontiCore literals, which know neither a leading
+   * {@code +} nor exponents ({@code 2.5e1} becomes {@code 25}); empty if it is no whole number
+   * or lies outside {@code [min, max]}, e.g. an {@code xs:unsignedLong} above the range of
+   * {@code long}.
    */
-  private static Optional<String> number(String raw, boolean integral) {
-    try {
-      BigDecimal value = new BigDecimal(raw.strip());
-      if (integral) {
-        return Optional.of(value.toBigIntegerExact().toString());
+  private static Optional<String> integral(String raw, BigInteger min, BigInteger max) {
+    return parse(raw).flatMap(v -> {
+      try {
+        BigInteger value = v.toBigIntegerExact();
+        return value.compareTo(min) < 0 || value.compareTo(max) > 0
+            ? Optional.empty() : Optional.of(value.toString());
+      } catch (ArithmeticException e) {
+        return Optional.empty();
       }
-      return Optional.of(value.toPlainString());
-    } catch (NumberFormatException | ArithmeticException e) {
+    });
+  }
+
+  /**
+   * A decimal number without exponent, e.g. {@code 1.5E2} becomes {@code 150}; empty if it is
+   * no number or overflows the type ({@code overflows}).
+   */
+  private static Optional<String> decimal(String raw, Predicate<BigDecimal> overflows) {
+    return parse(raw).filter(v -> !overflows.test(v)).map(BigDecimal::toPlainString);
+  }
+
+  /** The number, or empty if the text is none (also {@code NaN} and {@code INF}). */
+  private static Optional<BigDecimal> parse(String raw) {
+    try {
+      return Optional.of(new BigDecimal(raw.strip()));
+    } catch (NumberFormatException e) {
       return Optional.empty();
     }
   }

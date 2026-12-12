@@ -11,8 +11,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import de.wortmann.aas2cd.model.CdModel.Association;
 import de.wortmann.aas2cd.model.CdModel.Attribute;
 import de.wortmann.aas2cd.model.CdModel.CdClass;
+import de.wortmann.aas2cd.model.CdModel.Stereotype;
+import de.wortmann.aas2cd.model.OdModel.ListValue;
 import de.wortmann.aas2cd.model.OdModel.OdLink;
 import de.wortmann.aas2cd.model.OdModel.OdObject;
+import de.wortmann.aas2cd.model.OdModel.Value;
 import de.wortmann.aas2cd.model.TypeKey;
 
 import java.util.ArrayList;
@@ -21,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * Links of the object diagram that need all objects: resolvable ReferenceElements and
@@ -65,6 +69,59 @@ final class OdLinks {
       ctx.attribute(owner, e, idShort).ifPresent(a ->
           ctx.set(owner, a, OdLiterals.quoted(describe(e.path("value")))));
     }
+  }
+
+  /**
+   * Links and values of a list of ReferenceElements, as the class diagram translates it: each
+   * item that resolves to an object becomes a link of the association to its class (role
+   * {@code <list>} or a numbered variant); the other items become the values of the
+   * {@code <<reference>> List<String>} attribute of the list, which may be numbered as well.
+   *
+   * @param owner the object owning the list
+   * @param list the SubmodelElementList
+   * @param idShort the idShort of the list
+   */
+  void referenceList(OdObject owner, JsonNode list, String idShort) {
+    String role = memberName(idShort);
+    Attribute texts = owner.type.attributes().values().stream()
+        .filter(a -> numbered(a.name, role) && a.stereotypes.contains(Stereotype.of("reference")))
+        .findFirst().orElse(null);
+    List<Value> values = new ArrayList<>();
+    for (JsonNode item : list.path("value")) {
+      JsonNode reference = item.path("value");
+      Optional<OdObject> target = resolve(reference);
+      if (target.isPresent()) {
+        listLink(owner, role, target.get());
+      } else if (texts != null && !reference.isMissingNode() && !reference.isNull()) {
+        values.add(OdLiterals.quoted(describe(reference)));
+      } else if (!reference.isMissingNode() && !reference.isNull()) {
+        ctx.od().warn(where(owner, role)
+            + ": referenced element is not part of the instances; link omitted");
+      }
+    }
+    if (!values.isEmpty()) {
+      ctx.set(owner, texts, new ListValue(values));
+    }
+  }
+
+  /** Link from an item of a reference list to its target, by the association to its class. */
+  private void listLink(OdObject owner, String role, OdObject target) {
+    ctx.cd().associations().stream()
+        .filter(a -> !a.composition && a.left.equals(owner.type) && a.right.equals(target.type)
+            && numbered(a.rightRole, role))
+        .findFirst()
+        .ifPresentOrElse(
+            a -> ctx.od().links.add(new OdLink(false, owner, a.rightRole, target)),
+            () -> ctx.od().warn(where(owner, role) + ": no association to "
+                + target.type.name + "; link omitted"));
+  }
+
+  /**
+   * Whether a member name is the preferred name or one of its numbered variants, as
+   * {@link CdClass#reserveMember} gives them when list items of different targets share a name.
+   */
+  private static boolean numbered(String name, String preferred) {
+    return name.matches(Pattern.quote(preferred) + "\\d*");
   }
 
   /**

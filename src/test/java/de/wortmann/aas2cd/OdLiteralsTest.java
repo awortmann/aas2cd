@@ -42,6 +42,10 @@ class OdLiteralsTest {
       "int     | 42          | 42",
       "int     | +3          | 3",
       "long    | 2.0e3       | 2000",
+      "int     | 2147483647  | 2147483647",
+      "long    | 9223372036854775807  | 9223372036854775807",
+      "long    | -9223372036854775808 | -9223372036854775808",
+      "double  | -1.5e2      | -150",
       "int     | ' 7 '       | 7",
       "double  | 2.5e1       | 25",
       "double  | 0.000       | 0.000",
@@ -58,11 +62,25 @@ class OdLiteralsTest {
     assertEquals(Optional.of(new Literal(expected)), OdLiterals.of(diagram(), type, raw));
   }
 
-  /** Values that do not fit their type are left to the caller (kept as string, reported). */
+  /**
+   * Values that do not fit their type are left to the caller (kept as string, reported): also
+   * integers outside the range of {@code int} or {@code long}, which {@code xs:unsignedLong} or
+   * {@code xs:integer} allow, and {@code NaN}, infinities and overflows of {@code double} and
+   * {@code float}.
+   */
   @DisplayName("Nicht passende Werte")
   @ParameterizedTest(name = "{0} {1}")
   @CsvSource(delimiter = '|', value = {
       "int      | 2.5",
+      "int      | 2147483648",
+      "long     | 9223372036854775808",
+      "long     | -9223372036854775809",
+      "long     | 1234567890123456789012345678901234567890",
+      "double   | NaN",
+      "double   | INF",
+      "double   | 1e400",
+      "float    | 1e39",
+      "float    | -INF",
       "int      | abc",
       "double   | 1,5",
       "boolean  | yes",

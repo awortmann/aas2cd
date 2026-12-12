@@ -1,0 +1,76 @@
+{
+  "assetAdministrationShells": [],
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "idShort": "Limits",
+      "id": "urn:t43:sm:limits-1",
+      "kind": "Instance",
+      "semanticId": {
+        "type": "ExternalReference",
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "urn:t43:Limits"
+          }
+        ]
+      },
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "Count",
+          "valueType": "xs:int",
+          "value": "42"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "IntOverflow",
+          "valueType": "xs:int",
+          "value": "2147483648"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "LongMax",
+          "valueType": "xs:long",
+          "value": "9223372036854775807"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "UnsignedMax",
+          "valueType": "xs:unsignedLong",
+          "value": "18446744073709551615"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "HugeInteger",
+          "valueType": "xs:integer",
+          "value": "1234567890123456789012345678901234567890123456789012345678901234567890"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Ratio",
+          "valueType": "xs:double",
+          "value": "1.5E2"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "DoubleOverflow",
+          "valueType": "xs:double",
+          "value": "1e400"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "FloatOverflow",
+          "valueType": "xs:float",
+          "value": "1e39"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "NotANumber",
+          "valueType": "xs:double",
+          "value": "NaN"
+        }
+      ]
+    }
+  ]
+}

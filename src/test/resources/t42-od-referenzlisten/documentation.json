@@ -1,0 +1,136 @@
+{
+  "assetAdministrationShells": [],
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "idShort": "Documentation",
+      "id": "urn:t42:sm:doc-1",
+      "kind": "Instance",
+      "semanticId": {
+        "type": "ExternalReference",
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "urn:t42:Documentation"
+          }
+        ]
+      },
+      "submodelElements": [
+        {
+          "modelType": "SubmodelElementCollection",
+          "idShort": "Manual",
+          "value": [
+            {
+              "modelType": "Property",
+              "idShort": "Title",
+              "valueType": "xs:string",
+              "value": "Operating manual"
+            }
+          ]
+        },
+        {
+          "modelType": "SubmodelElementCollection",
+          "idShort": "Datasheet",
+          "value": [
+            {
+              "modelType": "Property",
+              "idShort": "Title",
+              "valueType": "xs:string",
+              "value": "Data sheet"
+            }
+          ]
+        },
+        {
+          "modelType": "SubmodelElementList",
+          "idShort": "RefersTo",
+          "typeValueListElement": "ReferenceElement",
+          "value": [
+            {
+              "modelType": "ReferenceElement",
+              "value": {
+                "type": "ModelReference",
+                "keys": [
+                  {
+                    "type": "Submodel",
+                    "value": "urn:t42:sm:doc-1"
+                  },
+                  {
+                    "type": "SubmodelElementCollection",
+                    "value": "Manual"
+                  }
+                ]
+              }
+            },
+            {
+              "modelType": "ReferenceElement",
+              "value": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://example.org/iso-4413"
+                  }
+                ]
+              }
+            },
+            {
+              "modelType": "ReferenceElement",
+              "value": {
+                "type": "ModelReference",
+                "keys": [
+                  {
+                    "type": "Submodel",
+                    "value": "urn:t42:sm:doc-1"
+                  },
+                  {
+                    "type": "SubmodelElementCollection",
+                    "value": "Datasheet"
+                  }
+                ]
+              }
+            },
+            {
+              "modelType": "ReferenceElement"
+            }
+          ]
+        },
+        {
+          "modelType": "SubmodelElementList",
+          "idShort": "Replaces",
+          "typeValueListElement": "RelationshipElement",
+          "value": [
+            {
+              "modelType": "RelationshipElement",
+              "first": {
+                "type": "ModelReference",
+                "keys": [
+                  {
+                    "type": "Submodel",
+                    "value": "urn:t42:sm:doc-1"
+                  },
+                  {
+                    "type": "SubmodelElementCollection",
+                    "value": "Manual"
+                  }
+                ]
+              },
+              "second": {
+                "type": "ModelReference",
+                "keys": [
+                  {
+                    "type": "Submodel",
+                    "value": "urn:t42:sm:doc-1"
+                  },
+                  {
+                    "type": "SubmodelElementCollection",
+                    "value": "Datasheet"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

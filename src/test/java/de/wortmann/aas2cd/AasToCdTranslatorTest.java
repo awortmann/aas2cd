@@ -1262,6 +1262,60 @@ class AasToCdTranslatorTest {
   }
 
   /**
+   * T42: lists of ReferenceElements and RelationshipElements in the object diagram. Items that
+   * resolve to objects become links of the association to their class, the others values of the
+   * {@code <<reference>> List<String>} attribute, even if the class diagram numbers it; an item
+   * without value is skipped. Before, all items were omitted with a note.
+   */
+  @DisplayName("T42: Referenzlisten im Objektdiagramm")
+  @Test
+  void referenceListsInObjectDiagram() throws IOException {
+    AasToCdTranslator.Translation t =
+        translation("t42-od-referenzlisten", "Documentation", "documentation.json");
+    String cd = CdPrinter.print(t.classDiagram());
+    assertValid(cd);
+    assertContains(cd, "class Documentation {\n    <<reference>> List<String> refersTo2;\n  }");
+    assertContains(cd, "association [*] Documentation -> (refersTo) Manual [*];");
+    assertContains(cd, "association [*] Documentation -> (refersTo3) Datasheet [*];");
+    String od = validObjectDiagram(t);
+    assertContains(od, "  documentation:Documentation {\n"
+        + "    refersTo2 = [\"https://example.org/iso-4413\"];\n  };");
+    assertContains(od, "  link documentation -> (refersTo) manual;\n"
+        + "  link documentation -> (refersTo3) datasheet;\n"
+        + "  link manual -> (replaces) datasheet;\n");
+    assertFalse(od.contains("Notes:"), od);
+  }
+
+  /**
+   * T43: numbers outside the range of their CD4Code type: {@code xs:unsignedLong} and
+   * {@code xs:integer} above {@code long}, {@code xs:int} above {@code int}, overflows of
+   * {@code double} and {@code float} and {@code NaN} are kept as strings and reported; the
+   * limits themselves fit. Before, too large integers were written silently as {@code long}.
+   */
+  @DisplayName("T43: Zahlen außerhalb des Zieltyps")
+  @Test
+  void numbersOutOfRange() throws IOException {
+    AasToCdTranslator.Translation t =
+        translation("t43-od-zahlenbereiche", "Limits", "limits.json");
+    assertValid(CdPrinter.print(t.classDiagram()));
+    String od = validObjectDiagram(t);
+    assertContains(od, "  limits:Limits {\n"
+        + "    count = 42;\n"
+        + "    intOverflow = \"2147483648\";\n"
+        + "    longMax = 9223372036854775807;\n"
+        + "    unsignedMax = \"18446744073709551615\";\n"
+        + "    hugeInteger = \"" + "1234567890".repeat(7) + "\";\n"
+        + "    ratio = 150;\n"
+        + "    doubleOverflow = \"1e400\";\n"
+        + "    floatOverflow = \"1e39\";\n"
+        + "    notANumber = \"NaN\";\n  };");
+    assertEquals(List.of("intOverflow", "unsignedMax", "hugeInteger", "doubleOverflow",
+            "floatOverflow", "notANumber"),
+        od.lines().filter(l -> l.startsWith(" *   - limits."))
+            .map(l -> l.substring(" *   - limits.".length(), l.indexOf(':'))).toList());
+  }
+
+  /**
    * T39: result classes of operations are translated after all submodels; whether their
    * attributes state a valueId depends on the operation's own submodel (only templates state
    * one), not on the submodel translated last.

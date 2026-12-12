@@ -9,11 +9,24 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
 
 ### Hinzugefügt
 
+- Listen von ReferenceElements und RelationshipElements im Objektdiagramm: Auflösbare Elemente
+  werden Links der Assoziation zu ihrer Klasse, die übrigen Werte des Attributs
+  `<<reference>> List<String>`. Bisher wurden diese Listen mit dem Hinweis
+  `list item of type ReferenceElement omitted` weggelassen (z. B. `RefersToEntities` in Handover
+  Documentation 2.0).
+
 - Stil UML für die Grafiken: `--plantuml-style uml` (API: `PlantUmlPrinter.Style.UML`, auch für
   `OdPlantUmlPrinter`) zeichnet Klassen- und Objektdiagramm schwarz-weiß mit fetten Namen, ohne
   Klassensymbole und leere Abschnitte, mit Membern in CD4Code-Schreibweise
   (`Optional<Double> travelMin;`), Stereotypen nur bei Enums und Rolle samt Multiplizität am Ende
   jeder Assoziation. Gilt für PlantUML, SVG und PDF; Standard bleibt `classic`.
+
+### Behoben
+
+- Zahlen außerhalb des Bereichs ihres CD4Code-Typs werden im Objektdiagramm nicht mehr still
+  übernommen: ganze Zahlen über `int` bzw. `long` (z. B. `xs:unsignedLong` `18446744073709551615`
+  oder eine 70-stellige `xs:integer`) und Überläufe von `double` und `float` bleiben Zeichenkette
+  und werden gemeldet, wie bisher schon `NaN` und `INF`.
 
 ## [0.3.0] - 2026-12-11
 
