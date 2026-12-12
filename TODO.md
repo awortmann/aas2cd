@@ -15,6 +15,9 @@ der [README](README.md), die Abdeckung der Tests in
 - [ ] **`administration`** (Version, Revision) von Submodels und Shells als Stereotyp, z. B.
   `<<version="3.0">>`.
 - [ ] **`extensions`** der Elemente werden ignoriert.
+- [ ] **`category`** (CONSTANT, PARAMETER, VARIABLE) wird ignoriert; möglich wäre ein Stereotyp,
+  bei `CONSTANT` evtl. `final`.
+- [ ] **`isCaseOf`** von Concept Descriptions wird ignoriert; möglich wäre ein Stereotyp.
 - [ ] **Annotationen** von AnnotatedRelationshipElements werden nur gemeldet, nicht übersetzt.
   Möglich: Assoziationsklasse bzw. Hilfsklasse mit den Annotationen als Attributen.
 - [ ] **Bedeutung bekannter Relationen.** Platzhalter-Enden werden nur strukturell abgeleitet
@@ -64,9 +67,12 @@ der [README](README.md), die Abdeckung der Tests in
   (`Annotated`), `CdModel.sources` und `warnings` sowie die Listen des `OdModel` sind
   `public final`, aber veränderbar. Nur lesbare Sichten mit `add…`-Methoden wie bei
   `attributes()` würden die Kapselung vervollständigen.
-- [ ] **Verbleibende PMD-Befunde.** „Too many methods“ bei `CdModel`, `TranslationContext`,
-  `ElementTranslator`, `CdPrinter`, `AasJson`, `ObjectDiagramBuilder` und `OdContext`; `TranslationContext` als „God Class“;
-  zyklomatische Komplexität 12–13 bei `ElementTranslator.list`, `CliArguments.parse`,
+- [ ] **Verbleibende PMD-Befunde** (gemessen nach 0.3.0). `ElementTranslator` hat eine
+  Gesamtkomplexität von 96 und ist damit der nächste Kandidat für eine Aufteilung (Schranke 120),
+  etwa Shells und Asset-Informationen in eine eigene Klasse. „Too many methods“ bei `CdModel`,
+  `TranslationContext`, `ElementTranslator`, `CdPrinter`, `AasJson`, `Aas2CdCli`,
+  `ObjectDiagramBuilder` und `OdContext`; `TranslationContext` als „God Class“; zyklomatische
+  Komplexität 12–13 bei `ElementTranslator.list`, `CliArguments.parse`,
   `InstanceValues.anyValue` und `ObjectDiagramBuilder.element` (Schranke 15);
   `Naming.singular` mit kognitiver Komplexität 16.
 - [ ] **Jar-Größe.** Das CLI-Jar ist durch Apache POI, AAS4J und MontiCore ca. 70 MB groß; nicht benötigte
