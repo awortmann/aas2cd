@@ -47,6 +47,9 @@ final class ElementTranslator {
   private final Map<String, Handler> handlers;
   /** Type of specific asset ids: name to value. */
   static final String SPECIFIC_ASSET_IDS = "Map<String, String>";
+
+  /** Ending of the comment, and of the note, that the members of a class are unknown. */
+  private static final String MEMBERS_UNKNOWN = "; members unknown";
   /** Whether the submodel being translated is a template; only templates state a valueId. */
   private boolean template;
   /**
@@ -332,15 +335,36 @@ final class ElementTranslator {
     ctx.register(path, c);
     int occ = c.nextOccurrence();
     if (entity) {
-      entityMembers(c, occ, e, path);
-    } else {
-      if (e.path("value").isEmpty() && c.attributes().isEmpty()) {
-        c.addComment("collection " + text(e, "idShort").orElse(c.name)
-            + " has no elements in the input; members unknown");
+      if (!e.path("statements").isEmpty()) {
+        membersKnown(c);
       }
+      entityMembers(c, occ, e, path);
+    } else if (e.path("value").isEmpty()) {
+      if (!hasMembers(c)) {
+        c.addComment("collection " + text(e, "idShort").orElse(c.name)
+            + " has no elements in the input" + MEMBERS_UNKNOWN);
+      }
+    } else {
+      membersKnown(c);
       members(c, occ, e.path("value"), path);
     }
     return c;
+  }
+
+  /** Whether a class has attributes, methods, or associations from it. */
+  private boolean hasMembers(CdClass c) {
+    return !c.attributes().isEmpty() || !c.methods().isEmpty()
+        || cd.associations().stream().anyMatch(a -> a.left.equals(c));
+  }
+
+  /**
+   * Removes the comment and the note that the members of a class are unknown, once an
+   * occurrence with elements is merged into it; an empty occurrence translated before it must
+   * not leave them behind.
+   */
+  private void membersKnown(CdClass c) {
+    c.comments.removeIf(x -> x.endsWith(MEMBERS_UNKNOWN));
+    cd.warnings.removeIf(w -> w.endsWith(" members of element class " + c.name + " unknown"));
   }
 
   /**
@@ -350,10 +374,22 @@ final class ElementTranslator {
    * <p>Since metamodel V3.1, {@code entityType} is optional. Without it, the class carries no
    * {@code entityType} stereotype, and a {@code globalAssetId} becomes an attribute only if the
    * entity states one.
+   *
+   * <p>Merged entities with different entity types keep the first one; the others are
+   * reported.
    */
   private void entityMembers(CdClass c, int occ, JsonNode e, String path) {
     Optional<String> entityType = text(e, "entityType");
-    entityType.ifPresent(t -> c.addStereotype(Stereotype.of("entityType", t)));
+    entityType.ifPresent(t -> {
+      Optional<String> first = c.stereotypes.stream()
+          .filter(s -> "entityType".equals(s.key())).map(Stereotype::value).findFirst();
+      if (first.isEmpty()) {
+        c.addStereotype(Stereotype.of("entityType", t));
+      } else if (!first.get().equals(t)) {
+        cd.warn(c.name + ": " + text(e, "idShort").orElse("entity") + " is a " + t
+            + ", merged with " + first.get() + "; keeping entityType=\"" + first.get() + "\"");
+      }
+    });
     if (entityType.map("SelfManagedEntity"::equals)
         .orElseGet(() -> text(e, "globalAssetId").isPresent())) {
       ctx.attribute(c, occ, null, "globalAssetId", "String", Card.ONE);
@@ -461,9 +497,11 @@ final class ElementTranslator {
       boolean entities = "Entity".equals(text(list, "typeValueListElement").orElse(""));
       child.addStereotype(Stereotype.of(entities ? "entity" : "collection"));
       ctx.semanticStereotype(child, sem);
-      child.addComment("list " + idShort + " has no example element; members unknown");
-      cd.warn(ownerName + "." + idShort + ": empty list, members of element class "
-          + child.name + " unknown");
+      if (!hasMembers(child)) {
+        child.addComment("list " + idShort + " has no example element" + MEMBERS_UNKNOWN);
+        cd.warn(ownerName + "." + idShort + ": empty list, members of element class "
+            + child.name + " unknown");
+      }
     }
     return child;
   }

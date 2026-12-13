@@ -632,7 +632,8 @@ eine geordnete Komposition zu einer Klasse für die Listenelemente.</p>
     <code>[*]</code>. Eine leere Liste ergibt eine Elementklasse ohne Member mit dem Kommentar, dass die
     Member unbekannt sind.</li>
   <li>Eine Liste von Ranges wird zwei Listenattribute <code>List&lt;…&gt; ⟨name⟩Min</code> und
-    <code>List&lt;…&gt; ⟨name⟩Max</code>.</li>
+    <code>List&lt;…&gt; ⟨name⟩Max</code>. Im Objektdiagramm enthalten sie die Grenzen der Elemente; fehlt
+    einem Element eine Grenze, meldet ein Hinweis, dass die Positionen nicht mehr übereinstimmen.</li>
   <li><code>orderRelevant = false</code> lässt <code>{ordered}</code> weg; ohne Angabe gilt der Standardwert
     <code>true</code>.</li>
   <li>Seit V3.1 dürfen Listenelemente eine idShort tragen. Sie gibt im Objektdiagramm dem Objekt den Namen
@@ -675,7 +676,9 @@ eine Klasse wie eine Collection; ihre <code>statements</code> werden Member.</p>
   </div>
 </div>
 <ul class="rules">
-  <li>Seit V3.1 ist <code>entityType</code> optional. Ohne Angabe trägt die Klasse nur <code>&lt;&lt;entity&gt;&gt;</code>.</li>
+  <li>Seit V3.1 ist <code>entityType</code> optional. Ohne Angabe trägt die Klasse nur <code>&lt;&lt;entity&gt;&gt;</code>.
+    Werden Entities mit verschiedenem <code>entityType</code> zusammengeführt, gilt der erste, und ein
+    Hinweis nennt die Abweichung.</li>
   <li>Entities mit derselben semanticId werden eine Klasse; rekursive Stücklisten ergeben eine
     Selbstkomposition (siehe HSEBoM in den Tests T4 und T34).</li>
   <li>Relationen mit Platzhalter-Enden innerhalb einer Entity werden aus dem Entity-Baum abgeleitet

@@ -146,7 +146,7 @@ auf stderr.
 | AssetAdministrationShell | `<<aas, assetKind="…", assetType="…">> class`, Assoziation `[*] Shell -> (submodel) Submodel [1]`; aus den Asset-Informationen, soweit angegeben, die Attribute `String globalAssetId`, `Map<String, String> specificAssetIds` (Name → Wert) und `<<file, contentType="…">> String defaultThumbnail` |
 | Submodel | `<<submodel>> class` |
 | SubmodelElementCollection | `<<collection>> class` + `composition Parent -> (idShort) Child [m]` |
-| Entity | `<<entity, entityType="…">> class`; `statements` werden Member; SelfManagedEntity erhält `String globalAssetId`; jede Entity, die specificAssetIds angibt, `Map<String, String> specificAssetIds` |
+| Entity | `<<entity, entityType="…">> class` (bei zusammengeführten Entities mit verschiedenem `entityType` der erste, mit Hinweis); `statements` werden Member; SelfManagedEntity erhält `String globalAssetId`; jede Entity, die specificAssetIds angibt, `Map<String, String> specificAssetIds` |
 | Capability | `<<capability>> class` + `composition Parent -> (idShort) Capability [m]`; damit sind Relationen auf Capabilities auflösbar |
 | SubmodelElementList von SMC/Entity | eine Klasse für alle Listenelemente, `composition … [*]` bzw. `[1..*]`, `{ordered}` falls `orderRelevant` |
 | SubmodelElementList von Property/MLP/File/Blob | Attribut `List<T>` |
@@ -365,6 +365,7 @@ objectdiagram NameplateInstances {
 | Property | Attributwert in der Schreibweise des Attributtyps: Zahlen (ohne Exponent, z. B. `2.5e1` → `25`), `true`/`false` (auch `1`/`0`), Enum-Werte als `Priority.VERY_HIGH`, sonst Zeichenkette |
 | MultiLanguageProperty | anonymes Objekt `:MultiLanguageText { texts = ["en" -> "…"]; }` |
 | Range | Werte von `<idShort>Min` und `<idShort>Max` |
+| SubmodelElementList von Ranges | Listen `<idShort>Min = [0, 20]` und `<idShort>Max = [10, 30]` aus den Grenzen der Elemente; fehlt einem Element eine Grenze, meldet ein Hinweis, dass die Positionen nicht mehr übereinstimmen |
 | File | Pfad als Zeichenkette; Blob als `...` (Inhalt weggelassen) |
 | `valueId` einer Property oder MultiLanguageProperty | Kommentar am Objekt: `// valueId of material: 0173-1#07-…` |
 | Asset-Informationen der Shell, specificAssetIds einer Entity | `globalAssetId = "…"`, `specificAssetIds = ["serialNumber" -> "P-1"]`, `defaultThumbnail = "/aasx/…"` |
@@ -595,8 +596,8 @@ Ohne `-Drevision` baut Maven die Version aus der `pom.xml` (`<revision>`), z. B.
 
 ## Tests
 
-`mvn test` führt 46 Ende-zu-Ende-Testfälle (T1 bis T46) und 20 Unit-Tests (U1 bis U20) aus,
-zusammen 338 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
+`mvn test` führt 47 Ende-zu-Ende-Testfälle (T1 bis T47) und 20 Unit-Tests (U1 bis U20) aus,
+zusammen 339 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
 IDTA-Submodel-Templates als JSON, XML und AASX (Digital Nameplate 3.0.3 und 4.0, Contact
 Information 1.0.4, Hierarchical Structures/BoM 1.1.2, Time Series Data 1.1.3 mit Operationen)
 und mit selbst erstellten Modellen für die übrigen Regeln. Alle Ergebnisse werden mit MontiCore

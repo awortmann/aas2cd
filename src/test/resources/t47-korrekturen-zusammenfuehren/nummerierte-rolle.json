@@ -1,0 +1,84 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:plant",
+      "idShort": "Plant",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "SubmodelElementCollection",
+          "idShort": "StationA",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:cd:Station"
+              }
+            ]
+          },
+          "value": [
+            {
+              "modelType": "Property",
+              "idShort": "Feeds",
+              "valueType": "xs:int",
+              "value": "3"
+            }
+          ]
+        },
+        {
+          "modelType": "SubmodelElementCollection",
+          "idShort": "LineB",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:cd:Line"
+              }
+            ]
+          },
+          "value": [
+            {
+              "modelType": "Property",
+              "idShort": "Speed",
+              "valueType": "xs:double",
+              "value": "1.5"
+            }
+          ]
+        },
+        {
+          "modelType": "RelationshipElement",
+          "idShort": "Feeds",
+          "first": {
+            "type": "ModelReference",
+            "keys": [
+              {
+                "type": "Submodel",
+                "value": "urn:example:sm:plant"
+              },
+              {
+                "type": "SubmodelElementCollection",
+                "value": "StationA"
+              }
+            ]
+          },
+          "second": {
+            "type": "ModelReference",
+            "keys": [
+              {
+                "type": "Submodel",
+                "value": "urn:example:sm:plant"
+              },
+              {
+                "type": "SubmodelElementCollection",
+                "value": "LineB"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

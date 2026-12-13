@@ -16,6 +16,7 @@ import de.wortmann.aas2cd.model.CdModel.Association;
 import de.wortmann.aas2cd.model.CdModel.Attribute;
 import de.wortmann.aas2cd.model.OdModel;
 import de.wortmann.aas2cd.model.OdModel.Absent;
+import de.wortmann.aas2cd.model.OdModel.ListValue;
 import de.wortmann.aas2cd.model.OdModel.OdLink;
 import de.wortmann.aas2cd.model.OdModel.OdObject;
 
@@ -46,6 +47,9 @@ final class ObjectDiagramBuilder {
   /** Element types whose value becomes an attribute value. */
   private static final Set<String> DATA_ELEMENTS =
       Set.of("Property", "MultiLanguageProperty", "Range", "File", "Blob");
+
+  /** The bounds of a Range, in the order of its attributes. */
+  private static final List<String> RANGE_BOUNDS = List.of("min", "max");
 
   private final TranslationContext ctx;
   private final CdModel cd;
@@ -180,11 +184,38 @@ final class ObjectDiagramBuilder {
 
   /** Range: values of the attributes {@code <idShort>Min} and {@code <idShort>Max}. */
   private void range(OdObject owner, JsonNode e, String idShort) {
-    for (String bound : List.of("min", "max")) {
-      String name = idShort + Character.toUpperCase(bound.charAt(0)) + bound.substring(1);
-      text(e, bound).ifPresent(v -> od.attribute(owner, e, name)
+    for (String bound : RANGE_BOUNDS) {
+      text(e, bound).ifPresent(v -> od.attribute(owner, e, boundName(idShort, bound))
           .ifPresent(a -> od.set(owner, a, od.literal(owner, a, v))));
     }
+  }
+
+  /**
+   * List of ranges: the bounds of the items become the values of the list attributes
+   * {@code <idShort>Min} and {@code <idShort>Max}. An item without a bound is reported, because
+   * the positions in both lists then no longer correspond.
+   */
+  private void rangeList(OdObject owner, JsonNode list, String idShort) {
+    JsonNode items = list.path("value");
+    for (String bound : RANGE_BOUNDS) {
+      String name = boundName(idShort, bound);
+      List<String> raw = new ArrayList<>();
+      items.forEach(item -> text(item, bound).ifPresent(raw::add));
+      if (raw.size() < items.size()) {
+        od.od().warn(where(owner, memberName(name)) + ": " + (items.size() - raw.size())
+            + " of " + items.size() + " ranges without " + bound
+            + "; positions differ from the other bound");
+      }
+      if (!raw.isEmpty()) {
+        od.attribute(owner, list, name).ifPresent(a -> od.set(owner, a,
+            new ListValue(raw.stream().map(v -> od.literal(owner, a, v)).toList())));
+      }
+    }
+  }
+
+  /** Name of the attribute for one bound of a range, e.g. {@code TravelMin}. */
+  private static String boundName(String idShort, String bound) {
+    return idShort + Character.toUpperCase(bound.charAt(0)) + bound.substring(1);
   }
 
   /** Collection, entity or capability: linked child object with its own values. */
@@ -259,6 +290,8 @@ final class ObjectDiagramBuilder {
         child(owner, withListSemantics(list, item), text(item, "idShort").orElse(itemName),
             childPath(path, i), idShort);
       }
+    } else if ("Range".equals(elementType)) {
+      rangeList(owner, list, idShort);
     } else if (!items.isEmpty()) {
       od.attribute(owner, list, idShort).ifPresent(a ->
           od.set(owner, a, lists.of(owner, a, items, path, a.name)));

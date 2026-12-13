@@ -1,0 +1,51 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:limits",
+      "idShort": "Limits",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "SubmodelElementList",
+          "idShort": "Bands",
+          "typeValueListElement": "Range",
+          "valueTypeListElement": "xs:double",
+          "value": [
+            {
+              "modelType": "Range",
+              "valueType": "xs:double",
+              "min": "0",
+              "max": "10"
+            },
+            {
+              "modelType": "Range",
+              "valueType": "xs:double",
+              "min": "20",
+              "max": "30"
+            }
+          ]
+        },
+        {
+          "modelType": "SubmodelElementList",
+          "idShort": "Partial",
+          "typeValueListElement": "Range",
+          "valueTypeListElement": "xs:double",
+          "value": [
+            {
+              "modelType": "Range",
+              "valueType": "xs:double",
+              "min": "1"
+            },
+            {
+              "modelType": "Range",
+              "valueType": "xs:double",
+              "min": "2",
+              "max": "5"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

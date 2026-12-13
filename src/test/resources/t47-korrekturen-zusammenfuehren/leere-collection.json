@@ -1,0 +1,89 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:tools",
+      "idShort": "Tools",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "SubmodelElementCollection",
+          "idShort": "Spare",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:cd:Tool"
+              }
+            ]
+          },
+          "value": []
+        },
+        {
+          "modelType": "SubmodelElementCollection",
+          "idShort": "Mounted",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:cd:Tool"
+              }
+            ]
+          },
+          "value": [
+            {
+              "modelType": "Property",
+              "idShort": "Diameter",
+              "valueType": "xs:double",
+              "value": "12.0"
+            }
+          ]
+        },
+        {
+          "modelType": "SubmodelElementList",
+          "idShort": "Reserve",
+          "typeValueListElement": "SubmodelElementCollection",
+          "semanticIdListElement": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:cd:Insert"
+              }
+            ]
+          },
+          "value": []
+        },
+        {
+          "modelType": "SubmodelElementList",
+          "idShort": "Inserts",
+          "typeValueListElement": "SubmodelElementCollection",
+          "semanticIdListElement": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:cd:Insert"
+              }
+            ]
+          },
+          "value": [
+            {
+              "modelType": "SubmodelElementCollection",
+              "value": [
+                {
+                  "modelType": "Property",
+                  "idShort": "Grade",
+                  "valueType": "xs:string",
+                  "value": "P20"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

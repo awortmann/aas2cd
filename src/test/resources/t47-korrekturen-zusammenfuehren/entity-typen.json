@@ -1,0 +1,57 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:example:sm:bom",
+      "idShort": "Bom",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "Entity",
+          "idShort": "Housing",
+          "entityType": "CoManagedEntity",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:cd:Part"
+              }
+            ]
+          },
+          "statements": [
+            {
+              "modelType": "Property",
+              "idShort": "Weight",
+              "valueType": "xs:double",
+              "value": "2.0"
+            }
+          ]
+        },
+        {
+          "modelType": "Entity",
+          "idShort": "Motor",
+          "entityType": "SelfManagedEntity",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:cd:Part"
+              }
+            ]
+          },
+          "statements": [
+            {
+              "modelType": "Property",
+              "idShort": "Weight",
+              "valueType": "xs:double",
+              "value": "2.0"
+            }
+          ],
+          "globalAssetId": "urn:example:asset:motor"
+        }
+      ]
+    }
+  ]
+}

@@ -24,6 +24,22 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
   Beispiel zu Operationen zeigt jetzt zwei inoutput-Variablen und Range-Ein- und -Ausgaben.
   Sonderfälle der Normalisierung stehen in der README.
 
+### Behoben
+
+Gefunden beim Abgleich des Handbuchs, abgesichert durch Testfall T47:
+
+- Eine Relation, deren Rolle nummeriert ist, weil der Name in der Quellklasse schon belegt ist
+  (`(feeds2)`), bekommt im Objektdiagramm wieder ihren Link. Bisher wurde er mit
+  `no association feeds … link omitted` weggelassen.
+- Zusammengeführte Entities mit verschiedenem `entityType` tragen nur noch den ersten als
+  Stereotyp, mit einem Hinweis auf die Abweichung. Bisher hatte die Klasse zwei
+  `entityType`-Stereotype.
+- Der Kommentar „members unknown“ einer leeren Collection oder Liste (bei Listen auch der
+  Hinweis) bleibt nicht mehr stehen, wenn ein später übersetztes Vorkommen derselben Klasse die
+  Member liefert. Bisher hing das Ergebnis von der Reihenfolge der Vorkommen ab.
+- Listen von Ranges erhalten im Objektdiagramm ihre Werte in `…Min` und `…Max`. Bisher fehlten
+  sie mit dem Hinweis `has no such attribute; value omitted`.
+
 ## [0.4.0] - 2026-12-12
 
 ### Hinzugefügt

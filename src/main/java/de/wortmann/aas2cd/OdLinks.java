@@ -19,6 +19,7 @@ import de.wortmann.aas2cd.model.OdModel.Value;
 import de.wortmann.aas2cd.model.TypeKey;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -125,7 +126,9 @@ final class OdLinks {
   }
 
   /**
-   * Link for a relationship whose ends are both objects of the diagram.
+   * Link for a relationship whose ends are both objects of the diagram. The role is the
+   * relationship's member name or, if that name was taken in the first end's class, one of its
+   * numbered variants; the exact name is preferred.
    *
    * @param e the RelationshipElement or AnnotatedRelationshipElement
    * @param idShort its idShort, the role of the association
@@ -136,10 +139,11 @@ final class OdLinks {
     if (first.isEmpty() || second.isEmpty()) {
       return;
     }
+    String role = memberName(idShort);
     ctx.cd().associations().stream()
         .filter(a -> !a.composition && a.left.equals(first.get().type)
-            && a.right.equals(second.get().type) && a.rightRole.equals(memberName(idShort)))
-        .findFirst()
+            && a.right.equals(second.get().type) && numbered(a.rightRole, role))
+        .min(Comparator.comparingInt(a -> a.rightRole.length()))
         .ifPresentOrElse(
             a -> ctx.od().links.add(new OdLink(false, first.get(), a.rightRole, second.get())),
             () -> ctx.od().warn(idShort + ": no association " + memberName(idShort) + " from "

@@ -965,6 +965,60 @@ class AasToCdTranslatorTest {
         "error: machine-v2.json: metamodel V2.0 or older " + supported);
   }
 
+  /**
+   * T47: corrections found when aligning the handbook with the implementation. A relationship
+   * whose role is numbered (the name is taken by an attribute) still gets its link; merged
+   * entities with different entity types keep the first one instead of two stereotypes; an
+   * empty collection or list translated before a filled one leaves no "members unknown"
+   * comment or note behind; the items of a list of ranges fill the lists {@code …Min} and
+   * {@code …Max} in the object diagram instead of being omitted.
+   */
+  @DisplayName("T47: Korrekturen beim Zusammenführen und im Objektdiagramm")
+  @Test
+  void mergeAndObjectDiagramCorrections() throws IOException {
+    String folder = "t47-korrekturen-zusammenfuehren";
+
+    AasToCdTranslator.Translation role = translation(folder, "Role", "nummerierte-rolle.json");
+    assertContains(CdPrinter.print(role.classDiagram()),
+        "  association feeds [*] StationA -> (feeds2) LineB [*];");
+    String roleOd = validObjectDiagram(role);
+    assertContains(roleOd, "  link stationA -> (feeds2) lineB;");
+    assertTrue(role.objectDiagram().orElseThrow().warnings.isEmpty(),
+        () -> role.objectDiagram().orElseThrow().warnings.toString());
+
+    AasToCdTranslator.Translation entities = translation(folder, "Bom", "entity-typen.json");
+    String entitiesCd = CdPrinter.print(entities.classDiagram());
+    assertValid(entitiesCd);
+    assertContains(entitiesCd, "  <<entity, semanticId=\"urn:example:cd:Part\", "
+        + "entityType=\"CoManagedEntity\">> class Housing {\n"
+        + "    double weight;\n    Optional<String> globalAssetId;\n  }");
+    assertTrue(entities.classDiagram().warnings.contains("Housing: Motor is a "
+        + "SelfManagedEntity, merged with CoManagedEntity; keeping "
+        + "entityType=\"CoManagedEntity\""), () -> entities.classDiagram().warnings.toString());
+    validObjectDiagram(entities);
+
+    AasToCdTranslator.Translation empty = translation(folder, "Tools", "leere-collection.json");
+    String emptyCd = CdPrinter.print(empty.classDiagram());
+    assertValid(emptyCd);
+    assertFalse(emptyCd.contains("members unknown"), emptyCd);
+    assertContains(emptyCd, "  <<collection, semanticId=\"urn:example:cd:Tool\">> class Spare {\n"
+        + "    Optional<Double> diameter;\n  }");
+    assertContains(emptyCd, "  <<collection, semanticId=\"urn:example:cd:Insert\">> "
+        + "class Insert {\n    String grade;\n  }");
+    assertTrue(empty.classDiagram().warnings.isEmpty(),
+        () -> empty.classDiagram().warnings.toString());
+
+    AasToCdTranslator.Translation ranges = translation(folder, "Limits", "range-liste.json");
+    assertValid(CdPrinter.print(ranges.classDiagram()));
+    String rangesOd = validObjectDiagram(ranges);
+    assertContains(rangesOd, "  limits:Limits {\n"
+        + "    bandsMin = [0, 20];\n    bandsMax = [10, 30];\n"
+        + "    partialMin = [1, 2];\n    partialMax = [5];\n  };");
+    assertEquals(List.of("limits.partialMax: 1 of 2 ranges without max; "
+            + "positions differ from the other bound"),
+        ranges.objectDiagram().orElseThrow().warnings);
+  }
+
   /** Runs the command line, expects exit code 0 and returns what it wrote to stderr. */
   private static String runCli(String... args) throws IOException {
     PrintStream originalErr = System.err;
