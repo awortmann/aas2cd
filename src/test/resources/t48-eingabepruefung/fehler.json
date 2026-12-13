@@ -1,0 +1,102 @@
+{
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:t48:sm",
+      "idShort": "Machine data",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "Speed",
+          "valueType": "xs:int",
+          "value": "abc"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Speed",
+          "valueType": "xs:int",
+          "value": "12"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Ratio",
+          "valueType": "xs:double",
+          "value": "1.5"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Count",
+          "valueType": "xs:byte",
+          "value": "300"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Produced",
+          "valueType": "xs:date",
+          "value": "2023-02-30"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Mode",
+          "valueType": "xs:string",
+          "value": "Auto",
+          "qualifiers": [
+            {
+              "type": "SMT/Cardinality",
+              "valueType": "xs:string",
+              "value": "Many"
+            }
+          ]
+        },
+        {
+          "modelType": "Range",
+          "idShort": "Travel",
+          "valueType": "xs:double",
+          "min": "500",
+          "max": "10"
+        },
+        {
+          "modelType": "SubmodelElementList",
+          "idShort": "Limits",
+          "typeValueListElement": "Property",
+          "valueTypeListElement": "xs:int",
+          "value": [
+            {
+              "modelType": "Property",
+              "valueType": "xs:int",
+              "value": "1"
+            },
+            {
+              "modelType": "Range",
+              "valueType": "xs:int",
+              "min": "1",
+              "max": "2"
+            }
+          ]
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Torque",
+          "valueType": "xs:dbl",
+          "value": "1"
+        },
+        {
+          "modelType": "Proprety",
+          "idShort": "Typo"
+        },
+        {
+          "modelType": "SubmodelElementCollection",
+          "idShort": "Spare",
+          "value": []
+        }
+      ]
+    },
+    {
+      "modelType": "Submodel",
+      "id": "urn:t48:sm",
+      "idShort": "Copy",
+      "kind": "Instance"
+    }
+  ]
+}

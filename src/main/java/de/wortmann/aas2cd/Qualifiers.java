@@ -33,7 +33,7 @@ import java.util.regex.Pattern;
 final class Qualifiers {
 
   /** Qualifier types that denote the multiplicity of an element. */
-  private static final Set<String> CARDINALITY_TYPES = Set.of(
+  static final Set<String> CARDINALITY_TYPES = Set.of(
       "SMT/Cardinality", "Cardinality", "Multiplicity", "SMT/SMT/Cardinality");
 
   /** Qualifier types that become stereotypes, with the stereotype name. */

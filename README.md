@@ -125,6 +125,8 @@ gleicher semanticId werden dabei zu einer Klasse zusammengeführt.
 | `--od-svg <file>` | Objektdiagramm zusätzlich als SVG rendern |
 | `--od-pdf <file>` | Objektdiagramm zusätzlich als PDF rendern; `--no-od` unterdrückt es |
 | `--no-validate` | MontiCore-Validierung überspringen |
+| `--no-input-check` | die Eingabedateien nicht gegen das Metamodell prüfen (siehe [Prüfung der Eingabe](#prüfung-der-eingabe)) |
+| `--strict` | bei Fehlern in einer Eingabedatei nichts übersetzen und mit Exit-Code 4 enden |
 | `-V, --version` | Version ausgeben (z. B. `aas2cd 0.4.0`) |
 | `-h, --help` | Hilfe ausgeben |
 
@@ -137,6 +139,54 @@ auf stderr.
 | 1 | erzeugtes Diagramm ist kein gültiges CD4Code |
 | 2 | Aufruffehler (unbekannte Option, fehlender Optionswert, keine Eingabe) |
 | 3 | Eingabedatei nicht lesbar (fehlt, unbekanntes Format, defekt) |
+| 4 | nur mit `--strict`: eine Eingabedatei verletzt das Metamodell |
+
+### Prüfung der Eingabe
+
+Bevor aas2cd übersetzt, prüft es jede Eingabedatei gegen das AAS-Metamodell und meldet Probleme
+mit Zeile und Spalte. Übersetzt wird trotzdem, denn viele Werkzeuge schreiben kleine Abweichungen,
+die die Übersetzung nicht stören. Mit `--strict` endet aas2cd bei Fehlern mit Exit-Code 4 und
+schreibt nichts; `--no-input-check` schaltet die Prüfung ab.
+
+```
+error: fehler.json:13:11: Machine data/Speed (value): value "abc" is not a valid xs:int [value-type]
+error: fehler.json:56:11: Machine data/Travel (min): min 500 is greater than max 10 [range-order]
+warning: fehler.json:91:11: Machine data/Spare (value): empty list value; the metamodel requires at least one item or no value [empty-list]
+```
+
+Jede Meldung nennt Schwere, Ort (`Datei:Zeile:Spalte`), den Pfad des Elements aus den idShorts
+(Listenelemente ohne idShort als `[i]`, die betroffene Eigenschaft in Klammern), den Befund und in
+eckigen Klammern die Regel:
+
+| Regel | Schwere | Prüfung |
+|---|---|---|
+| `syntax` | Fehler | JSON oder XML ist nicht lesbar (Exit-Code 3) |
+| `schema` | Fehler | JSON-Schema des Metamodells (IDTA-01001-3-1): Pflichteigenschaften, Aufzählungen wie `valueType` und `modelType`, Typen |
+| `empty-list` | Warnung | leere Liste, z. B. `"value": []`; das Schema verbietet sie, viele Werkzeuge schreiben sie aber |
+| `AASd-002` | Fehler | idShort beginnt mit einem Buchstaben, enthält nur Buchstaben, Ziffern, `_` und `-` und endet nicht auf `-` |
+| `AASd-022` | Fehler | idShort ist unter Geschwistern eindeutig |
+| `unique-id` | Fehler | id von Shells, Submodellen und Concept Descriptions ist eindeutig |
+| `AASd-108` | Fehler | Listenelemente haben den Typ aus `typeValueListElement` |
+| `AASd-109` | Fehler | Listen von Properties und Ranges geben `valueTypeListElement` an, ihre Elemente haben diesen `valueType` |
+| `value-type` | Fehler | Wert einer Property oder Grenze einer Range passt zum `valueType`: Booleans, Ganzzahlen samt Wertebereich (`xs:byte` bis `xs:unsignedLong`), Dezimal- und Gleitkommazahlen, Datum und Zeitpunkt (auch ob es den Tag gibt) |
+| `range-order` | Fehler | `min` einer Range ist nicht größer als `max` |
+| `cardinality` | Warnung | Kardinalitäts-Qualifier mit einem anderen Wert als `One`, `ZeroToOne`, `ZeroToMany`, `OneToMany`; aas2cd nimmt dann `One` an |
+
+Zeile und Spalte gibt es für JSON und XML, auch für Syntaxfehler. XML liest AAS4J in den JSON-Baum
+ein; die Positionen ermittelt aas2cd, indem es die XML-Elemente parallel zu diesem Baum durchläuft.
+AASX-Pakete sind binär, dort steht nur der Elementpfad (bei Syntaxfehlern die Position im Teil des
+Pakets in der Meldung).
+
+Das Schema stammt aus AAS4J (`aas.json`). Es wählt den Typ eines Submodel-Elements mit `oneOf`
+über alle Typen; ein einziger Fehler ergäbe so eine Meldung je Typ. aas2cd schreibt diese Auswahl
+beim Laden so um, dass jedes Element nur gegen den Typ geprüft wird, den sein `modelType` nennt.
+Das Muster für idShorts verlangt im Schema zwei Zeichen; aas2cd prüft stattdessen AASd-002 selbst,
+damit ein idShort aus einem Buchstaben gültig bleibt.
+
+Andere Programme rufen die Prüfung über `InputChecker.check(fileName, content, environment)` nach
+`AasLoader.load` auf; das Ergebnis ist eine Liste von `InputFinding` mit Schwere, Regel, Datei,
+JSON-Pointer, Elementpfad, Zeile, Spalte und Meldung. `InputChecker.ofLoadError(fileName, e)` macht
+aus einem Ladefehler einen Befund mit Position.
 
 ## Abbildung
 
@@ -500,6 +550,10 @@ Packages: `de.wortmann.aas2cd` (Übersetzung) und `de.wortmann.aas2cd.model` (Zw
 | `CliArguments` | parst die Kommandozeile über zwei Optionstabellen (Schalter, Optionen mit Wert) |
 | `AasLoader` | liest JSON, XML und AASX (über AAS4J) in den JSON-Baum des Metamodells |
 | `MetamodelVersion` | erkennt Eingaben für das Metamodell V1.0 und V2.0 und weist sie mit klarer Meldung ab |
+| `InputChecker` | prüft eine Eingabedatei gegen das Metamodell (Schema, Constraints, Werte) und liefert `InputFinding`s mit Position |
+| `InputSchema` | JSON-Schema des Metamodells aus AAS4J, mit Typauswahl über `modelType` statt `oneOf` |
+| `InputPositions` | Zeile und Spalte je JSON-Pointer, für JSON aus der Datei, für XML parallel zum JSON-Baum |
+| `XsdValues` | prüft Werte gegen ihren XSD-Datentyp (Zahlen samt Wertebereich, Booleans, Datum) |
 | `XmlDefaults` | ergänzt in XML vor dem Einlesen `orderRelevant = true` bei Listen ohne Angabe (Standardwert des Metamodells, den AAS4J 3 sonst als `false` liest) |
 | `AasToCdTranslator` | öffentliche Schnittstelle; steuert die Phasen: Submodelle, Shells, Operationen, Referenzen/Relationen, Optionalität zusammengeführter Member |
 | `TranslationContext` | Zustand eines Laufs (pro Aufruf neu) und gemeinsame Bausteine: Typidentität, Namen, Attribute, Kompositionen, Annotationen |
@@ -596,8 +650,8 @@ Ohne `-Drevision` baut Maven die Version aus der `pom.xml` (`<revision>`), z. B.
 
 ## Tests
 
-`mvn test` führt 47 Ende-zu-Ende-Testfälle (T1 bis T47) und 20 Unit-Tests (U1 bis U20) aus,
-zusammen 339 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
+`mvn test` führt 48 Ende-zu-Ende-Testfälle (T1 bis T48) und 23 Unit-Tests (U1 bis U23) aus,
+zusammen 395 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
 IDTA-Submodel-Templates als JSON, XML und AASX (Digital Nameplate 3.0.3 und 4.0, Contact
 Information 1.0.4, Hierarchical Structures/BoM 1.1.2, Time Series Data 1.1.3 mit Operationen)
 und mit selbst erstellten Modellen für die übrigen Regeln. Alle Ergebnisse werden mit MontiCore

@@ -1019,6 +1019,117 @@ class AasToCdTranslatorTest {
         ranges.objectDiagram().orElseThrow().warnings);
   }
 
+  /**
+   * T48: problems in the input are found with their position: schema violations, constraints
+   * of the metamodel and values that do not fit their type, as JSON, XML and AASX (without
+   * position). Syntax errors become findings with position, too. The command line reports them
+   * and translates anyway; {@code --strict} stops with exit code 4, {@code --no-input-check}
+   * skips the check.
+   */
+  @DisplayName("T48: Prüfung der AAS-Eingabe")
+  @Test
+  void inputCheck() throws IOException {
+    String folder = "t48-eingabepruefung";
+    List<String> common = List.of(
+        "AASd-002|Machine data (idShort)",
+        "value-type|Machine data/Speed (value)|value \"abc\" is not a valid xs:int",
+        "AASd-022|Machine data/Speed (idShort)",
+        "value-type|Machine data/Count (value)|value \"300\" is outside the range of xs:byte",
+        "value-type|Machine data/Produced (value)|value \"2023-02-30\" is not a valid xs:date "
+            + "(no such day)",
+        "cardinality|Machine data/Mode (qualifiers.value)",
+        "range-order|Machine data/Travel (min)|min 500 is greater than max 10",
+        "AASd-108|Machine data/Limits[1] (modelType)",
+        "unique-id|Copy (id)|id urn:t48:sm is also used by Machine data");
+
+    List<InputFinding> json = check(folder, "fehler.json");
+    List<String> jsonExpected = new ArrayList<>(common);
+    jsonExpected.addAll(List.of(
+        "schema|Machine data/Torque (valueType)|\"xs:dbl\" is not a valid valueType",
+        "schema|Machine data/Typo (modelType)|\"Proprety\" is not a valid modelType",
+        "empty-list|Machine data/Spare (value)"));
+    assertFindings(jsonExpected, json);
+    assertEquals("fehler.json:13:11", find(json, "Machine data/Speed (value)").location());
+    assertEquals("error: fehler.json:56:11: Machine data/Travel (min): min 500 is greater "
+        + "than max 10 [range-order]", find(json, "Machine data/Travel (min)").toString());
+    assertEquals(InputFinding.Severity.WARNING,
+        find(json, "Machine data/Spare (value)").severity());
+
+    List<InputFinding> xml = check(folder, "fehler.xml");
+    assertFindings(common, xml);
+    assertEquals(9, find(xml, "Machine data/Speed (value)").line());
+    assertEquals(16, find(xml, "Machine data/Limits[1] (modelType)").line());
+    assertEquals(21, find(xml, "Copy (id)").line());
+
+    List<InputFinding> aasx = check(folder, "fehler.aasx");
+    assertFindings(common, aasx);
+    assertTrue(aasx.stream().allMatch(f -> f.line() == 0), aasx::toString);
+    assertEquals("/submodels/0/submodelElements/0/value",
+        find(aasx, "Machine data/Speed (value)").pointer());
+
+    for (String[] c : new String[][] {{"syntax.json", "syntax.json:3:22"},
+        {"syntax.xml", "syntax.xml:5:13"}}) {
+      IOException e = assertThrows(IOException.class, () -> AasLoader.load(file(folder, c[0])));
+      InputFinding f = InputChecker.ofLoadError(c[0], e).orElseThrow();
+      assertEquals(c[1], f.location());
+      assertEquals("syntax", f.rule());
+    }
+
+    String err = runCli("--no-od", "--no-validate", file(folder, "fehler.json").toString());
+    assertContains(err, "error: fehler.json:13:11: Machine data/Speed (value): value \"abc\" is "
+        + "not a valid xs:int [value-type]");
+    assertFalse(runCli("--no-od", "--no-validate", "--no-input-check",
+        file(folder, "fehler.json").toString()).contains("[value-type]"));
+    PrintStream originalErr = System.err;
+    PrintStream originalOut = System.out;
+    ByteArrayOutputStream strict = new ByteArrayOutputStream();
+    System.setErr(new PrintStream(strict, true, StandardCharsets.UTF_8));
+    System.setOut(new PrintStream(new ByteArrayOutputStream(), true, StandardCharsets.UTF_8));
+    try {
+      assertEquals(Aas2CdCli.INPUT_INVALID,
+          Aas2CdCli.run("--strict", "--no-od", file(folder, "fehler.json").toString()));
+      assertEquals(Aas2CdCli.INPUT_ERROR,
+          Aas2CdCli.run("--no-od", file(folder, "syntax.json").toString()));
+    } finally {
+      System.setErr(originalErr);
+      System.setOut(originalOut);
+    }
+    assertContains(strict.toString(StandardCharsets.UTF_8),
+        "The input violates the AAS metamodel (see above); nothing written.");
+    assertContains(strict.toString(StandardCharsets.UTF_8),
+        "error: syntax.json:3:22: cannot read JSON: Unexpected character");
+  }
+
+  /** Checks an input file of a test folder. */
+  private static List<InputFinding> check(String folder, String fileName) throws IOException {
+    byte[] content = Files.readAllBytes(file(folder, fileName));
+    return InputChecker.check(fileName, content, AasLoader.load(fileName, content));
+  }
+
+  /** The finding about an element path. */
+  private static InputFinding find(List<InputFinding> findings, String element) {
+    return findings.stream().filter(f -> f.element().equals(element)).findFirst()
+        .orElseThrow(() -> new AssertionError("no finding for " + element + ": " + findings));
+  }
+
+  /**
+   * Asserts the findings, in any order: each expectation is {@code rule|element} or
+   * {@code rule|element|message}.
+   */
+  private static void assertFindings(List<String> expected, List<InputFinding> findings) {
+    TreeSet<String> actual = new TreeSet<>();
+    TreeSet<String> wanted = new TreeSet<>();
+    for (String e : expected) {
+      String[] p = e.split("\\|");
+      wanted.add(e);
+      InputFinding f = find(findings, p[1]);
+      actual.add(p.length > 2 ? f.rule() + "|" + f.element() + "|" + f.message()
+          : f.rule() + "|" + f.element());
+    }
+    assertEquals(wanted, actual);
+    assertEquals(expected.size(), findings.size(), findings::toString);
+  }
+
   /** Runs the command line, expects exit code 0 and returns what it wrote to stderr. */
   private static String runCli(String... args) throws IOException {
     PrintStream originalErr = System.err;

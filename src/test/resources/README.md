@@ -3,15 +3,15 @@
 Jeder Testfall hat einen eigenen Ordner mit seinen Eingabedateien und einer `README.md`, die
 Zweck, Eingabe, Ablauf und erwartetes Ergebnis beschreibt. Es gibt zwei Arten:
 
-- **Ende-zu-Ende-Tests T1 bis T47** in
+- **Ende-zu-Ende-Tests T1 bis T48** in
   [`AasToCdTranslatorTest`](../java/de/wortmann/aas2cd/AasToCdTranslatorTest.java): übersetzen
   ganze AAS-Modelle und prüfen das Ergebnis.
-- **Unit-Tests U1 bis U20**, je eine Testklasse pro geprüfter Klasse (`<Klasse>Test`): prüfen
+- **Unit-Tests U1 bis U23**, je eine Testklasse pro geprüfter Klasse (`<Klasse>Test`): prüfen
   einzelne Hilfsklassen mit kleinen, im Test stehenden JSON-Bausteinen, auch Grenzfälle, die in
   keinem IDTA-Template vorkommen. Ihre Ordner enthalten nur die README.
 
-Ausführen mit `mvn test` (339 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T47 und
-U1 bis U20.
+Ausführen mit `mvn test` (395 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T48 und
+U1 bis U23.
 
 ## Prüfprinzip
 
@@ -81,6 +81,7 @@ identische Dateien nur einmal.
 | T45 | [t45-aasx-kompression](t45-aasx-kompression/README.md) | AASX mit stark komprimiertem Teil (1:117) wird gelesen, eine Zip-Bombe (1:1030) weiter abgelehnt | AASX |
 | T46 | [t46-metamodell-v2](t46-metamodell-v2/README.md) | Eingaben für Metamodell V1.0 und V2.0 werden mit klarer Meldung und Exit-Code 3 abgewiesen | JSON, XML, AASX |
 | T47 | [t47-korrekturen-zusammenfuehren](t47-korrekturen-zusammenfuehren/README.md) | Link bei nummerierter Relationsrolle, ein `entityType` bei zusammengeführten Entities, „members unknown“ unabhängig von der Reihenfolge, Range-Listen im Objektdiagramm | JSON |
+| T48 | [t48-eingabepruefung](t48-eingabepruefung/README.md) | Prüfung der AAS-Eingabe: Schema, Constraints, Werte, Syntaxfehler mit Zeile und Spalte; `--strict` und `--no-input-check` | JSON, XML, AASX |
 
 ## Unit-Tests
 
@@ -106,6 +107,9 @@ identische Dateien nur einmal.
 | U18 | [u18-diagram-renderer](u18-diagram-renderer/README.md) | `DiagramRenderer` | SVG und PDF; deterministisches PDF mit Text; Sicherheitsprofil auch für PDF; Hinweise zu großen Seiten und fehlenden Zeichen |
 | U19 | [u19-xml-defaults](u19-xml-defaults/README.md) | `XmlDefaults` | `orderRelevant = true` in XML-Listen ohne Angabe; vorhandene Werte, fehlerhaftes XML und DTDs bleiben unverändert |
 | U20 | [u20-metamodel-version](u20-metamodel-version/README.md) | `MetamodelVersion` | Merkmale von V2.0 in JSON, XML-Namespaces von V1.0/V2.0; V3-Eingaben bleiben unberührt |
+| U21 | [u21-xsd-values](u21-xsd-values/README.md) | `XsdValues` | Werte gegen ihren XSD-Datentyp, Wertebereiche, Datum, Vergleich von Zahlen |
+| U22 | [u22-input-positions](u22-input-positions/README.md) | `InputPositions` | Zeile und Spalte je JSON-Pointer in JSON und XML |
+| U23 | [u23-input-checker](u23-input-checker/README.md) | `InputChecker`, `InputSchema`, `InputFinding` | jede Regel der Eingabeprüfung, Typauswahl des Schemas, Elementpfade, Ladefehler |
 
 ## Nicht abgedeckt
 

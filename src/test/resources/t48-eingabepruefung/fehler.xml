@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<environment xmlns="https://admin-shell.io/aas/3/0">
+  <submodels>
+    <submodel>
+      <idShort>Machine data</idShort>
+      <id>urn:t48:sm</id>
+      <kind>Instance</kind>
+      <submodelElements>
+          <property><idShort>Speed</idShort><valueType>xs:int</valueType><value>abc</value></property>
+          <property><idShort>Speed</idShort><valueType>xs:int</valueType><value>12</value></property>
+          <property><idShort>Ratio</idShort><valueType>xs:double</valueType><value>1.5</value></property>
+          <property><idShort>Count</idShort><valueType>xs:byte</valueType><value>300</value></property>
+          <property><idShort>Produced</idShort><valueType>xs:date</valueType><value>2023-02-30</value></property>
+          <property><idShort>Mode</idShort><qualifiers><qualifier><type>SMT/Cardinality</type><valueType>xs:string</valueType><value>Many</value></qualifier></qualifiers><valueType>xs:string</valueType><value>Auto</value></property>
+          <range><idShort>Travel</idShort><valueType>xs:double</valueType><min>500</min><max>10</max></range>
+          <submodelElementList><idShort>Limits</idShort><typeValueListElement>Property</typeValueListElement><valueTypeListElement>xs:int</valueTypeListElement><value><property><valueType>xs:int</valueType><value>1</value></property><range><valueType>xs:int</valueType><min>1</min><max>2</max></range></value></submodelElementList>
+      </submodelElements>
+    </submodel>
+    <submodel>
+      <idShort>Copy</idShort>
+      <id>urn:t48:sm</id>
+      <kind>Instance</kind>
+    </submodel>
+  </submodels>
+</environment>

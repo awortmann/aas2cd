@@ -78,6 +78,13 @@
       <artifactId>aas4j-dataformat-aasx</artifactId>
       <version>${aas4j.version}</version>
     </dependency>
+    <!-- JSON schema validation of the input (InputSchema); AAS4J brings the same version and
+         the schema aas.json -->
+    <dependency>
+      <groupId>com.networknt</groupId>
+      <artifactId>json-schema-validator</artifactId>
+      <version>3.0.9</version>
+    </dependency>
     <!-- MontiCore object diagrams (OD4Development): validation of the generated object diagram -->
     <dependency>
       <groupId>de.monticore.lang</groupId>

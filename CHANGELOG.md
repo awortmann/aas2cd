@@ -7,6 +7,23 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- Prüfung der AAS-Eingabe (`InputChecker`): Jede Eingabedatei wird vor der Übersetzung gegen das
+  JSON-Schema des Metamodells (IDTA-01001-3-1), gegen Constraints (AASd-002, AASd-022, AASd-108,
+  AASd-109, eindeutige ids) und auf Werte geprüft, die nicht zu ihrem `valueType` passen
+  (Zahlen samt Wertebereich, Booleans, Datum), dazu `min > max` bei Ranges und unbekannte Werte von
+  Kardinalitäts-Qualifiern. Befunde stehen auf stderr im Compiler-Format mit Datei, Zeile und
+  Spalte, Elementpfad und Regel, z. B.
+  `error: machine.json:13:11: Machine/Speed (value): value "abc" is not a valid xs:int [value-type]`.
+  Positionen gibt es für JSON und XML, auch für Syntaxfehler; bei AASX nur den Elementpfad.
+  Übersetzt wird trotzdem; `--strict` endet bei Fehlern mit dem neuen Exit-Code 4,
+  `--no-input-check` schaltet die Prüfung ab. Die API (`InputChecker.check`,
+  `InputChecker.ofLoadError`, `InputFinding`) liefert die Befunde für andere Programme wie
+  aas2cd-web. Das Schema wählt den Typ eines Elements mit `oneOf`; aas2cd prüft stattdessen nur
+  gegen den Typ, den `modelType` nennt, damit jeder Fehler einmal gemeldet wird. Leere Listen,
+  die viele Werkzeuge schreiben, sind nur Warnungen. Neue Testfälle T48 und U21 bis U23.
+
 ### Geändert
 
 - Eingaben für das Metamodell V1.0 oder V2.0 werden mit einer klaren Meldung und Exit-Code 3

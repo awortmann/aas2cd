@@ -168,8 +168,14 @@ public final class AasLoader {
     return JSON.readTree(new JsonSerializer().write(environment));
   }
 
-  /** Some AAS tools write a UTF-8 byte order mark, which the XML parser rejects. */
-  private static InputStream stripBom(byte[] content) {
+  /**
+   * The content without a UTF-8 byte order mark, which some AAS tools write and the XML
+   * parser rejects.
+   *
+   * @param content the file content
+   * @return a stream of the content after the mark, if any
+   */
+  static InputStream stripBom(byte[] content) {
     int offset = content.length >= 3 && (content[0] & 0xFF) == 0xEF
         && (content[1] & 0xFF) == 0xBB && (content[2] & 0xFF) == 0xBF ? 3 : 0;
     return new ByteArrayInputStream(content, offset, content.length - offset);

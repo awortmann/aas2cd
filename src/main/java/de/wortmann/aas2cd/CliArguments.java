@@ -20,9 +20,20 @@ import java.util.function.Consumer;
  * @param packageName package of the class diagram, {@code null} for none
  * @param options translation options
  * @param validate whether to validate the result with MontiCore
+ * @param inputCheck whether and how strictly to check the input files
  */
 record CliArguments(List<Path> inputs, Outputs outputs, String name, String packageName,
-    AasToCdTranslator.Options options, boolean validate) {
+    AasToCdTranslator.Options options, boolean validate, InputCheck inputCheck) {
+
+  /** Checking the input files with {@link InputChecker}. */
+  enum InputCheck {
+    /** No check ({@code --no-input-check}). */
+    OFF,
+    /** Report problems and translate anyway (default). */
+    REPORT,
+    /** Report problems and stop on errors ({@code --strict}). */
+    STRICT
+  }
 
   /**
    * Output files.
@@ -97,6 +108,8 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
     private boolean documentation = true;
     private boolean mergeInstances;
     private boolean validate = true;
+    private boolean inputCheck = true;
+    private boolean strict;
   }
 
   /** Options that only print information: help (empty message) and version. */
@@ -104,17 +117,19 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
       "-h", "", "--help", "", "-V", UsageException.VERSION, "--version", UsageException.VERSION);
 
   /** Options without value and their effect. */
-  private static final Map<String, Consumer<Builder>> FLAGS = Map.of(
-      "--no-shells", b -> { b.shells = false; },
-      "--no-semantic-ids", b -> { b.semanticIds = false; },
-      "--no-merge", b -> { b.merge = false; },
-      "--no-documentation", b -> { b.documentation = false; },
-      "--no-od", b -> { b.objectDiagram = false; },
+  private static final Map<String, Consumer<Builder>> FLAGS = Map.ofEntries(
+      Map.entry("--no-shells", b -> { b.shells = false; }),
+      Map.entry("--no-semantic-ids", b -> { b.semanticIds = false; }),
+      Map.entry("--no-merge", b -> { b.merge = false; }),
+      Map.entry("--no-documentation", b -> { b.documentation = false; }),
+      Map.entry("--no-od", b -> { b.objectDiagram = false; }),
       // former name of --no-documentation, kept for compatibility
-      "--no-concept-descriptions", b -> { b.documentation = false; },
-      "--no-validate", b -> { b.validate = false; },
-      "--merge-instances", b -> { b.mergeInstances = true; },
-      "--plantuml-detail", b -> { b.detail = PlantUmlPrinter.Detail.DETAILED; });
+      Map.entry("--no-concept-descriptions", b -> { b.documentation = false; }),
+      Map.entry("--no-validate", b -> { b.validate = false; }),
+      Map.entry("--no-input-check", b -> { b.inputCheck = false; }),
+      Map.entry("--strict", b -> { b.strict = true; }),
+      Map.entry("--merge-instances", b -> { b.mergeInstances = true; }),
+      Map.entry("--plantuml-detail", b -> { b.detail = PlantUmlPrinter.Detail.DETAILED; }));
 
   /** Options with a value and their effect. */
   private static final Map<String, BiConsumer<Builder, String>> VALUED = Map.ofEntries(
@@ -189,7 +204,19 @@ record CliArguments(List<Path> inputs, Outputs outputs, String name, String pack
         b.packageName,
         new AasToCdTranslator.Options(b.shells, b.semanticIds, b.merge, b.documentation,
             b.mergeInstances),
-        b.validate);
+        b.validate, inputCheck(b));
+  }
+
+  /** The input check the flags select; {@code --strict} contradicts {@code --no-input-check}. */
+  private static InputCheck inputCheck(Builder b) throws UsageException {
+    if (b.strict && !b.inputCheck) {
+      throw new UsageException("--strict needs the input check; omit --no-input-check",
+          Aas2CdCli.USAGE_ERROR);
+    }
+    if (!b.inputCheck) {
+      return InputCheck.OFF;
+    }
+    return b.strict ? InputCheck.STRICT : InputCheck.REPORT;
   }
 
   /**

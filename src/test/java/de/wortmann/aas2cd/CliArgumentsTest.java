@@ -43,6 +43,7 @@ class CliArgumentsTest {
     assertNull(a.name());
     assertNull(a.packageName());
     assertTrue(a.validate());
+    assertEquals(CliArguments.InputCheck.REPORT, a.inputCheck());
     assertEquals(new AasToCdTranslator.Options(true, true, true, true, false), a.options());
   }
 
@@ -86,6 +87,10 @@ class CliArgumentsTest {
     assertFalse(a.outputs().objectDiagram());
     assertFalse(a.validate());
     assertEquals(PlantUmlPrinter.Detail.DETAILED, a.outputs().detail());
+    assertEquals(CliArguments.InputCheck.STRICT,
+        CliArguments.parse("--strict", "in.json").inputCheck());
+    assertEquals(CliArguments.InputCheck.OFF,
+        CliArguments.parse("--no-input-check", "in.json").inputCheck());
     // former name of --no-documentation
     assertFalse(CliArguments.parse("--no-concept-descriptions", "in.json").options()
         .documentation());
@@ -115,6 +120,8 @@ class CliArgumentsTest {
     assertUsageError("No input file", "-o", "out.cd");
     assertUsageError("Unknown PlantUML style fancy (classic or uml)", "in.json",
         "--plantuml-style", "fancy");
+    assertUsageError("--strict needs the input check; omit --no-input-check", "--strict",
+        "--no-input-check", "in.json");
   }
 
   private static void assertUsageError(String message, String... args) {

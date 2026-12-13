@@ -1,5 +1,6 @@
 package de.wortmann.aas2cd;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import de.se_rwth.commons.logging.Finding;
 import de.wortmann.aas2cd.AasToCdTranslator.NamedEnvironment;
 import de.wortmann.aas2cd.model.CdModel;
@@ -31,12 +32,16 @@ public final class Aas2CdCli {
   static final int USAGE_ERROR = 2;
   /** Exit code: an input file cannot be read. */
   static final int INPUT_ERROR = 3;
+  /** Exit code: with {@code --strict}, an input file violates the metamodel. */
+  static final int INPUT_INVALID = 4;
 
   private static final String USAGE = """
       Usage: java -jar aas2cd-cli.jar [options] <aas-file>...
 
-      Translates AAS V3.0 environments (.json, .xml or .aasx) into one UML/P class diagram
-      (CD4Code) and validates it with the MontiCore CD4Code parser and context conditions.
+      Translates AAS V3.0 and V3.1 environments (.json, .xml or .aasx) into one UML/P class
+      diagram (CD4Code) and validates it with the MontiCore CD4Code parser and context
+      conditions. The input files are checked against the metamodel first; problems are
+      reported with their line and column.
 
       Options:
         -o, --output <file>         write the class diagram to <file> (default: stdout)
@@ -64,6 +69,8 @@ public final class Aas2CdCli {
             --od-svg <file>         also render the object diagram as SVG to <file>
             --od-pdf <file>         also render the object diagram as PDF to <file>
             --no-validate           skip MontiCore validation
+            --no-input-check        do not check the input files against the metamodel
+            --strict                stop with exit code 4 if an input file has errors
         -V, --version               show the version
         -h, --help                  show this help
       """;
@@ -119,12 +126,22 @@ public final class Aas2CdCli {
       }
       return e.exitCode;
     }
-    List<NamedEnvironment> environments;
-    try {
-      environments = load(arguments.inputs());
-    } catch (IOException e) {
-      System.err.println("error: " + e.getMessage());
-      return INPUT_ERROR;
+    List<NamedEnvironment> environments = new ArrayList<>();
+    List<InputFinding> inputFindings = new ArrayList<>();
+    for (Path in : arguments.inputs()) {
+      try {
+        environments.add(load(in, arguments.inputCheck(), inputFindings));
+      } catch (IOException e) {
+        System.err.println(InputChecker.ofLoadError(in.getFileName().toString(), e)
+            .map(InputFinding::toString).orElse("error: " + e.getMessage()));
+        return INPUT_ERROR;
+      }
+    }
+    inputFindings.forEach(System.err::println);
+    if (arguments.inputCheck() == CliArguments.InputCheck.STRICT
+        && inputFindings.stream().anyMatch(InputFinding::isError)) {
+      System.err.println("The input violates the AAS metamodel (see above); nothing written.");
+      return INPUT_INVALID;
     }
     AasToCdTranslator.Translation translation = new AasToCdTranslator(arguments.options())
         .translateAll(arguments.diagramName(), arguments.packageName(), environments);
@@ -231,12 +248,24 @@ public final class Aas2CdCli {
   }
 
   /** Loads all input files; the first unreadable file aborts. */
-  private static List<NamedEnvironment> load(List<Path> inputs) throws IOException {
-    List<NamedEnvironment> environments = new ArrayList<>();
-    for (Path in : inputs) {
-      environments.add(new NamedEnvironment(in.getFileName().toString(), AasLoader.load(in)));
+  /**
+   * Loads one input file and, unless switched off, checks it against the metamodel.
+   *
+   * @param in the input file
+   * @param check whether to check it
+   * @param findings receives the problems found in it
+   * @return the environment
+   * @throws IOException if the file cannot be read or is no AAS environment
+   */
+  private static NamedEnvironment load(Path in, CliArguments.InputCheck check,
+      List<InputFinding> findings) throws IOException {
+    String fileName = in.getFileName().toString();
+    byte[] content = Files.readAllBytes(in);
+    JsonNode environment = AasLoader.load(fileName, content);
+    if (check != CliArguments.InputCheck.OFF) {
+      findings.addAll(InputChecker.check(fileName, content, environment));
     }
-    return environments;
+    return new NamedEnvironment(fileName, environment);
   }
 
   /** Validates the CD4Code text and reports all findings on stderr. */

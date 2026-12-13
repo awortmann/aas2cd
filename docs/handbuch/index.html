@@ -203,6 +203,9 @@ Sie lassen sich daher direkt in MontiCore-Werkzeugketten weiterverwenden, etwa z
     AAS4J. Mehrere Dateien werden gemeinsam übersetzt. Dateien im Format V1.0 oder V2.0 werden mit einer
     Meldung abgewiesen (Exit-Code 3); sie müssen vorher, etwa mit dem AASX Package Explorer, nach V3
     konvertiert werden.</li>
+  <li><strong>Prüfen der Eingabe.</strong> Jede Datei wird gegen das Metamodell geprüft: JSON-Schema,
+    Constraints wie eindeutige idShorts (AASd-022) und Werte gegen ihren <code>valueType</code>. Probleme
+    erscheinen mit Datei, Zeile und Spalte; übersetzt wird trotzdem (siehe 1.4).</li>
   <li><strong>Übersetzen in Phasen.</strong> Der Übersetzer arbeitet in einer festen Reihenfolge: Erst
     entstehen die Klassen aus Templates und Submodellen, dann die der Shells, dann die Methoden der
     Operationen. Referenzen und Relationen werden zuletzt aufgelöst, wenn alle Zielklassen existieren.
@@ -278,10 +281,20 @@ Modelle in ein Klassendiagramm, schreibt das Objektdiagramm daneben und erzeugt 
   <tr><td><code>--no-shells</code>, <code>--no-semantic-ids</code>, <code>--no-documentation</code></td><td>Shells, semanticId-Stereotype bzw. Dokumentation weglassen</td></tr>
   <tr><td><code>--no-merge</code>, <code>--merge-instances</code></td><td>nicht über die semanticId zusammenführen bzw. Instanzen mit dem Template zusammenführen statt sie zu prüfen</td></tr>
   <tr><td><code>--no-validate</code></td><td>MontiCore-Prüfung überspringen</td></tr>
+  <tr><td><code>--no-input-check</code>, <code>--strict</code></td><td>Eingabe nicht gegen das Metamodell prüfen bzw. bei Fehlern in der Eingabe nichts übersetzen</td></tr>
   <tr><td><code>-V, --version</code>, <code>-h, --help</code></td><td>Version bzw. Hilfe ausgeben</td></tr>
 </table>
 <p>Exit-Codes: 0 bei Erfolg, 1 bei ungültigem Ergebnis (MontiCore-Fehler), 2 bei falschem Aufruf, 3 bei
-nicht lesbarer Eingabe.</p>
+nicht lesbarer Eingabe, 4 mit <code>--strict</code> bei Fehlern in der Eingabe.</p>
+<p>Probleme in der Eingabe meldet aas2cd im üblichen Format von Compilern, mit dem Pfad des Elements
+aus den idShorts und der verletzten Regel:</p>
+<pre class="code"><code>error: machine.json:13:11: Machine/Speed (value): value "abc" is not a valid xs:int [value-type]
+warning: machine.json:91:11: Machine/Spare (value): empty list value; the metamodel requires at least one item or no value [empty-list]</code></pre>
+<p>Geprüft werden das JSON-Schema des Metamodells, die Form und Eindeutigkeit von idShorts und ids, die
+Typen der Listenelemente (AASd-108, AASd-109), Werte und Grenzen gegen ihren <code>valueType</code>
+und die Werte von Kardinalitäts-Qualifiern. Zeile und Spalte gibt es für JSON und XML, bei AASX nur den
+Elementpfad. Die vollständige Liste der Regeln steht in der README im Abschnitt „Prüfung der
+Eingabe“.</p>
 
 <!-- ============================================================================== -->
 <h2 id="k2">2 Beispiele</h2>
