@@ -7,6 +7,8 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-13
+
 ### Hinzugefügt
 
 - Prüfung der AAS-Eingabe (`InputChecker`): Jede Eingabedatei wird vor der Übersetzung gegen das
@@ -251,7 +253,8 @@ Erste veröffentlichte Version.
 - CI mit Tests (Mindestabdeckung), Javadoc-Prüfung, PMD-Schranke und Copy-Paste-Prüfung auf
   JDK 21 und 25; Releases per Git-Tag.
 
-[Unreleased]: https://github.com/awortmann/aas2cd/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/awortmann/aas2cd/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/awortmann/aas2cd/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/awortmann/aas2cd/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/awortmann/aas2cd/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/awortmann/aas2cd/compare/v0.1.0...v0.2.0
