@@ -89,6 +89,20 @@
           "modelType": "SubmodelElementCollection",
           "idShort": "Spare",
           "value": []
+        },
+        {
+          "modelType": "MultiLanguageProperty",
+          "idShort": "Fax",
+          "value": [
+            {
+              "language": "en",
+              "text": "+49 711 0"
+            },
+            {
+              "language": "de",
+              "text": ""
+            }
+          ]
         }
       ]
     },

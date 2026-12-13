@@ -1047,13 +1047,17 @@ class AasToCdTranslatorTest {
     jsonExpected.addAll(List.of(
         "schema|Machine data/Torque (valueType)|\"xs:dbl\" is not a valid valueType",
         "schema|Machine data/Typo (modelType)|\"Proprety\" is not a valid modelType",
-        "empty-list|Machine data/Spare (value)"));
+        "empty-list|Machine data/Spare (value)",
+        "empty-text|Machine data/Fax (value.text)|empty text for language \"de\"; the "
+            + "metamodel requires at least one character or no entry for this language"));
     assertFindings(jsonExpected, json);
     assertEquals("fehler.json:13:11", find(json, "Machine data/Speed (value)").location());
     assertEquals("error: fehler.json:56:11: Machine data/Travel (min): min 500 is greater "
         + "than max 10 [range-order]", find(json, "Machine data/Travel (min)").toString());
     assertEquals(InputFinding.Severity.WARNING,
         find(json, "Machine data/Spare (value)").severity());
+    assertEquals(InputFinding.Severity.WARNING,
+        find(json, "Machine data/Fax (value.text)").severity());
 
     List<InputFinding> xml = check(folder, "fehler.xml");
     assertFindings(common, xml);

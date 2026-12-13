@@ -95,6 +95,31 @@ class InputCheckerTest {
     assertEquals("/submodels/0/submodelElements/0/qualifiers/1/value", f.get(0).pointer());
   }
 
+  /**
+   * Empty strings: an empty text of a language string is a warning with the language, other
+   * empty strings are errors with a readable message instead of the validator's.
+   */
+  @DisplayName("leere Texte und Zeichenketten")
+  @Test
+  void emptyStrings() {
+    List<InputFinding> f = InputChecker.check("in.json", new byte[0], json(submodel(
+        "{'modelType': 'MultiLanguageProperty', 'idShort': 'M', 'value': ["
+            + "{'language': 'en', 'text': 'Fax'}, {'language': 'de', 'text': ''}]}, "
+            + "{'modelType': 'Property', 'idShort': 'P', 'valueType': 'xs:string', "
+            + "'description': [{'language': 'en', 'text': ''}]}, "
+            + "{'modelType': 'ReferenceElement', 'idShort': 'R', 'value': {'type': "
+            + "'ExternalReference', 'keys': [{'type': 'GlobalReference', 'value': ''}]}}")));
+    assertEquals(List.of(
+        "warning: in.json: S/M (value.text): empty text for language \"de\"; the metamodel "
+            + "requires at least one character or no entry for this language [empty-text]",
+        "warning: in.json: S/P (description.text): empty text for language \"en\"; the "
+            + "metamodel requires at least one character or no entry for this language "
+            + "[empty-text]",
+        "error: in.json: S/R (value.keys.value): empty value; the metamodel requires at "
+            + "least one character [schema]"),
+        f.stream().map(InputFinding::toString).toList());
+  }
+
   /** The type choice is checked by modelType: one finding per mistake, not one per type. */
   @DisplayName("Schema: eine Meldung je Fehler")
   @Test

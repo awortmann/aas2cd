@@ -22,6 +22,7 @@ Kleine JSON-Environments im Test, keine Dateien.
 | idShort `A` zweimal unter Geschwistern und einmal in einer Collection; Eingabevariable einer Operation mit `x` bei `xs:int` | ein `AASd-022` (nur unter Geschwistern), ein `value-type` für `S/Op/In (value)` |
 | Liste von `xs:int`-Properties mit einem `xs:string`-Element und einem Blob; Liste von Ranges ohne `valueTypeListElement` | `AASd-109`, `AASd-108`, `AASd-109` |
 | Qualifier `Cardinality` = `One`, `Multiplicity` = `*`, `SMT/ExampleValue` = `*` | eine Warnung, nur für `Multiplicity` |
+| leerer deutscher Text einer MultiLanguageProperty, leerer englischer Text einer `description`, leerer Wert eines Keys | zwei Warnungen `empty-text` mit der Sprache in der Meldung, ein Fehler `schema` mit `empty value; the metamodel requires at least one character` |
 | Property ohne `valueType`, mit `valueType` = `string`, `modelType` = `Propertyy` | genau ein `schema`-Befund je Element |
 | Typauswahl aus `Blob` und `File` | `modelType` als Aufzählung, je Typ ein `if`/`then` |
 | Property in einer Collection in einer Liste | Elementpfad `S/L[0]/V (value)` und die Ausgabe `error: in.json: S/L[0]/V (value): value "x" is not a valid xs:int [value-type]` |

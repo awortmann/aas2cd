@@ -7,6 +7,16 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
 
 ## [Unreleased]
 
+### Geändert
+
+- Prüfung der Eingabe: Ein leerer Text einer Sprache (`{"language": "de", "text": ""}` in
+  MultiLanguageProperties, Beschreibungen, Anzeigenamen und IEC-61360-Angaben) ist nur noch eine
+  Warnung der neuen Regel `empty-text`, mit der Sprache in der Meldung. Das Schema verbietet ihn,
+  viele Werkzeuge schreiben ihn aber; im WAGO-Beispiel von aas2cd-web waren es 24 der 25 Fehler.
+  Andere leere Zeichenketten bleiben Fehler, jetzt mit der Meldung
+  `empty <Eigenschaft>; the metamodel requires at least one character` statt
+  `must be at least 1 characters long`.
+
 ## [0.5.0] - 2026-12-13
 
 ### Hinzugefügt

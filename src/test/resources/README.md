@@ -10,7 +10,7 @@ Zweck, Eingabe, Ablauf und erwartetes Ergebnis beschreibt. Es gibt zwei Arten:
   einzelne Hilfsklassen mit kleinen, im Test stehenden JSON-Bausteinen, auch Grenzfälle, die in
   keinem IDTA-Template vorkommen. Ihre Ordner enthalten nur die README.
 
-Ausführen mit `mvn test` (395 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T48 und
+Ausführen mit `mvn test` (396 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T48 und
 U1 bis U23.
 
 ## Prüfprinzip

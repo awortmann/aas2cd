@@ -163,6 +163,7 @@ eckigen Klammern die Regel:
 | `syntax` | Fehler | JSON oder XML ist nicht lesbar (Exit-Code 3) |
 | `schema` | Fehler | JSON-Schema des Metamodells (IDTA-01001-3-1): Pflichteigenschaften, Aufzählungen wie `valueType` und `modelType`, Typen |
 | `empty-list` | Warnung | leere Liste, z. B. `"value": []`; das Schema verbietet sie, viele Werkzeuge schreiben sie aber |
+| `empty-text` | Warnung | leerer Text einer Sprache, z. B. `{"language": "de", "text": ""}` in einer MultiLanguageProperty, `description` oder `displayName`; das Schema verbietet ihn, viele Werkzeuge schreiben ihn aber. Andere leere Zeichenketten (z. B. der Wert eines Keys) sind Fehler der Regel `schema` mit der Meldung `empty <Eigenschaft>; the metamodel requires at least one character` |
 | `AASd-002` | Fehler | idShort beginnt mit einem Buchstaben, enthält nur Buchstaben, Ziffern, `_` und `-` und endet nicht auf `-` |
 | `AASd-022` | Fehler | idShort ist unter Geschwistern eindeutig |
 | `unique-id` | Fehler | id von Shells, Submodellen und Concept Descriptions ist eindeutig |
@@ -651,7 +652,7 @@ Ohne `-Drevision` baut Maven die Version aus der `pom.xml` (`<revision>`), z. B.
 ## Tests
 
 `mvn test` führt 48 Ende-zu-Ende-Testfälle (T1 bis T48) und 23 Unit-Tests (U1 bis U23) aus,
-zusammen 395 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
+zusammen 396 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
 IDTA-Submodel-Templates als JSON, XML und AASX (Digital Nameplate 3.0.3 und 4.0, Contact
 Information 1.0.4, Hierarchical Structures/BoM 1.1.2, Time Series Data 1.1.3 mit Operationen)
 und mit selbst erstellten Modellen für die übrigen Regeln. Alle Ergebnisse werden mit MontiCore

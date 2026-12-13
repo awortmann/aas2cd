@@ -25,8 +25,9 @@ import org.xml.sax.SAXParseException;
  *
  * <p>Checked are:
  * <ul>
- *   <li>the JSON schema of the metamodel (rule {@code schema}; an empty list, which the schema
- *       forbids but many tools write, is only a warning, rule {@code empty-list}),</li>
+ *   <li>the JSON schema of the metamodel (rule {@code schema}; an empty list and an empty
+ *       text of a multi-language value, which the schema forbids but many tools write, are only
+ *       warnings, rules {@code empty-list} and {@code empty-text}),</li>
  *   <li>the form of idShorts (AASd-002) and their uniqueness among siblings (AASd-022), and
  *       unique ids of identifiables (rule {@code unique-id}),</li>
  *   <li>the items of lists against {@code typeValueListElement} (AASd-108) and
@@ -171,8 +172,27 @@ public final class InputChecker {
             + property + "; the metamodel requires at least one item or no " + property);
         case "enum" -> add(Severity.ERROR, "schema", v.pointer(), "\""
             + environment.at(v.pointer()).asText() + "\" is not a valid " + property);
+        case "minLength" -> emptyString(v.pointer(), property);
         default -> add(Severity.ERROR, "schema", v.pointer(), v.message());
       }
+    }
+  }
+
+  /**
+   * An empty string where the schema wants at least one character. In the text of a language
+   * string (multi-language property, description, display name, IEC 61360 names) this is only
+   * a warning: many tools write an empty text for a language they have no text for.
+   */
+  private void emptyString(String pointer, String property) {
+    String parent = pointer.substring(0, pointer.lastIndexOf('/'));
+    JsonNode language = environment.at(parent).path("language");
+    if ("text".equals(property) && language.isTextual()) {
+      add(Severity.WARNING, "empty-text", pointer, "empty text for language \""
+          + language.asText() + "\"; the metamodel requires at least one character or no entry "
+          + "for this language");
+    } else {
+      add(Severity.ERROR, "schema", pointer, "empty " + property
+          + "; the metamodel requires at least one character");
     }
   }
 

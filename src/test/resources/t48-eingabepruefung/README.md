@@ -37,15 +37,18 @@ Die Fehler in `fehler.json`:
 | `Torque` | `valueType` = `xs:dbl` | `schema` (nur JSON) |
 | `Typo` | `modelType` = `Proprety` | `schema` (nur JSON) |
 | `Spare` | Collection mit `"value": []` | `empty-list` (Warnung, nur JSON) |
+| `Fax` | MultiLanguageProperty mit leerem deutschen Text | `empty-text` (Warnung, nur JSON) |
 | Submodel `Copy` | id `urn:t48:sm` schon vergeben | `unique-id` |
 
 ## Erwartung
 
-- `fehler.json`: genau die zwölf Befunde der Tabelle, sortiert nach Position; zum Beispiel
+- `fehler.json`: genau die dreizehn Befunde der Tabelle, sortiert nach Position; zum Beispiel
   `Machine data/Speed (value)` an `fehler.json:13:11` und
   `error: fehler.json:56:11: Machine data/Travel (min): min 500 is greater than max 10 [range-order]`.
-  `empty-list` ist eine Warnung.
-- `fehler.xml`: dieselben neun Befunde ohne die drei nur in JSON; `Speed (value)` in Zeile 9,
+  `empty-list` und `empty-text` sind Warnungen; die Meldung zu `Fax` nennt die Sprache:
+  `empty text for language "de"; the metamodel requires at least one character or no entry for
+  this language`.
+- `fehler.xml`: dieselben neun Befunde ohne die vier nur in JSON; `Speed (value)` in Zeile 9,
   `Limits[1] (modelType)` in Zeile 16, `Copy (id)` in Zeile 21.
 - `fehler.aasx`: dieselben neun Befunde ohne Zeile; der JSON-Pointer bleibt, z. B.
   `/submodels/0/submodelElements/0/value`.

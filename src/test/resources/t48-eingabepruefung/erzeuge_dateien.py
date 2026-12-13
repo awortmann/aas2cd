@@ -5,7 +5,7 @@ Aufruf aus diesem Ordner:  python3 erzeuge_dateien.py
 
 fehler.json, fehler.xml und fehler.aasx enthalten dieselben absichtlichen Fehler; die JSON-Datei
 zusätzlich zwei, die AAS4J beim Lesen von XML nicht durchlassen würde (unbekannter valueType,
-unbekannter modelType), und eine leere Liste. syntax.json und syntax.xml sind nicht lesbar.
+unbekannter modelType), eine leere Liste und einen leeren Text. syntax.json und syntax.xml sind nicht lesbar.
 """
 
 import json
@@ -44,6 +44,8 @@ JSON_ONLY = [
     {"modelType": "Property", "idShort": "Torque", "valueType": "xs:dbl", "value": "1"},
     {"modelType": "Proprety", "idShort": "Typo"},
     {"modelType": "SubmodelElementCollection", "idShort": "Spare", "value": []},
+    {"modelType": "MultiLanguageProperty", "idShort": "Fax",
+     "value": [{"language": "en", "text": "+49 711 0"}, {"language": "de", "text": ""}]},
 ]
 
 
