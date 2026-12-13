@@ -200,7 +200,9 @@ Sie lassen sich daher direkt in MontiCore-Werkzeugketten weiterverwenden, etwa z
 <ol>
   <li><strong>Laden.</strong> Jede Eingabedatei wird am Inhalt erkannt (JSON, XML oder AASX-Paket) und in den
     JSON-Baum des Metamodells (V3.0 oder V3.1) überführt. JSON liest aas2cd direkt, XML und AASX über Eclipse
-    AAS4J. Mehrere Dateien werden gemeinsam übersetzt.</li>
+    AAS4J. Mehrere Dateien werden gemeinsam übersetzt. Dateien im Format V1.0 oder V2.0 werden mit einer
+    Meldung abgewiesen (Exit-Code 3); sie müssen vorher, etwa mit dem AASX Package Explorer, nach V3
+    konvertiert werden.</li>
   <li><strong>Übersetzen in Phasen.</strong> Der Übersetzer arbeitet in einer festen Reihenfolge: Erst
     entstehen die Klassen aus Templates und Submodellen, dann die der Shells, dann die Methoden der
     Operationen. Referenzen und Relationen werden zuletzt aufgelöst, wenn alle Zielklassen existieren.
@@ -222,10 +224,15 @@ macht daraus Klassen. Ein Instanz-Submodel mit derselben semanticId wird nicht n
 werden Objekte im Objektdiagramm. Fehlt ein Template, entstehen die Klassen aus der Instanz
 selbst.</p>
 <h4>Identität über die semanticId</h4>
-<p>Elemente mit derselben semanticId gelten als derselbe Typ und werden zu einer Klasse
-zusammengeführt, auch über Dateien hinweg. So wird eine rekursive Struktur zu einer Selbstkomposition,
-und gleichartige Elemente an verschiedenen Stellen teilen sich eine Klasse. Ohne semanticId bestimmt der
-Pfad im Submodel die Identität. <code>--no-merge</code> schaltet das Zusammenführen ab.</p>
+<p>Elemente, aus denen Klassen oder Enums werden, gelten bei derselben semanticId als derselbe Typ und
+werden zu einer Klasse zusammengeführt, auch über Dateien hinweg. So wird eine rekursive Struktur zu einer
+Selbstkomposition, und gleichartige Elemente an verschiedenen Stellen teilen sich eine Klasse. Ohne
+semanticId bestimmt bei Submodellen die <code>id</code>, sonst der Pfad im Submodel die Identität.
+Attribute einer Klasse werden dagegen über ihr idShort zugeordnet. <code>--no-merge</code> schaltet das
+Zusammenführen ab.</p>
+<p>Beim Zusammenführen gilt der Name des ersten Vorkommens. Die Klasse enthält die Vereinigung aller Member;
+ein Member, das nicht in allen Vorkommen auftritt, wird optional. Haben gleichnamige Attribute
+verschiedene Typen, wird das Attribut <code>String</code>, und ein Hinweis nennt den Konflikt.</p>
 <h4>Multiplizitäten aus Qualifiern</h4>
 <p>Templates geben mit dem Qualifier <code>SMT/Cardinality</code> an, wie oft ein Element vorkommt. aas2cd
 bildet das auf Attributtypen und Assoziationsenden ab:</p>
@@ -236,7 +243,9 @@ bildet das auf Attributtypen und Assoziationsenden ab:</p>
   <tr><td><code>ZeroToMany</code></td><td><code>List&lt;T&gt; name;</code></td><td><code>[*]</code></td></tr>
   <tr><td><code>OneToMany</code></td><td><code>List&lt;T&gt; name;</code></td><td><code>[1..*]</code></td></tr>
 </table>
-<p>Ohne Qualifier gilt <code>One</code>. Ausnahme: In einer Instanz ohne Template wird ein Element ohne Wert
+<p>Die älteren Qualifier-Typen <code>Cardinality</code> und <code>Multiplicity</code> sowie die in manchen
+Templates vorkommende Schreibweise <code>SMT/SMT/Cardinality</code> gelten ebenso. Ohne Qualifier gilt
+<code>One</code>. Ausnahme: In einer Instanz ohne Template wird ein Element ohne Wert
 (etwa eine Property ohne <code>value</code> oder mit leerem String) <code>0..1</code>, weil <code>value</code> im
 Metamodell optional ist. Collections, Listen und Entities sind Struktur und davon nicht betroffen.</p>
 <h4>Nichts geht stillschweigend verloren</h4>
@@ -246,7 +255,7 @@ fehlende Pflichtwerte im Objektdiagramm. Angaben ohne UML-Gegenstück, etwa Einh
 semanticIds, werden Stereotype.</p>
 <h4>Namen</h4>
 <p>Klassen heißen wie das <code>idShort</code> in UpperCamelCase, Attribute und Rollen in lowerCamelCase.
-IDTA-Zählplatzhalter wie <code>{00}</code> werden entfernt, führende Unterstriche ebenfalls. Schlüsselwörter
+IDTA-Zählplatzhalter wie <code>{00}</code> und <code>__00__</code> werden entfernt, führende Unterstriche ebenfalls. Schlüsselwörter
 von CD4Code und Java sowie eingebaute Typnamen bekommen ein angehängtes <code>_</code> (<code>class_</code>,
 <code>Date_</code>). Beginnt ein idShort mit einer Ziffer, wird <code>N</code> bzw. <code>n</code> vorangestellt
 (<code>221-412</code> → Klasse <code>N221_412</code>, Rolle <code>n221_412</code>). Namen von Listenelementen
@@ -1015,8 +1024,14 @@ selbst nicht übersetzt (sie gelten für alle Elemente, siehe 3.15 und 3.16, ode
 README beschrieben). Darunter folgen die Regeln und ein vollständiges Beispiel: Eingabe, Klassendiagramm
 und Objektdiagramm, jeweils als Text und als Grafik.</p>
 <p>Für alle Elemente gilt: <span class="f4">semanticId</span> wird der Stereotyp
-<code>&lt;&lt;semanticId="…"&gt;&gt;</code> und bestimmt die Identität, <code>description</code> und
-<code>displayName</code> werden Kommentar und Stereotyp, Qualifier wirken wie in 3.15 beschrieben.</p>
+<code>&lt;&lt;semanticId="…"&gt;&gt;</code>, <code>supplementalSemanticIds</code> der Stereotyp
+<code>&lt;&lt;supplementalSemanticIds="…, …"&gt;&gt;</code>. Bei Elementen, die Klassen oder Enums werden,
+bestimmt die semanticId außerdem die Identität (siehe 1.3); Attribute werden über ihr idShort zugeordnet.
+<code>description</code> und <code>displayName</code> werden Kommentar und Stereotyp, Qualifier wirken wie in
+3.15 beschrieben, Concept Descriptions wie in 3.16.</p>
+<p>Die Abschnitte nennen die Regeln, die für das Verständnis zählen. Sonderfälle, etwa die Normalisierung
+von Sprachangaben und Literalen oder die Benennung von Enum-Konstanten, beschreibt die
+<a href="https://github.com/awortmann/aas2cd#abbildung">README im Abschnitt „Abbildung“</a>.</p>
 
 <!-- 3.1 Submodel -->
 <h3 id="k3-submodel">3.1 Submodel</h3>
@@ -1028,7 +1043,7 @@ werden Member dieser Klasse; was selbst Struktur hat, wird eine eigene Klasse mi
     <li><span class="f2">kind : ModellingKind</span></li>
     <li><span class="f4">semanticId : Reference [0..1]</span></li>
     <li><span class="f3">submodelElements : SubmodelElement [*]</span></li>
-    <li class="off">id : Identifier</li>
+    <li><span class="f2">id : Identifier</span></li>
   </ul></div>
   <div class="arrow">→</div>
   <div class="target">
@@ -1037,7 +1052,7 @@ werden Member dieser Klasse; was selbst Struktur hat, wird eine eigene Klasse mi
   <span class="f3">⟨Attribute und Methoden der Elemente⟩</span>
 }
 composition <span class="f1">⟨Name⟩</span> -&gt; (⟨rolle⟩) ⟨Teilklasse⟩ [⟨m⟩];</pre>
-    <h5>Objektdiagramm (nur <span class="f2">kind = Instance</span>)</h5>
+    <h5>Objektdiagramm (nur Instanzen mit Werten)</h5>
     <pre><span class="f1">⟨name⟩</span>:<span class="f1">⟨Name⟩</span> { <span class="f3">⟨Werte⟩</span> };</pre>
   </div>
 </div>
@@ -1045,7 +1060,10 @@ composition <span class="f1">⟨Name⟩</span> -&gt; (⟨rolle⟩) ⟨Teilklasse
   <li><span class="f2">kind = Template</span>: die Klasse beschreibt den Typ. Instanz-Submodelle mit derselben
     semanticId werden gegen sie geprüft und liefern nur Objekte.</li>
   <li>Ohne Template entstehen die Klassen aus der Instanz selbst.</li>
-  <li>Submodelle mit derselben semanticId werden eine Klasse, auch aus verschiedenen Dateien.</li>
+  <li>Submodelle mit derselben semanticId werden eine Klasse, auch aus verschiedenen Dateien. Ohne
+    semanticId bestimmt die <span class="f2">id</span> die Identität.</li>
+  <li>Ein Objekt entsteht für Submodelle mit <span class="f2">kind = Instance</span> oder ohne
+    <code>kind</code>, sofern sie mindestens einen Wert enthalten.</li>
 </ul>
 <div class="stack">
   <details open><summary>Eingabe</summary><pre class="code json"><code>{
@@ -1117,7 +1135,8 @@ sich aus dem XSD-Datentyp, die Multiplizität aus dem Qualifier <code>SMT/Cardin
   <div class="arrow">→</div>
   <div class="target">
     <h5>Klassendiagramm</h5>
-    <pre>&lt;&lt;<span class="f4">semanticId="⟨id⟩"</span>&gt;&gt; <span class="f5">⟨Multiplizität⟩</span>&lt;<span class="f2">⟨Typ⟩</span>&gt; <span class="f1">⟨name⟩</span>;</pre>
+    <pre>&lt;&lt;<span class="f4">semanticId="⟨id⟩"</span>, <span class="f2">valueType="xs:⟨t⟩"</span>&gt;&gt; <span class="f2">⟨Typ⟩</span> <span class="f1">⟨name⟩</span>;
+<span class="f5">Optional</span>&lt;<span class="f2">⟨Typ⟩</span>&gt; <span class="f1">⟨name⟩</span>;   <span class="f5">List</span>&lt;<span class="f2">⟨Typ⟩</span>&gt; <span class="f1">⟨name⟩</span>;   // je nach Multiplizität</pre>
     <h5>Objektdiagramm</h5>
     <pre>⟨objekt⟩:⟨Klasse⟩ { <span class="f1">⟨name⟩</span> = <span class="f3">⟨Literal⟩</span>; };</pre>
   </div>
@@ -1132,12 +1151,15 @@ sich aus dem XSD-Datentyp, die Multiplizität aus dem Qualifier <code>SMT/Cardin
 </table>
 <p>Nur <code>xs:string</code>, <code>xs:boolean</code>, <code>xs:int</code>, <code>xs:long</code>,
 <code>xs:double</code> und <code>xs:float</code> werden verlustfrei abgebildet. Bei allen anderen Typen behält
-der Stereotyp <code>&lt;&lt;valueType="xs:…"&gt;&gt;</code> den ursprünglichen Typ.</p>
+der Stereotyp <code>&lt;&lt;valueType="xs:…"&gt;&gt;</code> den ursprünglichen Typ, außer der Typ wird ein
+Enum. Ohne <code>valueType</code> gilt <code>xs:string</code>.</p>
 <ul class="rules">
-  <li>Mit Multiplizität <code>0..1</code> bzw. <code>*</code> wird der Typ in <code>Optional&lt;…&gt;</code> bzw.
-    <code>List&lt;…&gt;</code> geschachtelt, primitive Typen dabei als Wrapper (<code>Double</code>).</li>
+  <li>Mit Multiplizität <code>0..1</code> wird der Typ in <code>Optional&lt;…&gt;</code>, mit <code>*</code> oder
+    <code>1..*</code> in <code>List&lt;…&gt;</code> geschachtelt, primitive Typen dabei als Wrapper
+    (<code>Double</code>). Mit Multiplizität <code>1</code> bleibt der Typ ungeschachtelt.</li>
   <li>Hat die Property feste Werte (IEC-61360-Werteliste, <code>FormChoices</code>, <code>SMT/AllowedValue</code>
-    aus Alternativen), wird ihr Typ ein Enum (siehe 3.15).</li>
+    aus Alternativen), wird ihr Typ ein Enum (siehe 3.15). Properties vom Typ <code>xs:boolean</code> werden
+    nie ein Enum.</li>
   <li>Im Objektdiagramm wird der Wert in der Schreibweise des Typs geschrieben: Zahlen ohne Exponent,
     <code>true</code>/<code>false</code>, Enum-Konstanten, sonst Zeichenkette. Die <code>valueId</code>
     steht als Kommentar am Objekt, in Templates als Stereotyp.</li>
@@ -1253,6 +1275,8 @@ ein, eine Abbildung von Sprache auf Text, und verwendet ihn als Attributtyp.</p>
   <li>Die Sprachen werden klein geschrieben; jede Sprache erscheint einmal.</li>
   <li>Im Objektdiagramm ist der Wert ein anonymes Objekt, weil Werte in OD4Development keine Maps sein
     können, Attribute eines Objekts aber schon.</li>
+  <li>Die <code>valueId</code> wird wie bei der Property in Templates ein Stereotyp, in Instanzen ein
+    Kommentar im Objektdiagramm.</li>
 </ul>
 <div class="stack">
   <details open><summary>Eingabe</summary><pre class="code json"><code>{
@@ -1328,6 +1352,8 @@ Optional&lt;<span class="f2">⟨Typ⟩</span>&gt; <span class="f1">⟨name⟩</s
 <ul class="rules">
   <li>Beide Grenzen sind optional, weil das Metamodell sie optional lässt; eine fehlende Grenze bleibt
     im Objektdiagramm ohne Wert.</li>
+  <li>Typ, <code>valueType</code>-Stereotyp, semanticId und Qualifier-Stereotype stehen an beiden Attributen.</li>
+  <li>Mit Multiplizität <code>*</code> oder <code>1..*</code> werden beide Attribute <code>List&lt;…&gt;</code>.</li>
 </ul>
 <div class="stack">
   <details open><summary>Eingabe</summary><pre class="code json"><code>{
@@ -1392,6 +1418,8 @@ Stereotyp, der die Art und den Inhaltstyp nennt.</p>
 <ul class="rules">
   <li>Der Inhalt eines Blobs (Base64) erscheint nicht im Objektdiagramm; <code>...</code> markiert einen
     bewusst weggelassenen Wert.</li>
+  <li>Ohne <code>contentType</code> steht nur <code>&lt;&lt;file&gt;&gt;</code> bzw. <code>&lt;&lt;blob&gt;&gt;</code>
+    am Attribut.</li>
   <li>Werden Elemente zusammengeführt, gilt der erste <code>contentType</code>.</li>
 </ul>
 <div class="stack">
@@ -1462,7 +1490,7 @@ composition ⟨besitzer⟩ -&gt; (<span class="f1">⟨name⟩</span>) <span clas
 </div>
 <ul class="rules">
   <li>Collections mit derselben semanticId werden eine Klasse; verschachtelte gleichartige Collections
-    ergeben eine Selbstkomposition.</li>
+    ergeben eine Selbstkomposition. Die Klasse heißt nach dem idShort des ersten Vorkommens.</li>
   <li>Eine leere Collection, deren Klasse sonst keine Member hat, wird eine Klasse ohne Member mit dem
     Kommentar, dass die Member unbekannt sind.</li>
 </ul>
@@ -1534,6 +1562,7 @@ eine geordnete Komposition zu einer Klasse für die Listenelemente.</p>
     <li><span class="f1">idShort : String</span></li>
     <li><span class="f2">typeValueListElement : AasSubmodelElements</span></li>
     <li><span class="f2">valueTypeListElement : DataTypeDefXsd [0..1]</span></li>
+    <li><span class="f4">semanticIdListElement : Reference [0..1]</span></li>
     <li><span class="f5">orderRelevant : Boolean [0..1]</span></li>
     <li><span class="f3">value : SubmodelElement [*]</span></li>
   </ul></div>
@@ -1542,14 +1571,21 @@ eine geordnete Komposition zu einer Klasse für die Listenelemente.</p>
     <h5>Klassendiagramm: Liste von Werten</h5>
     <pre>List&lt;<span class="f2">⟨Typ⟩</span>&gt; <span class="f1">⟨name⟩</span>;</pre>
     <h5>Klassendiagramm: Liste von Collections oder Entities</h5>
-    <pre>composition ⟨Besitzer⟩ -&gt; (<span class="f1">⟨name⟩</span>) <span class="f2">⟨Element⟩</span> [*] <span class="f5">{ordered}</span>;</pre>
+    <pre>composition ⟨Besitzer⟩ -&gt; (<span class="f1">⟨name⟩</span>) <span class="f4">⟨Element⟩</span> [*] <span class="f5">{ordered}</span>;   // [1..*] bei Pflicht</pre>
     <h5>Objektdiagramm</h5>
     <pre><span class="f1">⟨name⟩</span> = [<span class="f3">⟨w1⟩, ⟨w2⟩</span>];   bzw. ein Objekt je Element mit Komposition</pre>
   </div>
 </div>
 <ul class="rules">
-  <li>Die Elementklasse heißt nach der Concept Description der semanticId, sonst nach dem Listennamen in
-    der Einzahl (<code>Axes</code> → <code>Axis</code>).</li>
+  <li>Die Elementklasse wird über <span class="f4">semanticIdListElement</span> identifiziert, ersatzweise über
+    die semanticId des ersten Elements. Sie heißt nach dem idShort der zugehörigen Concept Description, sonst
+    nach dem letzten Segment der semanticId, sonst nach dem Listennamen in der Einzahl (<code>Axes</code> →
+    <code>Axis</code>; lässt sich keine Einzahl bilden, mit angehängtem <code>Item</code>).</li>
+  <li>Die Komposition ist <code>[1..*]</code>, wenn die Liste Pflicht ist und Elemente hat, sonst
+    <code>[*]</code>. Eine leere Liste ergibt eine Elementklasse ohne Member mit dem Kommentar, dass die
+    Member unbekannt sind.</li>
+  <li>Eine Liste von Ranges wird zwei Listenattribute <code>List&lt;…&gt; ⟨name⟩Min</code> und
+    <code>List&lt;…&gt; ⟨name⟩Max</code>.</li>
   <li><code>orderRelevant = false</code> lässt <code>{ordered}</code> weg; ohne Angabe gilt der Standardwert
     <code>true</code>.</li>
   <li>Seit V3.1 dürfen Listenelemente eine idShort tragen. Sie gibt im Objektdiagramm dem Objekt den Namen
@@ -1558,7 +1594,8 @@ eine geordnete Komposition zu einer Klasse für die Listenelemente.</p>
     Collections darin werden benannte Objekte im Listenwert.</li>
   <li>Listen von ReferenceElements und RelationshipElements werden Element für Element übersetzt (siehe 3.9
     und 3.10). Listen gemischter Elemente (<code>typeValueListElement = SubmodelElement</code>) haben in
-    CD4Code keinen Typ; sie bleiben ein Kommentar mit Hinweis.</li>
+    CD4Code keinen Typ; sie bleiben ein Kommentar mit Hinweis, ebenso Listen von Capabilities, Operationen
+    und Events.</li>
 </ul>
 <div class="stack">
   <details open><summary>Eingabe</summary><pre class="code json"><code>{
@@ -1810,6 +1847,7 @@ wird er eine gerichtete Assoziation; sonst bleibt der Verweis als Text erhalten.
 <ul class="rules">
   <li>Referenzen werden nach allen Klassen aufgelöst, damit auch Verweise nach vorn oder in andere Dateien
     gelingen.</li>
+  <li>Die semanticId steht als Stereotyp an der Assoziation bzw. am Attribut.</li>
   <li>In einer Liste von ReferenceElements wird jedes Element wie eine einzelne Referenz übersetzt: auflösbare
     werden Assoziationen zu ihrer Klasse (bei verschiedenen Zielklassen mit nummerierten Rollen), die übrigen
     Werte eines <code>&lt;&lt;reference&gt;&gt; List&lt;String&gt;</code>. Im Objektdiagramm entstehen daraus
@@ -1922,14 +1960,19 @@ zwischen ihnen; der Besitzer der Relation spielt dabei keine Rolle.</p>
   </div>
 </div>
 <ul class="rules">
-  <li><strong>Platzhalter-Enden:</strong> Templates wie Hierarchical Structures/BoM lassen die Enden offen
-    (<code>…/SMT/General/IntentionallyEmpty</code>). Liegt die Relation in einer Entity, ist das erste Ende
-    die Entity, das zweite ihre einzige Kind-Entity-Klasse, sonst die Entity selbst. Solche Assoziationen
-    tragen <code>&lt;&lt;derivedEnds&gt;&gt;</code>.</li>
+  <li><strong>Platzhalter-Enden:</strong> Templates wie Hierarchical Structures/BoM lassen die Enden offen.
+    Als Platzhalter gilt eine Referenz aus einem einzigen Schlüssel, der auf
+    <code>…/SMT/General/IntentionallyEmpty</code> endet. Liegt die Relation in einer Entity, ist das erste
+    offene Ende die Entity, das zweite ihre einzige Kind-Entity-Klasse, sonst die Entity selbst; ein Ende,
+    das auf eine Klasse zeigt, bleibt erhalten. Solche Assoziationen tragen
+    <code>&lt;&lt;derivedEnds&gt;&gt;</code>. Außerhalb einer Entity bleibt die Relation ein Kommentar mit
+    Hinweis.</li>
+  <li>Für Assoziationen mit <code>&lt;&lt;derivedEnds&gt;&gt;</code> entstehen im Objektdiagramm keine Links.</li>
   <li>Ist ein Ende nicht auflösbar oder fehlt es (seit V3.1 erlaubt), bleibt die Relation ein Kommentar
     mit Hinweis.</li>
   <li>Assoziationsnamen sind im Diagramm eindeutig; ein vergebener Name wird mit der Quellklasse
-    qualifiziert (<code>entryNodeHasPart</code>).</li>
+    qualifiziert (<code>entryNodeHasPart</code>). Die semanticId steht als Stereotyp an der
+    Assoziation.</li>
   <li>In einer Liste von RelationshipElements wird jedes Element eine Relation; im Objektdiagramm entsteht je
     Element ein Link.</li>
   <li>Die Annotationen eines AnnotatedRelationshipElement werden bisher nur gemeldet.</li>
@@ -2055,30 +2098,61 @@ zusammen.</p>
   </ul></div>
   <div class="arrow">→</div>
   <div class="target">
-    <h5>Klassendiagramm</h5>
-    <pre><span class="f3">⟨Rückgabe⟩</span> <span class="f1">⟨name⟩</span>(<span class="f2">⟨Typ⟩ ⟨eingabe⟩</span>, <span class="f4">⟨Typ⟩ ⟨inout⟩</span>);</pre>
-    <h5>Klassendiagramm: mehrere Ausgaben oder inoutput-Variablen</h5>
-    <pre>&lt;&lt;<span class="f4">inout="⟨Inout⟩"</span>&gt;&gt; <span class="f1">⟨Name⟩</span>Result <span class="f1">⟨name⟩</span>(<span class="f2">⟨Typ⟩ ⟨eingabe⟩</span>, <span class="f4">⟨Typ⟩ ⟨inout⟩</span>);
+    <h5>Klassendiagramm: keine oder genau eine Ausgabe, keine inoutput-Variable</h5>
+    <pre>void <span class="f1">⟨name⟩</span>(<span class="f2">⟨Typ⟩ ⟨eingabe⟩</span>);   <span class="f3">⟨Typ der Ausgabe⟩</span> <span class="f1">⟨name⟩</span>(<span class="f2">⟨Typ⟩ ⟨eingabe⟩</span>);</pre>
+    <h5>Klassendiagramm: mehrere Ausgaben, Range-Ausgabe oder inoutput-Variablen</h5>
+    <pre>&lt;&lt;<span class="f4">inout="⟨Inout1⟩, ⟨Inout2⟩"</span>&gt;&gt; <span class="f1">⟨Name⟩</span>Result <span class="f1">⟨name⟩</span>(<span class="f2">⟨Typ⟩ ⟨eingabe⟩</span>, <span class="f4">⟨Typ⟩ ⟨inout⟩</span>);
 &lt;&lt;operationResult&gt;&gt; class <span class="f1">⟨Name⟩</span>Result {
   <span class="f3">⟨Typ⟩ ⟨ausgabe1⟩;  ⟨Typ⟩ ⟨ausgabe2⟩;</span>  <span class="f4">⟨Typ⟩ ⟨inout⟩;</span>
 }</pre>
-    <h5>Objektdiagramm (Kommentar am Objekt)</h5>
-    <pre>// <span class="f1">⟨name⟩</span>(<span class="f2">⟨eingabe⟩ = ⟨wert⟩</span>) : <span class="f3">⟨ausgabe⟩ = ⟨wert⟩</span></pre>
+    <h5>Objektdiagramm (Kommentar am Objekt des Besitzers)</h5>
+    <pre>// <span class="f1">⟨name⟩</span>(<span class="f2">⟨eingabe⟩ = ⟨wert⟩</span>, <span class="f4">⟨inout⟩ = ⟨wert⟩</span>) : <span class="f3">⟨ausgabe⟩ = ⟨wert⟩</span>, <span class="f4">⟨inout⟩ = ⟨wert⟩</span></pre>
   </div>
 </div>
+<h4>Rückgabetyp und Ergebnisklasse</h4>
 <ul class="rules">
-  <li>Rückgabetyp: ohne Ausgabe <code>void</code>; bei genau einer Ausgabe ihr Typ; bei mehreren Ausgaben,
-    einer Range-Ausgabe oder mindestens einer inoutput-Variable eine Ergebnisklasse
-    <code>⟨Name⟩Result</code> mit dem Stereotyp <code>&lt;&lt;operationResult&gt;&gt;</code>. Jede Ausgabe wird
-    ein Attribut dieser Klasse, nach denselben Regeln wie Submodel-Elemente.</li>
+  <li>Ohne Ausgabe ist der Rückgabetyp <code>void</code>. Bei genau einer Ausgabe, die keine Range ist, und
+    ohne inoutput-Variablen ist es der Typ dieser Ausgabe; ihre semanticId und valueId erscheinen dann
+    nicht im Diagramm.</li>
+  <li>Sonst entsteht eine Ergebnisklasse <code>⟨Name⟩Result</code>, die nur den Stereotyp
+    <code>&lt;&lt;operationResult&gt;&gt;</code> trägt. Das gilt bei mehreren Ausgaben, bei einer
+    Range-Ausgabe und sobald es eine inoutput-Variable gibt, auch ohne outputVariable.</li>
+  <li>Die Ergebnisklasse enthält erst die Ausgaben, dann die inoutput-Variablen, übersetzt nach denselben
+    Regeln wie Submodel-Elemente: eine Range wird zwei optionale Attribute, eine Collection oder Entity
+    eine Komposition zu ihrer Klasse, Qualifier bestimmen die Multiplizität, semanticId und valueId werden
+    Stereotype an den Attributen.</li>
   <li>Eine inoutput-Variable ist Ein- und Ausgabe zugleich: Sie wird Parameter und Attribut der
-    Ergebnisklasse, und der Stereotyp <code>&lt;&lt;inout="…"&gt;&gt;</code> an der Methode nennt sie.</li>
-  <li>Gleichnamige Operationen in zusammengeführten Vorkommen werden eine Methode. Weicht die Signatur ab,
-    bleibt die erste, und ein Hinweis meldet den Konflikt.</li>
-  <li>Parametertypen folgen den Regeln der Attribute (Property, MultiLanguageProperty, Range als zwei
-    Parameter, Collections als eigene Klassen).</li>
+    Ergebnisklasse. Der Stereotyp <code>&lt;&lt;inout="…"&gt;&gt;</code> an der Methode nennt die idShorts
+    aller inoutput-Variablen, durch Komma getrennt.</li>
+  <li>Heißt schon eine andere Klasse <code>⟨Name⟩Result</code>, wird der Name der besitzenden Klasse
+    vorangestellt (etwa <code>BRunResult</code>).</li>
+</ul>
+<h4>Parameter</h4>
+<ul class="rules">
+  <li>Eingaben und inoutput-Variablen werden in dieser Reihenfolge Parameter, ohne Stereotype.</li>
+  <li>Typen: eine Property nach ihrem <code>valueType</code> oder als Enum (siehe 3.15), eine
+    MultiLanguageProperty als <code>MultiLanguageText</code>, File, Blob und ReferenceElement als
+    <code>String</code>, eine Liste als <code>List&lt;…&gt;</code>. Andere Elementtypen werden
+    <code>Object</code>, mit Hinweis.</li>
+  <li>Eine Range wird zwei Parameter <code>⟨name⟩Min</code> und <code>⟨name⟩Max</code>, die anders als bei
+    Attributen Pflicht sind.</li>
+  <li>Eine Collection oder Entity verwendet die Klasse mit ihrer semanticId. Gibt es keine, wird eine
+    Collection- oder Entity-Klasse gleichen Namens wiederverwendet (mit Hinweis), sonst entsteht eine
+    neue Klasse.</li>
+  <li>Ein Qualifier <code>SMT/Cardinality</code> an einer Variable macht den Parameter zu
+    <code>Optional&lt;…&gt;</code> bzw. <code>List&lt;…&gt;</code>. Doppelte Parameternamen werden
+    nummeriert.</li>
+</ul>
+<h4>Methode, Zusammenführen und Objektdiagramm</h4>
+<ul class="rules">
+  <li>semanticId, Qualifier, description und IEC-61360-Angaben der Operation stehen an der Methode.</li>
+  <li>Gleichnamige Operationen in zusammengeführten Vorkommen werden eine Methode, ihre Ergebnisklassen eine
+    Klasse. Weicht die Signatur ab, bleibt die erste; die abweichende steht als Kommentar an der Klasse,
+    und ein Hinweis meldet den Konflikt.</li>
   <li>Ein Objektdiagramm zeigt Zustände, keine Aufrufe. Werte von Variablen stehen daher als Kommentar
-    am Objekt des Besitzers.</li>
+    am Objekt des Besitzers: Eingaben und inoutput-Variablen links, Ausgaben und inoutput-Variablen rechts
+    vom Doppelpunkt. Strukturierte Werte erscheinen als <code>...</code> und eine Range als
+    <code>min..max</code>; Variablen ohne Wert fehlen.</li>
 </ul>
 <div class="stack">
   <details open><summary>Eingabe</summary><pre class="code json"><code>{
@@ -2152,6 +2226,49 @@ zusammen.</p>
                 &quot;valueType&quot;: &quot;xs:double&quot;,
                 &quot;value&quot;: &quot;0.15&quot;
               }
+            },
+            {
+              &quot;value&quot;: {
+                &quot;modelType&quot;: &quot;Property&quot;,
+                &quot;idShort&quot;: &quot;Gain&quot;,
+                &quot;valueType&quot;: &quot;xs:double&quot;,
+                &quot;value&quot;: &quot;1.0&quot;
+              }
+            }
+          ]
+        },
+        {
+          &quot;modelType&quot;: &quot;Operation&quot;,
+          &quot;idShort&quot;: &quot;MeasureTemperature&quot;,
+          &quot;semanticId&quot;: {
+            &quot;type&quot;: &quot;ExternalReference&quot;,
+            &quot;keys&quot;: [
+              {
+                &quot;type&quot;: &quot;GlobalReference&quot;,
+                &quot;value&quot;: &quot;urn:example:op:MeasureTemperature&quot;
+              }
+            ]
+          },
+          &quot;inputVariables&quot;: [
+            {
+              &quot;value&quot;: {
+                &quot;modelType&quot;: &quot;Range&quot;,
+                &quot;idShort&quot;: &quot;Window&quot;,
+                &quot;valueType&quot;: &quot;xs:int&quot;,
+                &quot;min&quot;: &quot;10&quot;,
+                &quot;max&quot;: &quot;60&quot;
+              }
+            }
+          ],
+          &quot;outputVariables&quot;: [
+            {
+              &quot;value&quot;: {
+                &quot;modelType&quot;: &quot;Range&quot;,
+                &quot;idShort&quot;: &quot;Temperature&quot;,
+                &quot;valueType&quot;: &quot;xs:double&quot;,
+                &quot;min&quot;: &quot;21.5&quot;,
+                &quot;max&quot;: &quot;23.0&quot;
+              }
             }
           ]
         }
@@ -2163,15 +2280,22 @@ zusammen.</p>
 
   <span class="tok-stereo">&lt;&lt;submodel&gt;&gt;</span> <span class="tok-kw">class</span> Control {
     boolean startProgram(String program);
-    <span class="tok-stereo">&lt;&lt;inout=&quot;Offset&quot;&gt;&gt;</span> CalibrateResult calibrate(String axis, double offset);
+    <span class="tok-stereo">&lt;&lt;inout=&quot;Offset, Gain&quot;&gt;&gt;</span> CalibrateResult calibrate(String axis, double offset, double gain);
+    <span class="tok-stereo">&lt;&lt;semanticId=&quot;urn:example:op:MeasureTemperature&quot;&gt;&gt;</span> MeasureTemperatureResult measureTemperature(int windowMin, int windowMax);
   }
 
   <span class="tok-stereo">&lt;&lt;operationResult&gt;&gt;</span> <span class="tok-kw">class</span> CalibrateResult {
     double deviation;
     boolean passed;
     double offset;
+    double gain;
   }
-}</code></pre></div><div><figure class="diagram"><img alt="Klassendiagramm" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJDTEFTUyIgc3R5bGU9IndpZHRoOjU1OXB4O2hlaWdodDoxNjNweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB3aWR0aD0iNTU5cHgiIGhlaWdodD0iMTYzcHgiIHZpZXdCb3g9IjAgMCA1NTkgMTYzIiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48ZyBjbGFzcz0idGl0bGUiIGRhdGEtc291cmNlLWxpbmU9IjMiPjx0ZXh0IHg9IjI0OC4yMTIiIHk9IjIzLjUzNSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNTYuMDc1IiBmb250LXdlaWdodD0iNzAwIj5CZWlzcGllbDwvdGV4dD48L2c+PCEtLWNsYXNzIENvbnRyb2wtLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJDb250cm9sIiBpZD0iZW50MDAwMSIgZGF0YS1zb3VyY2UtbGluZT0iNyI+PHJlY3QgeD0iNiIgeT0iNTcuNDg4IiB3aWR0aD0iMzg0LjAxMiIgaGVpZ2h0PSI4MS41OTgiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjxlbGxpcHNlIGN4PSIxNjAuNzciIGN5PSI3Ny43OTkiIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSIjQUREMUIyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBhdGggZD0iTTE2My4yNDMsODMuOTQyIFExNjIuNjYyLDg0LjI0MSAxNjIuMDIyLDg0LjM5IFExNjEuMzgzLDg0LjU0IDE2MC42NzgsODQuNTQgUTE1OC4xNzEsODQuNTQgMTU2Ljg1MSw4Mi44ODggUTE1NS41MzEsODEuMjM2IDE1NS41MzEsNzguMTE1IFExNTUuNTMxLDc0Ljk4NSAxNTYuODUxLDczLjMzMyBRMTU4LjE3MSw3MS42ODIgMTYwLjY3OCw3MS42ODIgUTE2MS4zODMsNzEuNjgyIDE2Mi4wMzEsNzEuODMxIFExNjIuNjc4LDcxLjk4IDE2My4yNDMsNzIuMjc5IEwxNjMuMjQzLDc1LjAwMiBRMTYyLjYxMiw3NC40MjEgMTYyLjAxOCw3NC4xNTEgUTE2MS40MjUsNzMuODgxIDE2MC43OTQsNzMuODgxIFExNTkuNDQ5LDczLjg4MSAxNTguNzY0LDc0Ljk0OCBRMTU4LjA4LDc2LjAxNSAxNTguMDgsNzguMTE1IFExNTguMDgsODAuMjA3IDE1OC43NjQsODEuMjczIFExNTkuNDQ5LDgyLjM0IDE2MC43OTQsODIuMzQgUTE2MS40MjUsODIuMzQgMTYyLjAxOCw4Mi4wNyBRMTYyLjYxMiw4MS44IDE2My4yNDMsODEuMjE5IFogIiBmaWxsPSIjMDAwIi8+PHRleHQgeD0iMTc5LjI3IiB5PSI3NC4wOSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMiIgdGV4dExlbmd0aD0iNjkuOTczIiBmb250LXN0eWxlPSJpdGFsaWMiPsKrc3VibW9kZWzCuzwvdGV4dD48dGV4dCB4PSIxODguOTYzIiB5PSI5MC4xNTYiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjUwLjU4NiI+Q29udHJvbDwvdGV4dD48bGluZSB4MT0iNyIgeTE9Ijk4LjEwOSIgeDI9IjM4OS4wMTIiIHkyPSI5OC4xMDkiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjx0ZXh0IHg9IjEyIiB5PSIxMTUuNjQ1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIyNzYuNzI2Ij5zdGFydFByb2dyYW0ocHJvZ3JhbSA6IFN0cmluZykgOiBib29sZWFuPC90ZXh0Pjx0ZXh0IHg9IjEyIiB5PSIxMzIuMTMzIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIzNzIuMDEyIj5jYWxpYnJhdGUoYXhpcyA6IFN0cmluZywgb2Zmc2V0IDogZG91YmxlKSA6IENhbGlicmF0ZVJlc3VsdDwvdGV4dD48L2c+PCEtLWNsYXNzIENhbGlicmF0ZVJlc3VsdC0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9IkNhbGlicmF0ZVJlc3VsdCIgaWQ9ImVudDAwMDIiIGRhdGEtc291cmNlLWxpbmU9IjEyIj48cmVjdCB4PSI0MDguNSIgeT0iNDkuNDg4IiB3aWR0aD0iMTM0LjU4IiBoZWlnaHQ9Ijk4LjA4NiIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PGVsbGlwc2UgY3g9IjQyMy41IiBjeT0iNjkuNzk5IiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0iI0FERDFCMiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwYXRoIGQ9Ik00MjUuOTczLDc1Ljk0MiBRNDI1LjM5Miw3Ni4yNDEgNDI0Ljc1Myw3Ni4zOSBRNDI0LjExNCw3Ni41NCA0MjMuNDA4LDc2LjU0IFE0MjAuOTAxLDc2LjU0IDQxOS41ODIsNzQuODg4IFE0MTguMjYyLDczLjIzNiA0MTguMjYyLDcwLjExNSBRNDE4LjI2Miw2Ni45ODUgNDE5LjU4Miw2NS4zMzMgUTQyMC45MDEsNjMuNjgyIDQyMy40MDgsNjMuNjgyIFE0MjQuMTE0LDYzLjY4MiA0MjQuNzYxLDYzLjgzMSBRNDI1LjQwOSw2My45OCA0MjUuOTczLDY0LjI3OSBMNDI1Ljk3Myw2Ny4wMDIgUTQyNS4zNDIsNjYuNDIxIDQyNC43NDksNjYuMTUxIFE0MjQuMTU1LDY1Ljg4MSA0MjMuNTI0LDY1Ljg4MSBRNDIyLjE4LDY1Ljg4MSA0MjEuNDk1LDY2Ljk0OCBRNDIwLjgxLDY4LjAxNSA0MjAuODEsNzAuMTE1IFE0MjAuODEsNzIuMjA3IDQyMS40OTUsNzMuMjczIFE0MjIuMTgsNzQuMzQgNDIzLjUyNCw3NC4zNCBRNDI0LjE1NSw3NC4zNCA0MjQuNzQ5LDc0LjA3IFE0MjUuMzQyLDczLjggNDI1Ljk3Myw3My4yMTkgWiAiIGZpbGw9IiMwMDAiLz48dGV4dCB4PSI0MzYuNjQ1IiB5PSI2Ni4wOSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMiIgdGV4dExlbmd0aD0iMTA0LjI5MSIgZm9udC1zdHlsZT0iaXRhbGljIj7Cq29wZXJhdGlvblJlc3VsdMK7PC90ZXh0Pjx0ZXh0IHg9IjQzNy41IiB5PSI4Mi4xNTYiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjEwMi41OCI+Q2FsaWJyYXRlUmVzdWx0PC90ZXh0PjxsaW5lIHgxPSI0MDkuNSIgeTE9IjkwLjEwOSIgeDI9IjU0Mi4wOCIgeTI9IjkwLjEwOSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iNDE0LjUiIHk9IjEwNy42NDUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjEyMi4yNTQiPmRldmlhdGlvbiA6IGRvdWJsZTwvdGV4dD48dGV4dCB4PSI0MTQuNSIgeT0iMTI0LjEzMyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTE0Ljk5NCI+cGFzc2VkIDogYm9vbGVhbjwvdGV4dD48dGV4dCB4PSI0MTQuNSIgeT0iMTQwLjYyMSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iOTkuMTE0Ij5vZmZzZXQgOiBkb3VibGU8L3RleHQ+PC9nPjw/cGxhbnR1bWwtc3JjIE5QMzFKV0NuMzRKbC1HZnBlYVkwNERuR0xHYndHRG1HX0c5ZHVydFM5ZDRLVW40NXlVemFNclcxYm9JUWNPblZTYjhnM1dhWHVidjYwcXJhY0Q2VG1XRGJnY1dLbUV5MUtRLXgwN3NMMUJrUjJvY0puUDhsanplTVBzb0h1OXZPMnJEcUJubThBMU5SR3dCYWdRaEo3VVUyNUhEcTRMTmxwMmh4cVVZbmF4cFhUdThodm11RWgyTFJiR1pCZk91LUlRMnVNaTY3MHIzM1FhekxYalFvQUNTVFJjN0pjbDltcmF2VTkxQmM1a3FtaWZfVzVfWjZFZVZFR1ZmVW9QZUdQRklIZmJsaGQtbXB3SFpEVlN1V1Z1cTZEM194ZzducDFOaGJXcGhORGg2cVhsUHJsdzctcE13M2xXMDA/PjwvZz48L3N2Zz4="><figcaption>Klassendiagramm – zum Vergrößern anklicken</figcaption></figure></div></div>
+
+  <span class="tok-stereo">&lt;&lt;operationResult&gt;&gt;</span> <span class="tok-kw">class</span> MeasureTemperatureResult {
+    Optional&lt;Double&gt; temperatureMin;
+    Optional&lt;Double&gt; temperatureMax;
+  }
+}</code></pre></div><div><figure class="diagram"><img alt="Klassendiagramm" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJDTEFTUyIgc3R5bGU9IndpZHRoOjc2OXB4O2hlaWdodDoyOThweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB3aWR0aD0iNzY5cHgiIGhlaWdodD0iMjk4cHgiIHZpZXdCb3g9IjAgMCA3NjkgMjk4IiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48ZyBjbGFzcz0idGl0bGUiIGRhdGEtc291cmNlLWxpbmU9IjMiPjx0ZXh0IHg9IjM1My4yMTIiIHk9IjIzLjUzNSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNTYuMDc1IiBmb250LXdlaWdodD0iNzAwIj5CZWlzcGllbDwvdGV4dD48L2c+PCEtLWNsYXNzIENvbnRyb2wtLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJDb250cm9sIiBpZD0iZW50MDAwMSIgZGF0YS1zb3VyY2UtbGluZT0iNyI+PHJlY3QgeD0iNiIgeT0iNTcuOTg4IiB3aWR0aD0iNTkzLjU0IiBoZWlnaHQ9Ijk4LjA4NiIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PGVsbGlwc2UgY3g9IjI2NS41MzQiIGN5PSI3OC4yOTkiIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSIjQUREMUIyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBhdGggZD0iTTI2OC4wMDcsODQuNDQyIFEyNjcuNDI2LDg0Ljc0MSAyNjYuNzg3LDg0Ljg5IFEyNjYuMTQ3LDg1LjA0IDI2NS40NDIsODUuMDQgUTI2Mi45MzUsODUuMDQgMjYxLjYxNSw4My4zODggUTI2MC4yOTUsODEuNzM2IDI2MC4yOTUsNzguNjE1IFEyNjAuMjk1LDc1LjQ4NSAyNjEuNjE1LDczLjgzMyBRMjYyLjkzNSw3Mi4xODIgMjY1LjQ0Miw3Mi4xODIgUTI2Ni4xNDcsNzIuMTgyIDI2Ni43OTUsNzIuMzMxIFEyNjcuNDQyLDcyLjQ4IDI2OC4wMDcsNzIuNzc5IEwyNjguMDA3LDc1LjUwMiBRMjY3LjM3Niw3NC45MjEgMjY2Ljc4Miw3NC42NTEgUTI2Ni4xODksNzQuMzgxIDI2NS41NTgsNzQuMzgxIFEyNjQuMjEzLDc0LjM4MSAyNjMuNTI5LDc1LjQ0OCBRMjYyLjg0NCw3Ni41MTUgMjYyLjg0NCw3OC42MTUgUTI2Mi44NDQsODAuNzA3IDI2My41MjksODEuNzczIFEyNjQuMjEzLDgyLjg0IDI2NS41NTgsODIuODQgUTI2Ni4xODksODIuODQgMjY2Ljc4Miw4Mi41NyBRMjY3LjM3Niw4Mi4zIDI2OC4wMDcsODEuNzE5IFogIiBmaWxsPSIjMDAwIi8+PHRleHQgeD0iMjg0LjAzNCIgeT0iNzQuNTkiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTIiIHRleHRMZW5ndGg9IjY5Ljk3MyIgZm9udC1zdHlsZT0iaXRhbGljIj7Cq3N1Ym1vZGVswrs8L3RleHQ+PHRleHQgeD0iMjkzLjcyNyIgeT0iOTAuNjU2IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI1MC41ODYiPkNvbnRyb2w8L3RleHQ+PGxpbmUgeDE9IjciIHkxPSI5OC42MDkiIHgyPSI1OTguNTQiIHkyPSI5OC42MDkiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjx0ZXh0IHg9IjEyIiB5PSIxMTYuMTQ1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIyNzYuNzI2Ij5zdGFydFByb2dyYW0ocHJvZ3JhbSA6IFN0cmluZykgOiBib29sZWFuPC90ZXh0Pjx0ZXh0IHg9IjEyIiB5PSIxMzIuNjMzIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI0NzAuMTE0Ij5jYWxpYnJhdGUoYXhpcyA6IFN0cmluZywgb2Zmc2V0IDogZG91YmxlLCBnYWluIDogZG91YmxlKSA6IENhbGlicmF0ZVJlc3VsdDwvdGV4dD48dGV4dCB4PSIxMiIgeT0iMTQ5LjEyMSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNTgxLjU0Ij5tZWFzdXJlVGVtcGVyYXR1cmUod2luZG93TWluIDogaW50LCB3aW5kb3dNYXggOiBpbnQpIDogTWVhc3VyZVRlbXBlcmF0dXJlUmVzdWx0PC90ZXh0PjwvZz48IS0tY2xhc3MgQ2FsaWJyYXRlUmVzdWx0LS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iQ2FsaWJyYXRlUmVzdWx0IiBpZD0iZW50MDAwMiIgZGF0YS1zb3VyY2UtbGluZT0iMTMiPjxyZWN0IHg9IjYxOC41IiB5PSI0OS40ODgiIHdpZHRoPSIxMzQuNTgiIGhlaWdodD0iMTE0LjU3NCIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PGVsbGlwc2UgY3g9IjYzMy41IiBjeT0iNjkuNzk5IiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0iI0FERDFCMiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwYXRoIGQ9Ik02MzUuOTczLDc1Ljk0MiBRNjM1LjM5Miw3Ni4yNDEgNjM0Ljc1Myw3Ni4zOSBRNjM0LjExNCw3Ni41NCA2MzMuNDA4LDc2LjU0IFE2MzAuOTAxLDc2LjU0IDYyOS41ODIsNzQuODg4IFE2MjguMjYyLDczLjIzNiA2MjguMjYyLDcwLjExNSBRNjI4LjI2Miw2Ni45ODUgNjI5LjU4Miw2NS4zMzMgUTYzMC45MDEsNjMuNjgyIDYzMy40MDgsNjMuNjgyIFE2MzQuMTE0LDYzLjY4MiA2MzQuNzYxLDYzLjgzMSBRNjM1LjQwOSw2My45OCA2MzUuOTczLDY0LjI3OSBMNjM1Ljk3Myw2Ny4wMDIgUTYzNS4zNDIsNjYuNDIxIDYzNC43NDksNjYuMTUxIFE2MzQuMTU1LDY1Ljg4MSA2MzMuNTI0LDY1Ljg4MSBRNjMyLjE4LDY1Ljg4MSA2MzEuNDk1LDY2Ljk0OCBRNjMwLjgxLDY4LjAxNSA2MzAuODEsNzAuMTE1IFE2MzAuODEsNzIuMjA3IDYzMS40OTUsNzMuMjczIFE2MzIuMTgsNzQuMzQgNjMzLjUyNCw3NC4zNCBRNjM0LjE1NSw3NC4zNCA2MzQuNzQ5LDc0LjA3IFE2MzUuMzQyLDczLjggNjM1Ljk3Myw3My4yMTkgWiAiIGZpbGw9IiMwMDAiLz48dGV4dCB4PSI2NDYuNjQ1IiB5PSI2Ni4wOSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMiIgdGV4dExlbmd0aD0iMTA0LjI5MSIgZm9udC1zdHlsZT0iaXRhbGljIj7Cq29wZXJhdGlvblJlc3VsdMK7PC90ZXh0Pjx0ZXh0IHg9IjY0Ny41IiB5PSI4Mi4xNTYiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjEwMi41OCI+Q2FsaWJyYXRlUmVzdWx0PC90ZXh0PjxsaW5lIHgxPSI2MTkuNSIgeTE9IjkwLjEwOSIgeDI9Ijc1Mi4wOCIgeTI9IjkwLjEwOSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iNjI0LjUiIHk9IjEwNy42NDUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjEyMi4yNTQiPmRldmlhdGlvbiA6IGRvdWJsZTwvdGV4dD48dGV4dCB4PSI2MjQuNSIgeT0iMTI0LjEzMyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTE0Ljk5NCI+cGFzc2VkIDogYm9vbGVhbjwvdGV4dD48dGV4dCB4PSI2MjQuNSIgeT0iMTQwLjYyMSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iOTkuMTE0Ij5vZmZzZXQgOiBkb3VibGU8L3RleHQ+PHRleHQgeD0iNjI0LjUiIHk9IjE1Ny4xMDkiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9Ijg5LjI0MyI+Z2FpbiA6IGRvdWJsZTwvdGV4dD48L2c+PCEtLWNsYXNzIE1lYXN1cmVUZW1wZXJhdHVyZVJlc3VsdC0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ik1lYXN1cmVUZW1wZXJhdHVyZVJlc3VsdCIgaWQ9ImVudDAwMDMiIGRhdGEtc291cmNlLWxpbmU9IjIwIj48cmVjdCB4PSIxNzAiIHk9IjIwMC40ODgiIHdpZHRoPSIyNjYuMDIzIiBoZWlnaHQ9IjgxLjU5OCIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PGVsbGlwc2UgY3g9IjIwNi42MzMiIGN5PSIyMjAuNzk5IiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0iI0FERDFCMiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwYXRoIGQ9Ik0yMDkuMTA2LDIyNi45NDIgUTIwOC41MjUsMjI3LjI0MSAyMDcuODg1LDIyNy4zOSBRMjA3LjI0NiwyMjcuNTQgMjA2LjU0MSwyMjcuNTQgUTIwNC4wMzQsMjI3LjU0IDIwMi43MTQsMjI1Ljg4OCBRMjAxLjM5NCwyMjQuMjM2IDIwMS4zOTQsMjIxLjExNSBRMjAxLjM5NCwyMTcuOTg1IDIwMi43MTQsMjE2LjMzMyBRMjA0LjAzNCwyMTQuNjgyIDIwNi41NDEsMjE0LjY4MiBRMjA3LjI0NiwyMTQuNjgyIDIwNy44OTQsMjE0LjgzMSBRMjA4LjU0MSwyMTQuOTggMjA5LjEwNiwyMTUuMjc5IEwyMDkuMTA2LDIxOC4wMDIgUTIwOC40NzUsMjE3LjQyMSAyMDcuODgxLDIxNy4xNTEgUTIwNy4yODgsMjE2Ljg4MSAyMDYuNjU3LDIxNi44ODEgUTIwNS4zMTIsMjE2Ljg4MSAyMDQuNjI3LDIxNy45NDggUTIwMy45NDMsMjE5LjAxNSAyMDMuOTQzLDIyMS4xMTUgUTIwMy45NDMsMjIzLjIwNyAyMDQuNjI3LDIyNC4yNzMgUTIwNS4zMTIsMjI1LjM0IDIwNi42NTcsMjI1LjM0IFEyMDcuMjg4LDIyNS4zNCAyMDcuODgxLDIyNS4wNyBRMjA4LjQ3NSwyMjQuOCAyMDkuMTA2LDIyNC4yMTkgWiAiIGZpbGw9IiMwMDAiLz48dGV4dCB4PSIyNjYuMjciIHk9IjIxNy4wOSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMiIgdGV4dExlbmd0aD0iMTA0LjI5MSIgZm9udC1zdHlsZT0iaXRhbGljIj7Cq29wZXJhdGlvblJlc3VsdMK7PC90ZXh0Pjx0ZXh0IHg9IjIyNS40NCIgeT0iMjMzLjE1NiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTg1Ljk1MSI+TWVhc3VyZVRlbXBlcmF0dXJlUmVzdWx0PC90ZXh0PjxsaW5lIHgxPSIxNzEiIHkxPSIyNDEuMTA5IiB4Mj0iNDM1LjAyMyIgeTI9IjI0MS4xMDkiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjx0ZXh0IHg9IjE3NiIgeT0iMjU4LjY0NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMjUwLjQ0MSI+dGVtcGVyYXR1cmVNaW4gOiBPcHRpb25hbCZsdDtEb3VibGU+PC90ZXh0Pjx0ZXh0IHg9IjE3NiIgeT0iMjc1LjEzMyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMjU0LjAyMyI+dGVtcGVyYXR1cmVNYXggOiBPcHRpb25hbCZsdDtEb3VibGU+PC90ZXh0PjwvZz48P3BsYW50dW1sLXNyYyBUUDdUSlc4bjQ4TmwtbkpaYlBZV0NOZmQyOGJZT2htVzZsNDVmaGwzTWtiVkVoQzI2anhUeFl1azBrNmNGd1RkSmtUaHBzQjJvWTVPTjhUUVcxcTlVYkpkeTRJVTRXZ0xlRFUwbzNUNTJWQ0s3Mm5rQnFEaVphcG1Mdi1TMW9MNkJDNDM2T3c2aEZlbTlHNnZBNmptdjNHYkxobW1GYzkyMXVMNXZka0hQN0dqejVtNEZwRlYxRFRBaklTbTJMdklpMzBRU1FyVEFDY0VuXzJaMDVXbW9NaUFMS3VQbjZ3NkV2WmI5NXpUdjlLRW1IQndSMnRHNmpxcUZ5Mkx1VHVxWDMyVkNxYU1vYjFoSXFFZXFGWC1zdUhDX2FoVlk2aWhFU21IU2Z0ZUZHQ3JyN2F2TTFmVlhrTXFCSkxVWGgwTFNESzlKVDNxZzZvUmtFYjl6d19BbkZzeFRpZU1sQUdscXdmemVyY0NFSTdfcE5fZzB4WWl4RDdqQlp4THNpYUVQRVZpZTV6WXVxNHhVY29abm1VVXpYc0VGMWxyMm0wMD8+PC9nPjwvc3ZnPg=="><figcaption>Klassendiagramm – zum Vergrößern anklicken</figcaption></figure></div></div>
   <div class="pair"><div><h5>Objektdiagramm</h5><pre class="code od"><code><span class="tok-kw">package</span> instances;
 
 <span class="tok-kw">import</span> Beispiel.*;
@@ -2180,7 +2304,8 @@ zusammen.</p>
 
   control:Control {
 <span class="tok-comment">    // startProgram(program = &quot;P1&quot;) : accepted = true</span>
-<span class="tok-comment">    // calibrate(axis = &quot;X&quot;, offset = 0.15) : deviation = 0.02, passed = true, offset = 0.15</span>
+<span class="tok-comment">    // calibrate(axis = &quot;X&quot;, offset = 0.15, gain = 1.0) : deviation = 0.02, passed = true, offset = 0.15, gain = 1.0</span>
+<span class="tok-comment">    // measureTemperature(window = 10..60) : temperature = 21.5..23.0</span>
   };
 }</code></pre></div><div><figure class="diagram"><img alt="Objektdiagramm" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJDTEFTUyIgc3R5bGU9IndpZHRoOjE1MXB4O2hlaWdodDoxMDFweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB3aWR0aD0iMTUxcHgiIGhlaWdodD0iMTAxcHgiIHZpZXdCb3g9IjAgMCAxNTEgMTAxIiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48ZyBjbGFzcz0idGl0bGUiIGRhdGEtc291cmNlLWxpbmU9IjMiPjx0ZXh0IHg9IjEwIiB5PSIyMy41MzUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjEyNC40OTYiIGZvbnQtd2VpZ2h0PSI3MDAiPkJlaXNwaWVsSW5zdGFuY2VzPC90ZXh0PjwvZz48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJjb250cm9sIiBpZD0iZW50MDAwMSIgZGF0YS1zb3VyY2UtbGluZT0iNSI+PHJlY3QgeD0iNy43NDgiIHk9IjQ5LjQ4OCIgd2lkdGg9IjEyNS45NDUiIGhlaWdodD0iMzYuNDg4IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSIxNC43NDgiIHk9IjY1LjAyMyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTExLjk0NSIgdGV4dC1kZWNvcmF0aW9uPSJ1bmRlcmxpbmUiPmNvbnRyb2wgOiBDb250cm9sPC90ZXh0PjxsaW5lIHgxPSI4Ljc0OCIgeTE9IjY5Ljk3NyIgeDI9IjEzMi42OTMiIHkyPSI2OS45NzciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjwvZz48P3BsYW50dW1sLXNyYyBCT29uM2k4bTMwTnRWQ01aMm5DV21PUWczWjFLVjhRUjZmSUluNTdpM0ZyeFljMHZkTkpJeEtnYkxvOTRNZ0tQREI1SDloVjdvOWFoNlMtT0xYM2ZzU3p1TGFidU5tdklsWWI4Rll3d21MY21vQlhucTE4dUZoOWszeV9nZDRtQlVxRk5qeTVCalllSEx6bl9yZl9RcTg0S18tOC0/PjwvZz48L3N2Zz4="><figcaption>Objektdiagramm – zum Vergrößern anklicken</figcaption></figure></div></div>
 </div>
@@ -2210,6 +2335,12 @@ Events zur Laufzeit, die mit einer Komposition am Besitzer hängt.</p>
   </div>
 </div>
 <ul class="rules">
+  <li>Die Angaben des Templates werden Stereotype der Klasse: <code>direction</code>, <code>state</code>,
+    <code>observed</code> und, falls angegeben, <code>messageTopic</code>.</li>
+  <li>Für die Werte zur Laufzeit hat die Klasse immer sieben Attribute: <code>observed</code>
+    (<code>String</code>), <code>direction</code> und <code>state</code> sind Pflicht;
+    <code>messageTopic</code>, <code>lastUpdate</code> (<code>Date</code>), <code>minInterval</code> und
+    <code>maxInterval</code> (<code>String</code>) sind optional.</li>
   <li><code>EventDirection</code> und <code>EventState</code> sind gemeinsame Enums für alle Events.</li>
   <li><code>messageBroker</code> wird bisher nicht übersetzt.</li>
 </ul>
@@ -2410,13 +2541,16 @@ verschieden ist).</p>
   <span class="f3">String globalAssetId;  Map&lt;String, String&gt; specificAssetIds;
   &lt;&lt;file&gt;&gt; String defaultThumbnail;</span>
 }
-association [*] <span class="f1">⟨Name⟩</span> -&gt; (⟨submodel⟩) <span class="f4">⟨Submodel⟩</span> [1];</pre>
+association [*] <span class="f1">⟨Name⟩</span> -&gt; (⟨submodel⟩) <span class="f4">⟨Submodel⟩</span> [⟨m⟩];</pre>
     <h5>Objektdiagramm (nur mit Instanz-Submodellen)</h5>
     <pre><span class="f1">⟨name⟩</span>:<span class="f1">⟨Name⟩</span> { <span class="f3">globalAssetId = "⟨id⟩";</span> };   link <span class="f1">⟨name⟩</span> -&gt; (⟨submodel⟩) <span class="f4">⟨submodel⟩</span>;</pre>
   </div>
 </div>
 <ul class="rules">
   <li>Attribute entstehen nur für Angaben, die die Shell macht.</li>
+  <li>Die Rolle ist das idShort des Submodels, die Multiplizität kommt aus dessen Kardinalitäts-Qualifier,
+    ohne Qualifier <code>[1]</code>.</li>
+  <li>Ein Objekt der Shell entsteht nur, wenn sie auf Instanz-Submodelle mit Werten verweist.</li>
   <li>Ein Verweis auf ein Submodel, das nicht in der Eingabe liegt, wird ein Kommentar mit Hinweis.</li>
   <li><code>--no-shells</code> lässt Shells weg.</li>
 </ul>
@@ -2498,7 +2632,7 @@ association [*] <span class="f1">⟨Name⟩</span> -&gt; (⟨submodel⟩) <span 
 Multiplizität, Auswahllisten werden Enums, die übrigen Einschränkungen werden Stereotype.</p>
 <div class="schema">
   <div class="meta"><div class="head"><small>«metaclass»</small>Qualifier</div><ul>
-    <li><span class="f1">type = SMT/Cardinality</span></li>
+    <li><span class="f1">type = SMT/Cardinality, Cardinality, Multiplicity</span></li>
     <li><span class="f2">type = SMT/FormChoices, SMT/AllowedValue</span></li>
     <li><span class="f3">type = SMT/AllowedRange, RequiredLang, …</span></li>
     <li><span class="f4">value : ValueDataType [0..1]</span></li>
@@ -2520,12 +2654,20 @@ Multiplizität, Auswahllisten werden Enums, die übrigen Einschränkungen werden
   </div>
 </div>
 <ul class="rules">
+  <li>Für die Kardinalität gelten auch die älteren Typen <code>Cardinality</code> und <code>Multiplicity</code>
+    sowie die Schreibweise <code>SMT/SMT/Cardinality</code>; <code>FormChoices</code> wirkt auch ohne
+    <code>SMT/</code>.</li>
   <li>Enum-Werte kommen aus der IEC-61360-Werteliste, sonst aus <code>FormChoices</code>, sonst aus einem
-    <code>SMT/AllowedValue</code>, der nur Alternativen aufzählt. Konstanten werden in
-    <code>UPPER_SNAKE_CASE</code> gesetzt; der Originalwert steht als Kommentar am Enum.</li>
+    <code>SMT/AllowedValue</code>, der nur Alternativen aufzählt (mindestens zwei); er bleibt zusätzlich als
+    Stereotyp erhalten. Properties vom Typ <code>xs:boolean</code> werden nie ein Enum.</li>
+  <li>Konstanten werden in <code>UPPER_SNAKE_CASE</code> gesetzt. Weicht eine Konstante vom Originalwert ab,
+    steht die Zuordnung als Kommentar am Enum.</li>
   <li>Weitere Stereotype: <code>allowedValue</code>, <code>allowedRange</code>, <code>requiredLang</code>,
-    <code>defaultValue</code>, <code>initialValue</code>, <code>eitherOr</code>, <code>accessMode</code>.</li>
-  <li>Editorhinweise wie <code>SMT/ExampleValue</code> oder <code>EditIdShort</code> werden ignoriert.</li>
+    <code>defaultValue</code>, <code>initialValue</code>, <code>eitherOr</code>, <code>accessMode</code>.
+    Mehrere Qualifier desselben Typs werden mit <code>, </code> verbunden.</li>
+  <li>Alle übrigen Qualifier werden ignoriert, etwa Beispielwerte (<code>SMT/ExampleValue</code>) und
+    Editorhinweise (<code>FormInfo</code>, <code>EditIdShort</code>): Sie beschreiben das Ausfüllen eines
+    Templates, nicht den Typ.</li>
 </ul>
 <div class="stack">
   <details open><summary>Eingabe</summary><pre class="code json"><code>{
@@ -2632,21 +2774,29 @@ ihre IEC-61360-Angaben ergänzen das Attribut, dessen semanticId auf sie zeigt.<
     <li><span class="f3">preferredName, shortName, symbol, levelType</span></li>
     <li><span class="f4">valueList : ValueReferencePair [*]</span></li>
     <li><span class="f5">idShort</span></li>
+    <li class="off">category, isCaseOf</li>
   </ul></div>
   <div class="arrow">→</div>
   <div class="target">
     <h5>Klassendiagramm</h5>
     <pre><span class="f1">// ⟨definition⟩</span>
-&lt;&lt;semanticId="⟨id⟩", <span class="f2">unit="⟨u⟩", dataType="⟨t⟩"</span>, <span class="f3">preferredName="⟨n⟩", symbol="⟨s⟩"</span>&gt;&gt; ⟨Typ⟩ ⟨name⟩;
+&lt;&lt;semanticId="⟨id⟩", <span class="f2">unit="⟨u⟩", unitId="⟨id⟩", dataType="⟨t⟩", valueFormat="⟨f⟩"</span>,
+  <span class="f3">preferredName="⟨n⟩", shortName="⟨k⟩", symbol="⟨s⟩", levelType="min,max"</span>&gt;&gt; ⟨Typ⟩ ⟨name⟩;
 <span class="f4">enum ⟨Name⟩ { ⟨WERTE⟩ }</span>
 <span class="f5">⟨Name der Listenelement-Klasse⟩</span></pre>
   </div>
 </div>
 <ul class="rules">
-  <li>Eingebettete Data Specifications am Element haben Vorrang vor der Concept Description.</li>
-  <li>Texte in der bevorzugten Sprache: Englisch, sonst Deutsch, sonst die erste.</li>
-  <li>Eine Definition, die der description gleicht, wird nicht wiederholt.</li>
-  <li><code>--no-documentation</code> lässt Kommentare und IEC-61360-Stereotype weg.</li>
+  <li>Eine am Element eingebettete Data Specification hat Vorrang vor der Concept Description, und zwar je
+    Angabe: Was sie nicht nennt, kommt aus der Concept Description.</li>
+  <li>Texte in der bevorzugten Sprache: Englisch, sonst Deutsch, sonst die erste. Die Sprache wird über den
+    Anfang erkannt, <code>en-US</code> zählt als Englisch.</li>
+  <li><code>levelType</code> nennt die gesetzten Stufen in der Reihenfolge <code>min</code>, <code>nom</code>,
+    <code>typ</code>, <code>max</code>.</li>
+  <li>Hat das Element auch eine description, steht die Definition mit <code>Definition:</code> darunter.
+    Gleicht sie der description bis auf Groß- und Kleinschreibung und einen Schlusspunkt, entfällt sie.</li>
+  <li><code>--no-documentation</code> lässt Kommentare, <code>displayName</code> und IEC-61360-Stereotype weg;
+    Enums aus Wertelisten bleiben.</li>
 </ul>
 <div class="stack">
   <details open><summary>Eingabe</summary><pre class="code json"><code>{

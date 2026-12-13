@@ -69,6 +69,49 @@
                 "valueType": "xs:double",
                 "value": "0.15"
               }
+            },
+            {
+              "value": {
+                "modelType": "Property",
+                "idShort": "Gain",
+                "valueType": "xs:double",
+                "value": "1.0"
+              }
+            }
+          ]
+        },
+        {
+          "modelType": "Operation",
+          "idShort": "MeasureTemperature",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:example:op:MeasureTemperature"
+              }
+            ]
+          },
+          "inputVariables": [
+            {
+              "value": {
+                "modelType": "Range",
+                "idShort": "Window",
+                "valueType": "xs:int",
+                "min": "10",
+                "max": "60"
+              }
+            }
+          ],
+          "outputVariables": [
+            {
+              "value": {
+                "modelType": "Range",
+                "idShort": "Temperature",
+                "valueType": "xs:double",
+                "min": "21.5",
+                "max": "23.0"
+              }
             }
           ]
         }

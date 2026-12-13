@@ -15,6 +15,14 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
   Diagramm mit irreführenden Hinweisen. Erkannt werden der XML-Namespace `…/aas/1/0` bzw.
   `…/aas/2/0` und in JSON `assets`, `identification` und `modelType` als Objekt (neue Klasse
   `MetamodelVersion`).
+- Handbuch an die Implementierung angeglichen. Falsch waren: semanticId als Identität auch von
+  Attributen, das Operations-Schema mit inout-Parameter und einfachem Rückgabetyp, der
+  `valueType`-Stereotyp bei Enums, „nur Editorhinweise werden ignoriert“ bei Qualifiern und der
+  Vorrang eingebetteter Data Specifications. Ergänzt sind unter anderem Inhalt und Benennung der
+  Ergebnisklasse von Operationen, Parameterregeln, Zusammenführen, ältere Kardinalitäts-Qualifier,
+  die Event-Attribute, die Abweisung von V1.0/V2.0 und die fehlenden IEC-61360-Angaben. Das
+  Beispiel zu Operationen zeigt jetzt zwei inoutput-Variablen und Range-Ein- und -Ausgaben.
+  Sonderfälle der Normalisierung stehen in der README.
 
 ## [0.4.0] - 2026-12-12
 

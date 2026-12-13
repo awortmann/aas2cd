@@ -269,8 +269,8 @@ ersatzweise aus dem Qualifier `FormChoices` (z. B. `Full;OneDown;OneUp`), sonst 
   }
 ```
 
-Die Konstanten sind UPPER_SNAKE_CASE (`Very high` → `VERY_HIGH`, `5 axis` → `_5_AXIS`,
-Kollisionen werden nummeriert). Weicht eine Konstante vom Originalwert ab, steht die Zuordnung als
+Die Konstanten sind UPPER_SNAKE_CASE (`Very high` → `VERY_HIGH`, `5 axis` → `_5_AXIS`, ein leerer
+Wert wird `EMPTY`, Kollisionen werden mit `_2`, `_3`, … nummeriert). Weicht eine Konstante vom Originalwert ab, steht die Zuordnung als
 Kommentar über dem Enum. Enums gelten auch für Listen von Properties und für Operationsparameter
 mit derselben semanticId.
 
@@ -378,6 +378,17 @@ objectdiagram NameplateInstances {
 
 Elemente werden Attributen und Rollen über den Namen zugeordnet, ersatzweise über die semanticId
 (so werden in Instanzen umbenannte Template-Elemente gefunden).
+
+**Normalisierung der Werte:**
+
+- Zahlen werden in die Schreibweise der MontiCore-Literale gebracht: ohne Exponent und ohne
+  führendes `+` (`+7` → `7`, `1.5E2` → `150`). Boolesche Werte `1` und `0` werden `true` und
+  `false`.
+- Mehrsprachige Texte: Die Sprache wird klein geschrieben (`de-DE` → `de-de`), Leerraum wird zu
+  einem Leerzeichen zusammengefasst, leere Texte entfallen, bei mehreren Texten derselben Sprache
+  gilt der erste.
+- Hat ein Attribut vom Typ `List<…>` in der Instanz einen einzelnen Wert statt einer Liste, bleibt
+  er so stehen, und die Prüfung meldet ihn (`single value for type List<…>`).
 
 Datumswerte (`xs:date`, `xs:dateTime`) bleiben Zeichenketten. Datumsliterale gibt es in MontiCore
 nur in OD4Report; in OD4Development wäre `2022-01-01` die Rechnung 2022 − 1 − 1. Operationen
