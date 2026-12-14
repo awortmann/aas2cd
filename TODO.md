@@ -45,7 +45,25 @@ der [README](README.md), die Abdeckung der Tests in
 - [ ] **Verzeichnisse als Eingabe.** Alle `.json`, `.xml` und `.aasx` eines Ordners in ein
   Diagramm übersetzen.
 
-## 4. Ausgabe und Weiterverarbeitung
+## 4. Prüfung der Eingabe
+
+- [ ] **Referenzen auflösen.** Prüfen, ob `semanticId`, `ReferenceElement`-Werte und die Enden
+  von Relationen auf etwas zeigen, das in der Eingabe vorkommt (Shell, Submodel, Element,
+  Concept Description); hängende Verweise als Warnung melden. Externe Referenzen
+  (`ExternalReference`, z. B. ECLASS-IRDIs) bleiben ungeprüft.
+- [ ] **Weitere Constraints des Metamodells.** Bisher geprüft: AASd-002, -022, -108, -109,
+  eindeutige ids, Wert passend zum `valueType`, Reihenfolge der Range-Grenzen. Es fehlen u. a.
+  eindeutige Qualifier-Typen (AASd-021), eindeutige Extension-Namen (AASd-077), `globalAssetId`
+  bzw. `specificAssetIds` von Entities (AASd-014), Aufbau der Schlüsselketten von Referenzen
+  (AASd-121 ff.) und die Sprachkennungen nach BCP 47.
+- [ ] **XML gegen die XSD prüfen.** XML wird über AAS4J in den JSON-Baum gelesen und dann gegen
+  das JSON-Schema geprüft; Elemente, die AAS4J nicht kennt, fallen dabei ohne Meldung weg.
+- [ ] **Positionen in AASX-Paketen.** Bisher steht nur der Elementpfad; Zeile und Spalte im
+  enthaltenen XML- bzw. JSON-Teil samt Name des Teils wären möglich.
+- [ ] **Paketstruktur von AASX** (Open Packaging Conventions: Beziehungen, Content Types,
+  verwiesene Supplementary Files) wird nicht geprüft.
+
+## 5. Ausgabe und Weiterverarbeitung
 
 - [ ] **Rückrichtung CD4Code → Submodel-Template.** Templates in UML/P modellieren und als
   AAS-JSON erzeugen (inkl. `SMT/Cardinality`, Concept Descriptions, Enums als Wertelisten).
@@ -58,7 +76,7 @@ der [README](README.md), die Abdeckung der Tests in
   PDF über eine eigene Bibliothek (Apache Batik/FOP oder PDFBox) mit eingebetteter Schrift wie
   Noto Sans (mehrere MB, CJK deutlich mehr). Damit ließen sich auch große Seiten verkleinern.
 
-## 5. Qualität und Betrieb
+## 6. Qualität und Betrieb
 
 - [ ] **PMD-Befunde im Pull Request.** PMD als SARIF ausgeben und mit
   `github/codeql-action/upload-sarif` hochladen, damit Befunde als Anmerkungen an den Zeilen
@@ -71,13 +89,16 @@ der [README](README.md), die Abdeckung der Tests in
   (`Annotated`), `CdModel.sources` und `warnings` sowie die Listen des `OdModel` sind
   `public final`, aber veränderbar. Nur lesbare Sichten mit `add…`-Methoden wie bei
   `attributes()` würden die Kapselung vervollständigen.
-- [ ] **Verbleibende PMD-Befunde** (gemessen nach 0.3.0). `ElementTranslator` hat eine
-  Gesamtkomplexität von 96 und ist damit der nächste Kandidat für eine Aufteilung (Schranke 120),
-  etwa Shells und Asset-Informationen in eine eigene Klasse. „Too many methods“ bei `CdModel`,
-  `TranslationContext`, `ElementTranslator`, `CdPrinter`, `AasJson`, `Aas2CdCli`,
-  `ObjectDiagramBuilder` und `OdContext`; `TranslationContext` als „God Class“; zyklomatische
-  Komplexität 12–13 bei `ElementTranslator.list`, `CliArguments.parse`,
-  `InstanceValues.anyValue` und `ObjectDiagramBuilder.element` (Schranke 15);
-  `Naming.singular` mit kognitiver Komplexität 16.
+- [ ] **Verbleibende PMD-Befunde** (gemessen nach 0.5.0). `ElementTranslator` hat eine
+  Gesamtkomplexität von 102 und ist damit der nächste Kandidat für eine Aufteilung (Schranke 120),
+  etwa Shells und Asset-Informationen in eine eigene Klasse. `InputChecker` (85) gilt als
+  „God Class“; die eigenen Regeln ließen sich vom Schema-Teil trennen. „Too many methods“ bei
+  `CdModel`, `TranslationContext`, `ElementTranslator`, `InputChecker`, `CdPrinter`,
+  `PlantUmlPrinter`, `AasJson`, `Aas2CdCli`, `ObjectDiagramBuilder` und `OdContext`;
+  `TranslationContext` ebenfalls als „God Class“. Zyklomatische Komplexität 12–13 bei
+  `ElementTranslator.list`, `InputChecker.list`, `AasLoader.load`, `CliArguments.parse`,
+  `Aas2CdCli.run`, `InstanceValues.anyValue` und `ObjectDiagramBuilder.element` (Schranke 15);
+  kognitive Komplexität über 10 bei `Naming.singular` (16), `Aas2CdCli.run` (15) und
+  `PlantUmlPrinter.printClass`.
 - [ ] **Jar-Größe.** Das CLI-Jar ist durch Apache POI, AAS4J und MontiCore ca. 76 MB groß; nicht benötigte
   Abhängigkeiten ausschließen (shade `minimizeJar`, prüfen).
