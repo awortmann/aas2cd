@@ -12,7 +12,8 @@
  * {@link de.wortmann.aas2cd.Aas2CdCli} connects these steps.
  *
  * <p>Internally, the translator creates a {@code TranslationContext} per run and delegates to
- * the {@code ElementTranslator}, {@code OperationTranslator} and {@code EnumBuilder}. Further
+ * the {@code ElementTranslator}, {@code ShellTranslator}, {@code OperationTranslator},
+ * {@code RelationshipTranslator} and {@code EnumBuilder}. Further
  * package-private helpers: {@code CliArguments} (command line), {@code AasJson} (access to the
  * JSON tree), {@code Naming} (identifier rules), {@code ValueTypes} (XSD types),
  * {@code Qualifiers} (template qualifiers) and {@code ConceptDescriptions} (IEC 61360 data).

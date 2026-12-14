@@ -89,14 +89,14 @@ der [README](README.md), die Abdeckung der Tests in
   (`Annotated`), `CdModel.sources` und `warnings` sowie die Listen des `OdModel` sind
   `public final`, aber veränderbar. Nur lesbare Sichten mit `add…`-Methoden wie bei
   `attributes()` würden die Kapselung vervollständigen.
-- [ ] **Verbleibende PMD-Befunde** (gemessen nach 0.5.0). `ElementTranslator` hat eine
-  Gesamtkomplexität von 102 und ist damit der nächste Kandidat für eine Aufteilung (Schranke 120),
-  etwa Shells und Asset-Informationen in eine eigene Klasse. `InputChecker` (85) gilt als
-  „God Class“; die eigenen Regeln ließen sich vom Schema-Teil trennen. „Too many methods“ bei
-  `CdModel`, `TranslationContext`, `ElementTranslator`, `InputChecker`, `CdPrinter`,
-  `PlantUmlPrinter`, `AasJson`, `Aas2CdCli`, `ObjectDiagramBuilder` und `OdContext`;
-  `TranslationContext` ebenfalls als „God Class“. Zyklomatische Komplexität 12–13 bei
-  `ElementTranslator.list`, `InputChecker.list`, `AasLoader.load`, `CliArguments.parse`,
+- [ ] **Verbleibende PMD-Befunde** (gemessen nach 0.5.0, `ElementTranslator` nach seiner
+  Aufteilung in `ShellTranslator` und `RelationshipTranslator`: Gesamtkomplexität 73 statt 102).
+  `InputChecker` (85) gilt als „God Class“ und ist jetzt der nächste Kandidat für eine
+  Aufteilung (Schranke 120); die eigenen Regeln ließen sich vom Schema-Teil trennen.
+  „Too many methods“ bei `CdModel`, `TranslationContext`, `ElementTranslator`, `InputChecker`,
+  `CdPrinter`, `PlantUmlPrinter`, `AasJson`, `Aas2CdCli`, `ObjectDiagramBuilder` und
+  `OdContext`; `TranslationContext` ebenfalls als „God Class“. Zyklomatische Komplexität 12–13
+  bei `ElementTranslator.list`, `InputChecker.list`, `AasLoader.load`, `CliArguments.parse`,
   `Aas2CdCli.run`, `InstanceValues.anyValue` und `ObjectDiagramBuilder.element` (Schranke 15);
   kognitive Komplexität über 10 bei `Naming.singular` (16), `Aas2CdCli.run` (15) und
   `PlantUmlPrinter.printClass`.

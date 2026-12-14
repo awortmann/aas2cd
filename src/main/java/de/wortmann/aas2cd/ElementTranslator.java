@@ -5,7 +5,6 @@ import static de.wortmann.aas2cd.AasJson.lastKeyValue;
 import static de.wortmann.aas2cd.AasJson.modelType;
 import static de.wortmann.aas2cd.AasJson.semanticId;
 import static de.wortmann.aas2cd.AasJson.text;
-import static de.wortmann.aas2cd.Naming.memberName;
 import static de.wortmann.aas2cd.Qualifiers.cardinality;
 import static de.wortmann.aas2cd.TranslationContext.childPath;
 
@@ -24,13 +23,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Stream;
 
 /**
- * Translates shells, submodels and submodel elements into classes, attributes and
- * associations. Each element type has a handler in a dispatch table ({@link #handlers}).
- * Operations are only collected here and translated later by the {@link OperationTranslator};
- * references and relationships are resolved once all classes exist.
+ * Translates submodels and submodel elements into classes, attributes and associations. Each
+ * element type has a handler in a dispatch table ({@link #handlers}). Operations are only
+ * collected here and translated later by the {@link OperationTranslator}; references and
+ * relationships are deferred until all classes exist and then translated by the
+ * {@link RelationshipTranslator}. Shells are translated by the {@link ShellTranslator}.
  */
 final class ElementTranslator {
 
@@ -43,11 +42,10 @@ final class ElementTranslator {
   private final TranslationContext ctx;
   private final CdModel cd;
   private final EnumBuilder enums;
+  /** Translates references and relationships once all classes exist. */
+  private final RelationshipTranslator relationships;
   /** Handler per {@code modelType}. */
   private final Map<String, Handler> handlers;
-  /** Type of specific asset ids: name to value. */
-  static final String SPECIFIC_ASSET_IDS = "Map<String, String>";
-
   /** Ending of the comment, and of the note, that the members of a class are unknown. */
   private static final String MEMBERS_UNKNOWN = "; members unknown";
   /** Whether the submodel being translated is a template; only templates state a valueId. */
@@ -69,6 +67,7 @@ final class ElementTranslator {
     this.ctx = ctx;
     this.cd = ctx.cd();
     this.enums = enums;
+    this.relationships = new RelationshipTranslator(ctx);
     this.handlers = Map.ofEntries(
         Map.entry("Property", this::property),
         Map.entry("MultiLanguageProperty", (o, occ, e, p, c) -> valueId(
@@ -86,11 +85,11 @@ final class ElementTranslator {
             ctx.compose(o, occ, eventClass(e, p), idShort(e), c)),
         Map.entry("SubmodelElementList", this::list),
         Map.entry("ReferenceElement", (o, occ, e, p, c) ->
-            ctx.deferred().add(() -> reference(o, occ, e, c))),
+            ctx.deferred().add(() -> relationships.reference(o, occ, e, c))),
         Map.entry("RelationshipElement", (o, occ, e, p, c) ->
-            ctx.deferred().add(() -> relationship(o, e))),
+            ctx.deferred().add(() -> relationships.relationship(o, e))),
         Map.entry("AnnotatedRelationshipElement", (o, occ, e, p, c) ->
-            ctx.deferred().add(() -> relationship(o, e))),
+            ctx.deferred().add(() -> relationships.relationship(o, e))),
         Map.entry("Operation", (o, occ, e, p, c) ->
             ctx.pendingOperations().add(new PendingOperation(o, e, p, template))));
   }
@@ -139,58 +138,6 @@ final class ElementTranslator {
     template = "Template".equals(text(sm, "kind").orElse(""));
     this.definesType = definesType && !template;
     members(c, c.nextOccurrence(), sm.path("submodelElements"), id);
-  }
-
-  /**
-   * Attributes of a shell for the asset information it states: {@code globalAssetId},
-   * {@code specificAssetIds} (name to value) and {@code defaultThumbnail} ({@code <<file>>},
-   * with its content type).
-   */
-  private void assetAttributes(CdClass shell, JsonNode info) {
-    int occ = shell.nextOccurrence();
-    if (text(info, "globalAssetId").isPresent()) {
-      ctx.attribute(shell, occ, null, "globalAssetId", "String", Card.ONE);
-    }
-    if (!info.path("specificAssetIds").isEmpty()) {
-      ctx.attribute(shell, occ, null, "specificAssetIds", SPECIFIC_ASSET_IDS, Card.ONE);
-    }
-    JsonNode thumbnail = info.path("defaultThumbnail");
-    if (text(thumbnail, "path").isPresent()) {
-      Attribute a = ctx.attribute(shell, occ, null, "defaultThumbnail", "String", Card.ONE);
-      a.addStereotype(Stereotype.of("file"));
-      text(thumbnail, "contentType")
-          .ifPresent(t -> a.addStereotype(Stereotype.of("contentType", t)));
-    }
-  }
-
-  /**
-   * Shell: class with associations to its submodels; asset type as stereotype, asset ids and
-   * thumbnail as attributes.
-   *
-   * @param aas the asset administration shell
-   */
-  void shell(JsonNode aas) {
-    String name = text(aas, "idShort").orElse("Shell");
-    CdClass shell = ctx.classFor(TypeKey.shell(text(aas, "id").orElse("?")), name, null);
-    shell.addStereotype(Stereotype.of("aas"));
-    JsonNode info = aas.path("assetInformation");
-    text(info, "assetKind").ifPresent(k -> shell.addStereotype(Stereotype.of("assetKind", k)));
-    text(info, "assetType").ifPresent(t -> shell.addStereotype(Stereotype.of("assetType", t)));
-    assetAttributes(shell, info);
-    for (JsonNode ref : aas.path("submodels")) {
-      String smId = lastKeyValue(ref).orElse(null);
-      JsonNode sm = smId == null ? null : ctx.submodelsById().get(smId);
-      Optional<CdClass> target = smId == null ? Optional.empty() : ctx.classAt(smId);
-      if (sm == null || target.isEmpty()) {
-        cd.warn("Shell " + name + ": referenced submodel " + smId + " is not part of the input");
-        shell.addComment("submodel " + smId + " (not part of the input)");
-        continue;
-      }
-      String role = shell.reserveMember(
-          memberName(text(sm, "idShort").orElse(target.get().name)), "assoc:" + target.get().key);
-      cd.addAssociation(
-          Association.directed(shell, target.get(), role, cardinality(sm, Card.ONE)));
-    }
   }
 
   // ---------------------------------------------------------------------------------------------
@@ -395,7 +342,7 @@ final class ElementTranslator {
       ctx.attribute(c, occ, null, "globalAssetId", "String", Card.ONE);
     }
     if (!e.path("specificAssetIds").isEmpty()) {
-      ctx.attribute(c, occ, null, "specificAssetIds", SPECIFIC_ASSET_IDS, Card.ONE);
+      ctx.attribute(c, occ, null, "specificAssetIds", ShellTranslator.SPECIFIC_ASSET_IDS, Card.ONE);
     }
     members(c, occ, e.path("statements"), path);
   }
@@ -544,83 +491,5 @@ final class ElementTranslator {
     }
     return "List<" + CdModel.boxed(listItemType(items.get(0), childPath(path, 0), idShort,
         ownerName)) + ">";
-  }
-
-  // ---------------------------------------------------------------------------------------------
-  // References and relationships (resolved after all classes exist)
-  // ---------------------------------------------------------------------------------------------
-
-  /** ReferenceElement: association if the target resolves to a class, else a String. */
-  private void reference(CdClass owner, int occ, JsonNode e, Card card) {
-    Optional<CdClass> target = resolve(e.path("value"));
-    if (target.isPresent()) {
-      String role = owner.reserveMember(memberName(idShort(e)), "ref:" + target.get().key);
-      Association a = cd.addAssociation(Association.directed(owner, target.get(), role, card));
-      a.seenIn(occ);
-      ctx.semanticStereotype(a, semanticId(e));
-    } else {
-      ctx.attribute(owner, occ, e, idShort(e), "String", card)
-          .addStereotype(Stereotype.of("reference"));
-    }
-  }
-
-  /** RelationshipElement: named association if both ends resolve to classes, else a comment. */
-  private void relationship(CdClass owner, JsonNode e) {
-    String idShort = idShort(e);
-    Optional<CdClass> first = resolve(e.path("first"));
-    Optional<CdClass> second = resolve(e.path("second"));
-    boolean derived = PlaceholderEnds.derivable(owner, e.path("first"), first,
-        e.path("second"), second);
-    if (derived) {
-      first = Optional.of(first.orElseGet(() -> PlaceholderEnds.derive(cd, owner, true)));
-      second = Optional.of(second.orElseGet(() -> PlaceholderEnds.derive(cd, owner, false)));
-      cd.warn(owner.name + "." + idShort + ": relationship ends are placeholders, derived as "
-          + first.get().name + " -> " + second.get().name);
-    }
-    if (first.isEmpty() || second.isEmpty()) {
-      // since metamodel V3.1, first and second are optional
-      String missing = String.join(" and ", Stream.of("first", "second")
-          .filter(end -> !e.hasNonNull(end)).toList());
-      owner.addComment("relationship " + idShort + ": " + describe(e.path("first")) + " -> "
-          + describe(e.path("second")) + (missing.isEmpty()
-              ? " (end(s) not resolvable to classes)" : " (" + missing + " not stated)"));
-      cd.warn(owner.name + "." + idShort + (missing.isEmpty()
-          ? ": relationship ends not resolvable to classes, kept as comment"
-          : ": relationship without " + missing + " (optional since metamodel V3.1),"
-              + " kept as comment"));
-      return;
-    }
-    String role = first.get().reserveMember(memberName(idShort), "rel:" + second.get().key);
-    String name = cd.associationName(memberName(idShort), first.get(), role, second.get());
-    Association a = cd.addAssociation(
-        Association.named(name, first.get(), second.get(), role, Card.MANY));
-    ctx.semanticStereotype(a, semanticId(e));
-    if (derived) {
-      a.addStereotype(Stereotype.of(PlaceholderEnds.STEREOTYPE));
-    }
-    if ("AnnotatedRelationshipElement".equals(modelType(e))
-        && !e.path("annotations").isEmpty()) {
-      cd.warn(owner.name + "." + idShort + ": annotations of relationship not translated");
-    }
-  }
-
-  /** Resolves a ModelReference to the class of the referenced shell, submodel or element. */
-  private Optional<CdClass> resolve(JsonNode reference) {
-    if (!"ModelReference".equals(text(reference, "type").orElse(""))) {
-      return Optional.empty();
-    }
-    String path = null;
-    for (JsonNode key : reference.path("keys")) {
-      String type = text(key, "type").orElse("");
-      String value = text(key, "value").orElse("");
-      if ("AssetAdministrationShell".equals(type)) {
-        return cd.classByKey(TypeKey.shell(value));
-      }
-      if (path == null && !"Submodel".equals(type)) {
-        return Optional.empty();
-      }
-      path = path == null ? value : childPath(path, value);
-    }
-    return path == null ? Optional.empty() : ctx.classAt(path);
   }
 }

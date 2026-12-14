@@ -37,8 +37,9 @@ import java.util.Optional;
  * the template's class as before.
  *
  * <p>The translation runs in phases: (1) submodels and their elements
- * ({@link ElementTranslator}), (2) shells, (3) operations ({@link OperationTranslator}), which may
- * reuse the classes of phase 1, (4) references and relationships, which need all classes, and
+ * ({@link ElementTranslator}), (2) shells ({@link ShellTranslator}), (3) operations
+ * ({@link OperationTranslator}), which may reuse the classes of phase 1, (4) references and
+ * relationships ({@link RelationshipTranslator}), which need all classes, and
  * (5) relaxing members that occur only in some occurrences of a merged class. The state of a run
  * lives in a {@link TranslationContext}, so a translator can be used for several diagrams. See
  * README.md for the complete mapping.
@@ -159,8 +160,9 @@ public final class AasToCdTranslator {
 
     translateSubmodels(ctx, elements, environments);
     if (options.includeShells()) {
+      ShellTranslator shells = new ShellTranslator(ctx);
       environments.forEach(
-          env -> env.json().path("assetAdministrationShells").forEach(elements::shell));
+          env -> env.json().path("assetAdministrationShells").forEach(shells::shell));
     }
     // operation variables describe a signature, not instance values: no optional empty elements
     elements.endSubmodels();

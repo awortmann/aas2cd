@@ -16,6 +16,10 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
   Andere leere Zeichenketten bleiben Fehler, jetzt mit der Meldung
   `empty <Eigenschaft>; the metamodel requires at least one character` statt
   `must be at least 1 characters long`.
+- `ElementTranslator` aufgeteilt: Shells und Asset-Informationen übersetzt jetzt der
+  `ShellTranslator`, ReferenceElements und Relationen der `RelationshipTranslator`. Die
+  Gesamtkomplexität des `ElementTranslator` sinkt von 102 auf 73 (PMD-Schranke 120). Die
+  Ausgaben aller Testeingaben sind unverändert.
 
 ## [0.5.0] - 2026-12-13
 

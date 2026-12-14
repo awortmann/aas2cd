@@ -558,7 +558,9 @@ Packages: `de.wortmann.aas2cd` (Übersetzung) und `de.wortmann.aas2cd.model` (Zw
 | `XmlDefaults` | ergänzt in XML vor dem Einlesen `orderRelevant = true` bei Listen ohne Angabe (Standardwert des Metamodells, den AAS4J 3 sonst als `false` liest) |
 | `AasToCdTranslator` | öffentliche Schnittstelle; steuert die Phasen: Submodelle, Shells, Operationen, Referenzen/Relationen, Optionalität zusammengeführter Member |
 | `TranslationContext` | Zustand eines Laufs (pro Aufruf neu) und gemeinsame Bausteine: Typidentität, Namen, Attribute, Kompositionen, Annotationen |
-| `ElementTranslator` | Shells, Submodelle und Submodell-Elemente; eine Verteilertabelle ordnet jedem `modelType` einen Handler zu |
+| `ElementTranslator` | Submodelle und Submodell-Elemente; eine Verteilertabelle ordnet jedem `modelType` einen Handler zu |
+| `ShellTranslator` | Shells → Klassen `<<aas>>` mit Asset-Informationen und Assoziationen zu ihren Submodellen |
+| `RelationshipTranslator` | ReferenceElements und Relationen → Assoziationen, sobald alle Klassen existieren; Platzhalter-Enden über `PlaceholderEnds` |
 | `OperationTranslator` | Operationen → Methoden, Parameter, Ergebnisklassen |
 | `EnumBuilder` | Wertelisten, `FormChoices` und Alternativen aus `SMT/AllowedValue` → Enums |
 | `PlaceholderEnds` | leitet die Enden von Relationen mit Platzhalter-Enden aus dem Entity-Baum ab |
