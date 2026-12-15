@@ -7,6 +7,8 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-15
+
 ### Behoben
 
 - Eine Liste von Collections oder Entities, die Pflicht ist und Elemente hat, wird wie
@@ -14,6 +16,9 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
   „darf fehlen“; dadurch wurde fast jede Liste `[*]`, auch eine mit `SMT/Cardinality = OneToMany`.
   Betroffen sind Listen in Instanzen und Templates, deren Elemente keinen Qualifier tragen (in den
   Testdaten z. B. `axes` der Fräsmaschine und `markings` der Nameplate-4.0-Instanz). Test T49.
+- Dokumentation: README und Handbuch an die Implementierung angeglichen (u. a. Exit-Codes,
+  Schranken der PMD-Prüfung, Abbildung von Listen, Herkunft von Typ, `displayName` und
+  `description`, `valueId`, Namen von Listenelementen, Enden von Platzhalter-Relationen).
 
 ## [0.6.0] - 2026-12-15
 
@@ -288,7 +293,8 @@ Erste veröffentlichte Version.
 - CI mit Tests (Mindestabdeckung), Javadoc-Prüfung, PMD-Schranke und Copy-Paste-Prüfung auf
   JDK 21 und 25; Releases per Git-Tag.
 
-[Unreleased]: https://github.com/awortmann/aas2cd/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/awortmann/aas2cd/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/awortmann/aas2cd/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/awortmann/aas2cd/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/awortmann/aas2cd/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/awortmann/aas2cd/compare/v0.3.0...v0.4.0
