@@ -7,7 +7,19 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- Prüfung der Eingabe: die Constraints des Metamodells an Referenzen, AASd-121 bis AASd-128
+  (Typ des ersten und letzten Schlüssels, Fragment-Schlüssel, Stellung von `FragmentReference`,
+  Index nach einer `SubmodelElementList`), und AASd-133 (`externalSubjectId` ist eine externe
+  Referenz). Geprüft werden alle Referenzen der Eingabe, auch verschachtelte wie
+  `referredSemanticId`. Neue Klasse `ReferenceRules`, Unit-Test U24, T48 um einen Fall von
+  AASd-128 erweitert.
+
 ### Geändert
+
+- Prüfung der Eingabe: Eine Referenz ohne Schlüssel (`"keys": []`) ist ein Fehler der Regel
+  `schema` statt einer Warnung `empty-list`, da sie auf nichts verweist.
 
 - Prüfung der Eingabe: Ein leerer Text einer Sprache (`{"language": "de", "text": ""}` in
   MultiLanguageProperties, Beschreibungen, Anzeigenamen und IEC-61360-Angaben) ist nur noch eine

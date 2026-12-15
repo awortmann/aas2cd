@@ -1021,7 +1021,8 @@ class AasToCdTranslatorTest {
 
   /**
    * T48: problems in the input are found with their position: schema violations, constraints
-   * of the metamodel and values that do not fit their type, as JSON, XML and AASX (without
+   * of the metamodel (including the key chain of a reference) and values that do not fit their
+   * type, as JSON, XML and AASX (without
    * position). Syntax errors become findings with position, too. The command line reports them
    * and translates anyway; {@code --strict} stops with exit code 4, {@code --no-input-check}
    * skips the check.
@@ -1040,6 +1041,9 @@ class AasToCdTranslatorTest {
         "cardinality|Machine data/Mode (qualifiers.value)",
         "range-order|Machine data/Travel (min)|min 500 is greater than max 10",
         "AASd-108|Machine data/Limits[1] (modelType)",
+        "AASd-128|Machine data/Drive (value.keys.value)|key 3 follows a SubmodelElementList and "
+            + "has the value \"Speed\"; it must be the index of the list item (a non-negative "
+            + "integer)",
         "unique-id|Copy (id)|id urn:t48:sm is also used by Machine data");
 
     List<InputFinding> json = check(folder, "fehler.json");
@@ -1063,7 +1067,8 @@ class AasToCdTranslatorTest {
     assertFindings(common, xml);
     assertEquals(9, find(xml, "Machine data/Speed (value)").line());
     assertEquals(16, find(xml, "Machine data/Limits[1] (modelType)").line());
-    assertEquals(21, find(xml, "Copy (id)").line());
+    assertEquals(17, find(xml, "Machine data/Drive (value.keys.value)").line());
+    assertEquals(22, find(xml, "Copy (id)").line());
 
     List<InputFinding> aasx = check(folder, "fehler.aasx");
     assertFindings(common, aasx);

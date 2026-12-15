@@ -36,7 +36,9 @@ import org.xml.sax.SAXParseException;
  *       {@code value-type}) and the order of the bounds of a range (rule {@code range-order}),
  *       </li>
  *   <li>the value of cardinality qualifiers (rule {@code cardinality}, a warning: aas2cd then
- *       assumes multiplicity 1).</li>
+ *       assumes multiplicity 1),</li>
+ *   <li>the key chains of references (AASd-121 to AASd-128) and the external subject ids of
+ *       specific asset ids (AASd-133), see {@code ReferenceRules}.</li>
  * </ul>
  *
  * <p>Positions are lines and columns in JSON and XML files; AASX packages have none.
@@ -98,6 +100,7 @@ public final class InputChecker {
     InputChecker checker = new InputChecker(fileName, environment, positions);
     checker.schema();
     checker.identifiables();
+    ReferenceRules.check(environment, checker::add);
     // stable: findings without position (AASX) keep the order of the checks
     checker.findings.sort(Comparator.comparingInt(InputFinding::line)
         .thenComparingInt(InputFinding::column));
@@ -168,13 +171,27 @@ public final class InputChecker {
         continue;
       }
       switch (v.keyword()) {
-        case "minItems" -> add(Severity.WARNING, "empty-list", v.pointer(), "empty list "
-            + property + "; the metamodel requires at least one item or no " + property);
+        case "minItems" -> emptyList(v.pointer(), property);
         case "enum" -> add(Severity.ERROR, "schema", v.pointer(), "\""
             + environment.at(v.pointer()).asText() + "\" is not a valid " + property);
         case "minLength" -> emptyString(v.pointer(), property);
         default -> add(Severity.ERROR, "schema", v.pointer(), v.message());
       }
+    }
+  }
+
+  /**
+   * An empty list where the schema wants at least one item. This is only a warning, since many
+   * tools write empty lists, except for the keys of a reference: a reference without keys
+   * refers to nothing.
+   */
+  private void emptyList(String pointer, String property) {
+    if ("keys".equals(property)) {
+      add(Severity.ERROR, "schema", pointer,
+          "reference without keys; the metamodel requires at least one key");
+    } else {
+      add(Severity.WARNING, "empty-list", pointer, "empty list " + property
+          + "; the metamodel requires at least one item or no " + property);
     }
   }
 

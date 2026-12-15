@@ -3,7 +3,8 @@
 
 Aufruf aus diesem Ordner:  python3 erzeuge_dateien.py
 
-fehler.json, fehler.xml und fehler.aasx enthalten dieselben absichtlichen Fehler; die JSON-Datei
+fehler.json, fehler.xml und fehler.aasx enthalten dieselben absichtlichen Fehler (darunter eine
+Referenz, deren Schlüssel nach einer Liste kein Index ist, AASd-128); die JSON-Datei
 zusätzlich zwei, die AAS4J beim Lesen von XML nicht durchlassen würde (unbekannter valueType,
 unbekannter modelType), eine leere Liste und einen leeren Text. syntax.json und syntax.xml sind nicht lesbar.
 """
@@ -38,6 +39,12 @@ ELEMENTS = [
      "typeValueListElement": "Property", "valueTypeListElement": "xs:int",
      "value": [{"modelType": "Property", "valueType": "xs:int", "value": "1"},
                {"modelType": "Range", "valueType": "xs:int", "min": "1", "max": "2"}]},
+    # AASd-128: after a SubmodelElementList the key must be the index of the item
+    {"modelType": "ReferenceElement", "idShort": "Drive",
+     "value": {"type": "ModelReference", "keys": [
+         {"type": "Submodel", "value": "urn:t48:sm"},
+         {"type": "SubmodelElementList", "value": "Limits"},
+         {"type": "Property", "value": "Speed"}]}},
 ]
 
 JSON_ONLY = [
@@ -79,6 +86,10 @@ def xml():
                  "<property><valueType>xs:int</valueType><value>1</value></property>"
                  "<range><valueType>xs:int</valueType><min>1</min><max>2</max></range>"
                  "</value></submodelElementList>")
+    keys = "".join(f"<key><type>{k['type']}</type><value>{k['value']}</value></key>"
+                   for k in e[8]["value"]["keys"])
+    lines.append(f"<referenceElement><idShort>{e[8]['idShort']}</idShort><value>"
+                 f"<type>ModelReference</type><keys>{keys}</keys></value></referenceElement>")
     body = "\n          ".join(lines)
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <environment xmlns="https://admin-shell.io/aas/3/0">

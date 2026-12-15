@@ -52,10 +52,13 @@ der [README](README.md), die Abdeckung der Tests in
   Concept Description); hängende Verweise als Warnung melden. Externe Referenzen
   (`ExternalReference`, z. B. ECLASS-IRDIs) bleiben ungeprüft.
 - [ ] **Weitere Constraints des Metamodells.** Bisher geprüft: AASd-002, -022, -108, -109,
-  eindeutige ids, Wert passend zum `valueType`, Reihenfolge der Range-Grenzen. Es fehlen u. a.
-  eindeutige Qualifier-Typen (AASd-021), eindeutige Extension-Namen (AASd-077), `globalAssetId`
-  bzw. `specificAssetIds` von Entities (AASd-014), Aufbau der Schlüsselketten von Referenzen
-  (AASd-121 ff.) und die Sprachkennungen nach BCP 47.
+  -121 bis -128 und -133, eindeutige ids, Wert passend zum `valueType`, Reihenfolge der
+  Range-Grenzen. Es fehlen u. a. eindeutige Qualifier-Typen (AASd-021), eindeutige
+  Extension-Namen (AASd-077), eindeutige idShorts der Operationsvariablen (AASd-134),
+  idShorts in und außerhalb von Listen (AASd-117, -120), semanticIds in Listen (AASd-107,
+  -114, -118), Werte von Qualifiern (AASd-020), Template-Qualifier (AASd-119, -129),
+  Asset-Informationen (AASd-005, -014, -116, -131) und IEC 61360 (AASc-3a-002, -009, -010).
+  AASd-120 schlägt bei vielen IDTA-Templates an; vorher zählen.
 - [ ] **XML gegen die XSD prüfen.** XML wird über AAS4J in den JSON-Baum gelesen und dann gegen
   das JSON-Schema geprüft; Elemente, die AAS4J nicht kennt, fallen dabei ohne Meldung weg.
 - [ ] **Positionen in AASX-Paketen.** Bisher steht nur der Elementpfad; Zeile und Spalte im

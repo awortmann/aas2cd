@@ -34,6 +34,7 @@ Die Fehler in `fehler.json`:
 | `Mode` | Qualifier `SMT/Cardinality` = `Many` | `cardinality` (Warnung) |
 | `Travel` | Range mit `min` 500 > `max` 10 | `range-order` |
 | `Limits` | Liste von Properties mit einer Range als zweitem Element | `AASd-108` |
+| `Drive` | ReferenceElement mit den Schlüsseln `Submodel` → `SubmodelElementList Limits` → `Property Speed`; nach einer Liste muss der Index des Elements stehen | `AASd-128` |
 | `Torque` | `valueType` = `xs:dbl` | `schema` (nur JSON) |
 | `Typo` | `modelType` = `Proprety` | `schema` (nur JSON) |
 | `Spare` | Collection mit `"value": []` | `empty-list` (Warnung, nur JSON) |
@@ -42,15 +43,17 @@ Die Fehler in `fehler.json`:
 
 ## Erwartung
 
-- `fehler.json`: genau die dreizehn Befunde der Tabelle, sortiert nach Position; zum Beispiel
+- `fehler.json`: genau die vierzehn Befunde der Tabelle, sortiert nach Position; zum Beispiel
   `Machine data/Speed (value)` an `fehler.json:13:11` und
   `error: fehler.json:56:11: Machine data/Travel (min): min 500 is greater than max 10 [range-order]`.
   `empty-list` und `empty-text` sind Warnungen; die Meldung zu `Fax` nennt die Sprache:
   `empty text for language "de"; the metamodel requires at least one character or no entry for
   this language`.
-- `fehler.xml`: dieselben neun Befunde ohne die vier nur in JSON; `Speed (value)` in Zeile 9,
-  `Limits[1] (modelType)` in Zeile 16, `Copy (id)` in Zeile 21.
-- `fehler.aasx`: dieselben neun Befunde ohne Zeile; der JSON-Pointer bleibt, z. B.
+- `fehler.xml`: dieselben zehn Befunde ohne die vier nur in JSON; `Speed (value)` in Zeile 9,
+  `Limits[1] (modelType)` in Zeile 16, `Drive (value.keys.value)` in Zeile 17, `Copy (id)` in
+  Zeile 22. Die Meldung zu `Drive` lautet `key 3 follows a SubmodelElementList and has the value
+  "Speed"; it must be the index of the list item (a non-negative integer)`.
+- `fehler.aasx`: dieselben zehn Befunde ohne Zeile; der JSON-Pointer bleibt, z. B.
   `/submodels/0/submodelElements/0/value`.
 - `syntax.json` und `syntax.xml`: `AasLoader` wirft eine `IOException`; `InputChecker.ofLoadError`
   macht daraus einen Befund der Regel `syntax` an `syntax.json:3:22` bzw. `syntax.xml:5:13`.

@@ -6,12 +6,12 @@ Zweck, Eingabe, Ablauf und erwartetes Ergebnis beschreibt. Es gibt zwei Arten:
 - **Ende-zu-Ende-Tests T1 bis T48** in
   [`AasToCdTranslatorTest`](../java/de/wortmann/aas2cd/AasToCdTranslatorTest.java): übersetzen
   ganze AAS-Modelle und prüfen das Ergebnis.
-- **Unit-Tests U1 bis U23**, je eine Testklasse pro geprüfter Klasse (`<Klasse>Test`): prüfen
+- **Unit-Tests U1 bis U24**, je eine Testklasse pro geprüfter Klasse (`<Klasse>Test`): prüfen
   einzelne Hilfsklassen mit kleinen, im Test stehenden JSON-Bausteinen, auch Grenzfälle, die in
   keinem IDTA-Template vorkommen. Ihre Ordner enthalten nur die README.
 
-Ausführen mit `mvn test` (396 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T48 und
-U1 bis U23.
+Ausführen mit `mvn test` (406 Testläufe). Die Testberichte zeigen die Kennungen T1 bis T48 und
+U1 bis U24.
 
 ## Prüfprinzip
 
@@ -81,7 +81,7 @@ identische Dateien nur einmal.
 | T45 | [t45-aasx-kompression](t45-aasx-kompression/README.md) | AASX mit stark komprimiertem Teil (1:117) wird gelesen, eine Zip-Bombe (1:1030) weiter abgelehnt | AASX |
 | T46 | [t46-metamodell-v2](t46-metamodell-v2/README.md) | Eingaben für Metamodell V1.0 und V2.0 werden mit klarer Meldung und Exit-Code 3 abgewiesen | JSON, XML, AASX |
 | T47 | [t47-korrekturen-zusammenfuehren](t47-korrekturen-zusammenfuehren/README.md) | Link bei nummerierter Relationsrolle, ein `entityType` bei zusammengeführten Entities, „members unknown“ unabhängig von der Reihenfolge, Range-Listen im Objektdiagramm | JSON |
-| T48 | [t48-eingabepruefung](t48-eingabepruefung/README.md) | Prüfung der AAS-Eingabe: Schema, Constraints, Werte, Syntaxfehler mit Zeile und Spalte; `--strict` und `--no-input-check` | JSON, XML, AASX |
+| T48 | [t48-eingabepruefung](t48-eingabepruefung/README.md) | Prüfung der AAS-Eingabe: Schema, Constraints (auch einer Referenz), Werte, Syntaxfehler mit Zeile und Spalte; `--strict` und `--no-input-check` | JSON, XML, AASX |
 
 ## Unit-Tests
 
@@ -110,6 +110,7 @@ identische Dateien nur einmal.
 | U21 | [u21-xsd-values](u21-xsd-values/README.md) | `XsdValues` | Werte gegen ihren XSD-Datentyp, Wertebereiche, Datum, Vergleich von Zahlen |
 | U22 | [u22-input-positions](u22-input-positions/README.md) | `InputPositions` | Zeile und Spalte je JSON-Pointer in JSON und XML |
 | U23 | [u23-input-checker](u23-input-checker/README.md) | `InputChecker`, `InputSchema`, `InputFinding` | jede Regel der Eingabeprüfung, Typauswahl des Schemas, Elementpfade, Ladefehler |
+| U24 | [u24-reference-rules](u24-reference-rules/README.md) | `ReferenceRules` | Schlüsselketten von Referenzen (AASd-121 bis AASd-128), `externalSubjectId` (AASd-133), Fundorte von Referenzen |
 
 ## Nicht abgedeckt
 

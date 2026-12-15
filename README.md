@@ -162,7 +162,7 @@ eckigen Klammern die Regel:
 |---|---|---|
 | `syntax` | Fehler | JSON oder XML ist nicht lesbar (Exit-Code 3) |
 | `schema` | Fehler | JSON-Schema des Metamodells (IDTA-01001-3-1): Pflichteigenschaften, Aufzählungen wie `valueType` und `modelType`, Typen |
-| `empty-list` | Warnung | leere Liste, z. B. `"value": []`; das Schema verbietet sie, viele Werkzeuge schreiben sie aber |
+| `empty-list` | Warnung | leere Liste, z. B. `"value": []`; das Schema verbietet sie, viele Werkzeuge schreiben sie aber. Ausnahme: eine Referenz ohne Schlüssel (`"keys": []`) verweist auf nichts und ist ein Fehler der Regel `schema` |
 | `empty-text` | Warnung | leerer Text einer Sprache, z. B. `{"language": "de", "text": ""}` in einer MultiLanguageProperty, `description` oder `displayName`; das Schema verbietet ihn, viele Werkzeuge schreiben ihn aber. Andere leere Zeichenketten (z. B. der Wert eines Keys) sind Fehler der Regel `schema` mit der Meldung `empty <Eigenschaft>; the metamodel requires at least one character` |
 | `AASd-002` | Fehler | idShort beginnt mit einem Buchstaben, enthält nur Buchstaben, Ziffern, `_` und `-` und endet nicht auf `-` |
 | `AASd-022` | Fehler | idShort ist unter Geschwistern eindeutig |
@@ -171,6 +171,15 @@ eckigen Klammern die Regel:
 | `AASd-109` | Fehler | Listen von Properties und Ranges geben `valueTypeListElement` an, ihre Elemente haben diesen `valueType` |
 | `value-type` | Fehler | Wert einer Property oder Grenze einer Range passt zum `valueType`: Booleans, Ganzzahlen samt Wertebereich (`xs:byte` bis `xs:unsignedLong`), Dezimal- und Gleitkommazahlen, Datum und Zeitpunkt (auch ob es den Tag gibt) |
 | `range-order` | Fehler | `min` einer Range ist nicht größer als `max` |
+| `AASd-121` | Fehler | der erste Schlüssel einer Referenz ist global identifizierbar (`GlobalReference`, Shell, Submodel, Concept Description, `Identifiable`) |
+| `AASd-122` | Fehler | eine externe Referenz beginnt mit `GlobalReference` |
+| `AASd-123` | Fehler | eine Modellreferenz beginnt mit Shell, Submodel, Concept Description oder `Identifiable` |
+| `AASd-124` | Fehler | eine externe Referenz endet mit `GlobalReference` oder `FragmentReference` |
+| `AASd-125` | Fehler | in einer Modellreferenz stehen nach dem ersten Schlüssel nur Submodell-Elemente oder `FragmentReference` |
+| `AASd-126` | Fehler | `FragmentReference` ist nur als letzter Schlüssel einer Modellreferenz erlaubt |
+| `AASd-127` | Fehler | `FragmentReference` folgt auf `File` oder `Blob` |
+| `AASd-128` | Fehler | nach `SubmodelElementList` steht der Index des Elements (nicht-negative ganze Zahl) |
+| `AASd-133` | Fehler | die `externalSubjectId` einer Specific Asset Id ist eine `ExternalReference` |
 | `cardinality` | Warnung | Kardinalitäts-Qualifier mit einem anderen Wert als `One`, `ZeroToOne`, `ZeroToMany`, `OneToMany`; aas2cd nimmt dann `One` an |
 
 Zeile und Spalte gibt es für JSON und XML, auch für Syntaxfehler. XML liest AAS4J in den JSON-Baum
@@ -183,6 +192,15 @@ Das Schema stammt aus AAS4J (`aas.json`). Es wählt den Typ eines Submodel-Eleme
 beim Laden so um, dass jedes Element nur gegen den Typ geprüft wird, den sein `modelType` nennt.
 Das Muster für idShorts verlangt im Schema zwei Zeichen; aas2cd prüft stattdessen AASd-002 selbst,
 damit ein idShort aus einem Buchstaben gültig bleibt.
+
+Referenzen findet aas2cd überall im Baum: semanticIds, Werte von ReferenceElements, Enden von
+Relationen, die Submodelle einer Shell, `derivedFrom`, `isCaseOf`, `referredSemanticId` und
+weitere. Die Regeln AASd-121 bis -128 folgen den formalen Invarianten von
+[aas-core-meta](https://github.com/aas-core-works/aas-core-meta) zu V3.1. Für den ersten
+Schlüssel meldet aas2cd höchstens einen der Befunde AASd-121, -122 und -123, da AASd-121 die
+beiden anderen einschließt. Schlüssel mit unbekanntem Typ meldet schon das Schema; die
+Referenzregeln übergehen sie. Ob das Ziel einer Modellreferenz in der Eingabe vorkommt, prüft
+aas2cd nicht: es darf auf einem anderen Server liegen.
 
 Andere Programme rufen die Prüfung über `InputChecker.check(fileName, content, environment)` nach
 `AasLoader.load` auf; das Ergebnis ist eine Liste von `InputFinding` mit Schwere, Regel, Datei,
@@ -653,8 +671,8 @@ Ohne `-Drevision` baut Maven die Version aus der `pom.xml` (`<revision>`), z. B.
 
 ## Tests
 
-`mvn test` führt 48 Ende-zu-Ende-Testfälle (T1 bis T48) und 23 Unit-Tests (U1 bis U23) aus,
-zusammen 396 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
+`mvn test` führt 48 Ende-zu-Ende-Testfälle (T1 bis T48) und 24 Unit-Tests (U1 bis U24) aus,
+zusammen 406 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
 IDTA-Submodel-Templates als JSON, XML und AASX (Digital Nameplate 3.0.3 und 4.0, Contact
 Information 1.0.4, Hierarchical Structures/BoM 1.1.2, Time Series Data 1.1.3 mit Operationen)
 und mit selbst erstellten Modellen für die übrigen Regeln. Alle Ergebnisse werden mit MontiCore

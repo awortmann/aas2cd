@@ -14,6 +14,7 @@
           <property><idShort>Mode</idShort><qualifiers><qualifier><type>SMT/Cardinality</type><valueType>xs:string</valueType><value>Many</value></qualifier></qualifiers><valueType>xs:string</valueType><value>Auto</value></property>
           <range><idShort>Travel</idShort><valueType>xs:double</valueType><min>500</min><max>10</max></range>
           <submodelElementList><idShort>Limits</idShort><typeValueListElement>Property</typeValueListElement><valueTypeListElement>xs:int</valueTypeListElement><value><property><valueType>xs:int</valueType><value>1</value></property><range><valueType>xs:int</valueType><min>1</min><max>2</max></range></value></submodelElementList>
+          <referenceElement><idShort>Drive</idShort><value><type>ModelReference</type><keys><key><type>Submodel</type><value>urn:t48:sm</value></key><key><type>SubmodelElementList</type><value>Limits</value></key><key><type>Property</type><value>Speed</value></key></keys></value></referenceElement>
       </submodelElements>
     </submodel>
     <submodel>

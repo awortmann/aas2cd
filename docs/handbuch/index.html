@@ -291,8 +291,9 @@ aus den idShorts und der verletzten Regel:</p>
 <pre class="code"><code>error: machine.json:13:11: Machine/Speed (value): value "abc" is not a valid xs:int [value-type]
 warning: machine.json:91:11: Machine/Spare (value): empty list value; the metamodel requires at least one item or no value [empty-list]</code></pre>
 <p>Geprüft werden das JSON-Schema des Metamodells, die Form und Eindeutigkeit von idShorts und ids, die
-Typen der Listenelemente (AASd-108, AASd-109), Werte und Grenzen gegen ihren <code>valueType</code>
-und die Werte von Kardinalitäts-Qualifiern. Zeile und Spalte gibt es für JSON und XML, bei AASX nur den
+Typen der Listenelemente (AASd-108, AASd-109), Werte und Grenzen gegen ihren <code>valueType</code>,
+die Werte von Kardinalitäts-Qualifiern und die Schlüsselketten aller Referenzen (AASd-121 bis
+AASd-128, AASd-133). Zeile und Spalte gibt es für JSON und XML, bei AASX nur den
 Elementpfad. Die vollständige Liste der Regeln steht in der README im Abschnitt „Prüfung der
 Eingabe“.</p>
 

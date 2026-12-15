@@ -76,6 +76,27 @@
           ]
         },
         {
+          "modelType": "ReferenceElement",
+          "idShort": "Drive",
+          "value": {
+            "type": "ModelReference",
+            "keys": [
+              {
+                "type": "Submodel",
+                "value": "urn:t48:sm"
+              },
+              {
+                "type": "SubmodelElementList",
+                "value": "Limits"
+              },
+              {
+                "type": "Property",
+                "value": "Speed"
+              }
+            ]
+          }
+        },
+        {
           "modelType": "Property",
           "idShort": "Torque",
           "valueType": "xs:dbl",
