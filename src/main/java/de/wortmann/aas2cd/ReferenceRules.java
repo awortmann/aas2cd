@@ -46,6 +46,14 @@ final class ReferenceRules {
   /** Receives a finding; implemented by the {@link InputChecker}. */
   @FunctionalInterface
   interface Sink {
+    /**
+     * Receives one finding.
+     *
+     * @param severity error or warning
+     * @param rule the constraint, e.g. {@code AASd-128}
+     * @param pointer JSON pointer to the offending property
+     * @param message what is wrong and what the constraint requires
+     */
     void add(Severity severity, String rule, String pointer, String message);
   }
 

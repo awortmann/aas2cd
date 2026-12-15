@@ -7,6 +7,8 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-15
+
 ### Hinzugefügt
 
 - Prüfung der Eingabe: die Constraints des Metamodells an Referenzen, AASd-121 bis AASd-128
@@ -20,7 +22,6 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
 
 - Prüfung der Eingabe: Eine Referenz ohne Schlüssel (`"keys": []`) ist ein Fehler der Regel
   `schema` statt einer Warnung `empty-list`, da sie auf nichts verweist.
-
 - Prüfung der Eingabe: Ein leerer Text einer Sprache (`{"language": "de", "text": ""}` in
   MultiLanguageProperties, Beschreibungen, Anzeigenamen und IEC-61360-Angaben) ist nur noch eine
   Warnung der neuen Regel `empty-text`, mit der Sprache in der Meldung. Das Schema verbietet ihn,
@@ -279,7 +280,8 @@ Erste veröffentlichte Version.
 - CI mit Tests (Mindestabdeckung), Javadoc-Prüfung, PMD-Schranke und Copy-Paste-Prüfung auf
   JDK 21 und 25; Releases per Git-Tag.
 
-[Unreleased]: https://github.com/awortmann/aas2cd/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/awortmann/aas2cd/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/awortmann/aas2cd/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/awortmann/aas2cd/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/awortmann/aas2cd/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/awortmann/aas2cd/compare/v0.2.0...v0.3.0
