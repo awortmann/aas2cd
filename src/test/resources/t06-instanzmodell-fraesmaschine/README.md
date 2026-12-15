@@ -35,7 +35,7 @@ Diagrammname: `Test`.
 | Member in allen Listenelementen → Pflicht | `double position;` |
 | Member nur in einem Listenelement → optional | `Optional<Boolean> homed;` |
 | Range → Min/Max-Attribute | `Optional<Double> travelMin;` |
-| geordnete SML von SMCs → `{ordered}` | `composition Axes -> (axes) Axis [*] {ordered};` |
+| geordnete SML von SMCs → `{ordered}` | `composition Axes -> (axes) Axis [1..*] {ordered};` |
 | leere SML von Properties → `List` | `List<Integer> alarmCodes;` |
 | SelfManagedEntity → `<<entity>>`-Klasse | `<<entity, entityType="SelfManagedEntity">> class Controller {` |
 | Blob → `<<blob>> String`, mit contentType; ohne Wert und ohne Kardinalitäts-Qualifier optional | `<<blob, contentType="application/xml">> Optional<String> configuration;` |

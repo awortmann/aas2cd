@@ -7,6 +7,14 @@ Text ihres GitHub-Releases (siehe [README](README.md#releases)).
 
 ## [Unreleased]
 
+### Behoben
+
+- Eine Liste von Collections oder Entities, die Pflicht ist und Elemente hat, wird wie
+  dokumentiert `[1..*]`. Bisher zählte ein Listenelement ohne eigenen Kardinalitäts-Qualifier als
+  „darf fehlen“; dadurch wurde fast jede Liste `[*]`, auch eine mit `SMT/Cardinality = OneToMany`.
+  Betroffen sind Listen in Instanzen und Templates, deren Elemente keinen Qualifier tragen (in den
+  Testdaten z. B. `axes` der Fräsmaschine und `markings` der Nameplate-4.0-Instanz). Test T49.
+
 ## [0.6.0] - 2026-12-15
 
 ### Hinzugefügt

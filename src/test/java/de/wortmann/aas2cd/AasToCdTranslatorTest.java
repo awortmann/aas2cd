@@ -214,7 +214,7 @@ class AasToCdTranslatorTest {
     assertContains(cd, "    double position;");
     assertContains(cd, "    Optional<Boolean> homed;");
     assertContains(cd, "    Optional<Double> travelMin;");
-    assertContains(cd, "composition Axes -> (axes) Axis [*] {ordered};");
+    assertContains(cd, "composition Axes -> (axes) Axis [1..*] {ordered};");
     assertContains(cd, "List<Integer> alarmCodes;");
     assertContains(cd, "<<entity, entityType=\"SelfManagedEntity\">> class Controller {");
     // a blob without value in an instance without template: optional (no cardinality qualifier)
@@ -595,7 +595,7 @@ class AasToCdTranslatorTest {
     assertContains(puml, "class Operation <<submodel>> {");
     assertContains(puml, "  startProgram(program : String) : boolean");
     assertContains(puml, "enum Priority {\n  LOW\n");
-    assertContains(puml, "Axes *-- \"*\" Axis : axes {ordered}");
+    assertContains(puml, "Axes *-- \"1..*\" Axis : axes {ordered}");
     assertContains(puml, "Operation \"*\" --> \"1\" Axis : activeAxis");
     assertContains(puml, "Axes \"*\" --> \"*\" Controller : controlledBy / controlledBy");
     // stereotypes with values are omitted
@@ -852,7 +852,7 @@ class AasToCdTranslatorTest {
     assertContains(cd, "class Axis {\n  String name;\n  double position;\n"
         + "  Optional<Double> travelMin;\n");
     assertContains(cd, "  boolean startProgram(String program);\n");
-    assertContains(cd, "Axes *-- \"axes {ordered}\\n*\" Axis\n");
+    assertContains(cd, "Axes *-- \"axes {ordered}\\n1..*\" Axis\n");
     assertContains(cd, "Operation \"*\" --> \"activeAxis\\n1\" Axis\n");
     assertFalse(cd.contains("<<submodel>>"), cd);
     String od = Files.readString(out.resolve("m-od.puml"));
@@ -906,8 +906,8 @@ class AasToCdTranslatorTest {
     assertContains(cd, "  <<entity>> class Base {\n    String globalAssetId;\n    double height;\n  }");
     assertContains(cd, "    <<file>> String manual;\n");
     // orderRelevant missing: ordered (the default); false: unordered
-    assertContains(cd, "composition RobotData -> (axes) Axis [*] {ordered};");
-    assertContains(cd, "composition RobotData -> (tools) Tool [*];");
+    assertContains(cd, "composition RobotData -> (axes) Axis [1..*] {ordered};");
+    assertContains(cd, "composition RobotData -> (tools) Tool [1..*];");
     assertContains(cd, "// RobotData: relationship Mounted: (empty) -> (empty) "
         + "(first and second not stated)");
     assertTrue(json.classDiagram().warnings.contains("RobotData.Mounted: relationship without "
@@ -1107,6 +1107,22 @@ class AasToCdTranslatorTest {
         "The input violates the AAS metamodel (see above); nothing written.");
     assertContains(strict.toString(StandardCharsets.UTF_8),
         "error: syntax.json:3:22: cannot read JSON: Unexpected character");
+  }
+
+  /**
+   * T49: a list of collections is {@code [1..*]} if it is mandatory and has items, also when
+   * its items carry no cardinality qualifier of their own; a list that may be empty, an item
+   * whose qualifier allows zero, and a list without items give {@code [*]}.
+   */
+  @DisplayName("T49: Multiplizität von Listen")
+  @Test
+  void listMultiplicity() throws IOException {
+    String cd = translate("t49-listen-multiplizitaet", "listen.json");
+    assertContains(cd, "composition Storage -> (boxes) Box [1..*] {ordered};");
+    assertContains(cd, "composition Storage -> (pallets) Pallet [1..*] {ordered};");
+    assertContains(cd, "composition Storage -> (crates) Crate [*] {ordered};");
+    assertContains(cd, "composition Storage -> (bins) Bin [*] {ordered};");
+    assertContains(cd, "composition Storage -> (trays) Tray [*] {ordered};");
   }
 
   /** Checks an input file of a test folder. */

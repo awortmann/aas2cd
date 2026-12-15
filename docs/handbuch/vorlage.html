@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>aas2cd – Handbuch</title>
-<!-- Erzeugt von docs/handbuch/build.py aus docs/handbuch/vorlage.html. Nicht von Hand ändern. -->
+<!-- index.html erzeugt docs/handbuch/build.py aus vorlage.html; Änderungen nur in vorlage.html. -->
 <style>
 :root {
   --text: #1f2328; --muted: #57606a; --line: #d0d7de; --bg: #ffffff; --soft: #f6f8fa;
@@ -261,8 +261,9 @@ semanticIds, werden Stereotype.</p>
 IDTA-Zählplatzhalter wie <code>{00}</code> und <code>__00__</code> werden entfernt, führende Unterstriche ebenfalls. Schlüsselwörter
 von CD4Code und Java sowie eingebaute Typnamen bekommen ein angehängtes <code>_</code> (<code>class_</code>,
 <code>Date_</code>). Beginnt ein idShort mit einer Ziffer, wird <code>N</code> bzw. <code>n</code> vorangestellt
-(<code>221-412</code> → Klasse <code>N221_412</code>, Rolle <code>n221_412</code>). Namen von Listenelementen
-werden aus dem Listennamen in die Einzahl gesetzt (<code>Markings</code> → <code>Marking</code>).</p>
+(<code>221-412</code> → Klasse <code>N221_412</code>, Rolle <code>n221_412</code>). Die Klasse der Listenelemente
+heißt nach der Concept Description oder der semanticId der Elemente, sonst nach dem Listennamen in der
+Einzahl (<code>Markings</code> → <code>Marking</code>, siehe 3.7).</p>
 
 <h3 id="k1-aufruf">1.4 Aufruf</h3>
 <p>aas2cd ist ein ausführbares Jar (Java 21 oder neuer). Ein typischer Aufruf übersetzt ein oder mehrere
@@ -335,7 +336,8 @@ zwei Shells, von denen eine auf ein fehlendes Submodel verweist. Ergebnis: {{sta
 </div>
 <p>Jedes Submodel, jede Achse und die Steuerung werden ein Objekt. Kompositionen verbinden Teile mit ihrem
 Ganzen, Links bilden Verweise, Relationen und die Shell ab. aas2cd prüft das Objektdiagramm gegen das
-Klassendiagramm und meldet, was fehlt:</p>
+Klassendiagramm und meldet Abweichungen; hier gibt es keine, nur einen Hinweis der Übersetzung zu einer
+Shell, deren Submodel nicht in der Eingabe liegt:</p>
 {{notes:fraesmaschine}}
 
 <h3 id="k2-gross">2.2 Umfangreiches Beispiel: Digital Nameplate 4.0</h3>
@@ -347,9 +349,10 @@ werden das Template (Typ) und das offizielle IDTA-Beispiel (Instanz) gemeinsam. 
 {{elements:nameplate:1:ManufacturerName,DateOfManufacture}}
 
 <h4>Klassendiagramm</h4>
-<p>Das Template liefert zu jeder Eigenschaft eine Concept Description nach IEC 61360. Daraus werden der
-Dokumentationskommentar (description und Definition), die Stereotype <code>displayName</code>,
-<code>dataType</code> und <code>preferredName</code> sowie der Attributtyp. Die Qualifier
+<p>Das Template liefert zu jeder Eigenschaft eine Concept Description nach IEC 61360. Aus ihr stammen die
+Definition im Dokumentationskommentar und die Stereotype <code>dataType</code>, <code>preferredName</code>
+und <code>shortName</code>. Die <code>description</code> im Kommentar und der Stereotyp
+<code>displayName</code> kommen vom Element selbst, der Attributtyp aus seinem <code>valueType</code>. Die Qualifier
 <code>SMT/Cardinality</code> bestimmen, was optional ist (<code>Optional&lt;…&gt;</code>) und dass es
 beliebig viele Prüfzeichen gibt (<code>[*]</code>).</p>
 {{cdsvg:nameplate}}
@@ -377,9 +380,9 @@ Template nicht kennt. Die ersten Hinweise stammen aus der Prüfung gegen das Tem
 <p>Jeder Abschnitt zeigt links einen Ausschnitt der Metaklasse aus dem AAS-Metamodell V3.1 mit den
 Eigenschaften, die für die Übersetzung zählen. Rechts steht das Schema des Ergebnisses im Klassen- und
 im Objektdiagramm. Gleiche Farbe bedeutet: Diese Eigenschaft landet an dieser Stelle.
-<code>⟨…⟩</code> steht für einen Wert aus dem Modell, grau gesetzte Eigenschaften werden im Abschnitt
-selbst nicht übersetzt (sie gelten für alle Elemente, siehe 3.15 und 3.16, oder sind in den Grenzen der
-README beschrieben). Darunter folgen die Regeln und ein vollständiges Beispiel: Eingabe, Klassendiagramm
+<code>⟨…⟩</code> steht für einen Wert aus dem Modell, grau gesetzte Eigenschaften werden nicht übersetzt
+(offene Punkte, siehe die Grenzen in der README und die TODO); Eigenschaften, die für alle Elemente
+gelten, beschreiben 3.15 und 3.16. Darunter folgen die Regeln und ein vollständiges Beispiel: Eingabe, Klassendiagramm
 und Objektdiagramm, jeweils als Text und als Grafik.</p>
 <p>Für alle Elemente gilt: <span class="f4">semanticId</span> wird der Stereotyp
 <code>&lt;&lt;semanticId="…"&gt;&gt;</code>, <code>supplementalSemanticIds</code> der Stereotyp
@@ -440,15 +443,16 @@ sich aus dem XSD-Datentyp, die Multiplizität aus dem Qualifier <code>SMT/Cardin
     <li><span class="f3">value : ValueDataType [0..1]</span></li>
     <li><span class="f4">semanticId : Reference [0..1]</span></li>
     <li><span class="f5">qualifiers : Qualifier [*]</span></li>
-    <li class="off">valueId : Reference [0..1]</li>
+    <li><span class="f4">valueId : Reference [0..1]</span></li>
   </ul></div>
   <div class="arrow">→</div>
   <div class="target">
     <h5>Klassendiagramm</h5>
-    <pre>&lt;&lt;<span class="f4">semanticId="⟨id⟩"</span>, <span class="f2">valueType="xs:⟨t⟩"</span>&gt;&gt; <span class="f2">⟨Typ⟩</span> <span class="f1">⟨name⟩</span>;
+    <pre>&lt;&lt;<span class="f4">semanticId="⟨id⟩"</span>, <span class="f2">valueType="xs:⟨t⟩"</span>, <span class="f4">valueId="⟨id⟩"</span>&gt;&gt; <span class="f2">⟨Typ⟩</span> <span class="f1">⟨name⟩</span>;
 <span class="f5">Optional</span>&lt;<span class="f2">⟨Typ⟩</span>&gt; <span class="f1">⟨name⟩</span>;   <span class="f5">List</span>&lt;<span class="f2">⟨Typ⟩</span>&gt; <span class="f1">⟨name⟩</span>;   // je nach Multiplizität</pre>
     <h5>Objektdiagramm</h5>
-    <pre>⟨objekt⟩:⟨Klasse⟩ { <span class="f1">⟨name⟩</span> = <span class="f3">⟨Literal⟩</span>; };</pre>
+    <pre><span class="f4">// valueId of ⟨name⟩: ⟨id⟩</span>   (nur in Instanzen)
+⟨objekt⟩:⟨Klasse⟩ { <span class="f1">⟨name⟩</span> = <span class="f3">⟨Literal⟩</span>; };</pre>
   </div>
 </div>
 <table>
@@ -492,12 +496,12 @@ ein, eine Abbildung von Sprache auf Text, und verwendet ihn als Attributtyp.</p>
     <li><span class="f1">idShort : String</span></li>
     <li><span class="f3">value : LangStringTextType [*]</span></li>
     <li><span class="f5">qualifiers : Qualifier [*]</span></li>
-    <li class="off">valueId : Reference [0..1]</li>
+    <li><span class="f4">valueId : Reference [0..1]</span></li>
   </ul></div>
   <div class="arrow">→</div>
   <div class="target">
     <h5>Klassendiagramm</h5>
-    <pre><span class="f5">⟨Multiplizität⟩</span>&lt;<span class="f2">MultiLanguageText</span>&gt; <span class="f1">⟨name⟩</span>;
+    <pre>&lt;&lt;<span class="f4">valueId="⟨id⟩"</span>&gt;&gt; <span class="f5">⟨Multiplizität⟩</span>&lt;<span class="f2">MultiLanguageText</span>&gt; <span class="f1">⟨name⟩</span>;   // valueId nur in Templates
 &lt;&lt;datatype&gt;&gt; class <span class="f2">MultiLanguageText</span> { Map&lt;String, String&gt; texts; }</pre>
     <h5>Objektdiagramm</h5>
     <pre><span class="f1">⟨name⟩</span> = :MultiLanguageText { texts = [<span class="f3">"⟨sprache⟩" -&gt; "⟨text⟩"</span>, …]; };</pre>
@@ -643,14 +647,15 @@ eine geordnete Komposition zu einer Klasse für die Listenelemente.</p>
     nach dem letzten Segment der semanticId, sonst nach dem Listennamen in der Einzahl (<code>Axes</code> →
     <code>Axis</code>; lässt sich keine Einzahl bilden, mit angehängtem <code>Item</code>).</li>
   <li>Die Komposition ist <code>[1..*]</code>, wenn die Liste Pflicht ist und Elemente hat, sonst
-    <code>[*]</code>. Eine leere Liste ergibt eine Elementklasse ohne Member mit dem Kommentar, dass die
+    <code>[*]</code>; ebenso <code>[*]</code>, wenn der Kardinalitäts-Qualifier eines Listenelements 0 erlaubt
+    (z. B. <code>ZeroToMany</code> am Beispielelement eines Templates). Eine leere Liste ergibt eine Elementklasse ohne Member mit dem Kommentar, dass die
     Member unbekannt sind.</li>
   <li>Eine Liste von Ranges wird zwei Listenattribute <code>List&lt;…&gt; ⟨name⟩Min</code> und
     <code>List&lt;…&gt; ⟨name⟩Max</code>. Im Objektdiagramm enthalten sie die Grenzen der Elemente; fehlt
     einem Element eine Grenze, meldet ein Hinweis, dass die Positionen nicht mehr übereinstimmen.</li>
   <li><code>orderRelevant = false</code> lässt <code>{ordered}</code> weg; ohne Angabe gilt der Standardwert
     <code>true</code>.</li>
-  <li>Seit V3.1 dürfen Listenelemente eine idShort tragen. Sie gibt im Objektdiagramm dem Objekt den Namen
+  <li>Seit V3.1 dürfen Listenelemente ein idShort tragen. Es gibt im Objektdiagramm dem Objekt den Namen
     (<code>axis1</code> statt <code>axis</code>); die Klasse bleibt der gemeinsame Typ der Elemente.</li>
   <li>Listen von Listen werden verschachtelte Listentypen (<code>List&lt;List&lt;Double&gt;&gt;</code>);
     Collections darin werden benannte Objekte im Listenwert.</li>
@@ -761,9 +766,9 @@ zwischen ihnen; der Besitzer der Relation spielt dabei keine Rolle.</p>
 <ul class="rules">
   <li><strong>Platzhalter-Enden:</strong> Templates wie Hierarchical Structures/BoM lassen die Enden offen.
     Als Platzhalter gilt eine Referenz aus einem einzigen Schlüssel, der auf
-    <code>…/SMT/General/IntentionallyEmpty</code> endet. Liegt die Relation in einer Entity, ist das erste
-    offene Ende die Entity, das zweite ihre einzige Kind-Entity-Klasse, sonst die Entity selbst; ein Ende,
-    das auf eine Klasse zeigt, bleibt erhalten. Solche Assoziationen tragen
+    <code>…/SMT/General/IntentionallyEmpty</code> endet. Liegt die Relation in einer Entity, wird ein offenes
+    <code>first</code> die Entity und ein offenes <code>second</code> ihre einzige Kind-Entity-Klasse, sonst
+    die Entity selbst; ein Ende, das auf eine Klasse zeigt, bleibt erhalten. Solche Assoziationen tragen
     <code>&lt;&lt;derivedEnds&gt;&gt;</code>. Außerhalb einer Entity bleibt die Relation ein Kommentar mit
     Hinweis.</li>
   <li>Für Assoziationen mit <code>&lt;&lt;derivedEnds&gt;&gt;</code> entstehen im Objektdiagramm keine Links.</li>
@@ -970,7 +975,7 @@ Multiplizität, Auswahllisten werden Enums, die übrigen Einschränkungen werden
   <div class="meta"><div class="head"><small>«metaclass»</small>Qualifier</div><ul>
     <li><span class="f1">type = SMT/Cardinality, Cardinality, Multiplicity</span></li>
     <li><span class="f2">type = SMT/FormChoices, SMT/AllowedValue</span></li>
-    <li><span class="f3">type = SMT/AllowedRange, RequiredLang, …</span></li>
+    <li><span class="f3">type = SMT/AllowedRange, SMT/RequiredLang, …</span></li>
     <li><span class="f4">value : ValueDataType [0..1]</span></li>
   </ul></div>
   <div class="arrow">→</div>
@@ -1054,7 +1059,8 @@ ihre IEC-61360-Angaben ergänzen das Attribut, dessen semanticId auf sie zeigt.<
 
 <p style="margin-top:4rem;color:var(--muted);font-size:13px">Erzeugt mit aas2cd. Quelle:
 <code>docs/handbuch/vorlage.html</code>, Beispiele in <code>docs/handbuch/beispiele/</code> und
-<code>src/test/resources/</code>. Neu erzeugen: <code>mvn package</code>, dann
+<code>src/test/resources/</code>. Neu erzeugen: <code>mvn package</code>, nach Änderung der
+Beispiele für Kapitel 3 <code>python3 docs/handbuch/make_examples.py</code>, dann
 <code>python3 docs/handbuch/build.py</code>.</p>
 </main>
 <script>

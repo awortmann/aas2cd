@@ -27,7 +27,7 @@ CD4Code-Text.
 | Klasse mit Stereotyp und Attributen | `class Axis <<collection>> {` / `name : String` / `position : double` |
 | Methode | `startProgram(program : String) : boolean` |
 | Enum | `enum Priority {` / `LOW` |
-| Komposition, geordnet | `Axes *-- "*" Axis : axes {ordered}` |
+| Komposition, geordnet | `Axes *-- "1..*" Axis : axes {ordered}` |
 | Assoziation mit Multiplizitäten | `Operation "*" --> "1" Axis : activeAxis` |
 | benannte Assoziation | `Axes "*" --> "*" Controller : controlledBy / controlledBy` |
 | keine Stereotype mit Werten | `semanticId` kommt nicht vor |

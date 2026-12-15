@@ -42,8 +42,8 @@ Klassendiagramm (gültiges CD4Code):
 - `<<entity>> class Gripper { double force; }`: ohne Stereotyp `entityType` und ohne `globalAssetId`
 - `<<entity>> class Base { String globalAssetId; double height; }`
 - `<<file>> String manual;` ohne `contentType`
-- `composition RobotData -> (axes) Axis [*] {ordered};`: ohne Angabe gilt `orderRelevant = true`
-- `composition RobotData -> (tools) Tool [*];`
+- `composition RobotData -> (axes) Axis [1..*] {ordered};`: ohne Angabe gilt `orderRelevant = true`
+- `composition RobotData -> (tools) Tool [1..*];`
 - Kommentar `relationship Mounted: (empty) -> (empty) (first and second not stated)` und Hinweis
   `RobotData.Mounted: relationship without first and second (optional since metamodel V3.1), kept as comment`
 

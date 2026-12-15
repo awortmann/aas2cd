@@ -17,7 +17,7 @@ als PlantUML, SVG und PDF. Die Einzelheiten prüfen U5 und U16.
 
 | Ausgabe | erwartet |
 |---|---|
-| Klassendiagramm, PlantUML | `hide circle` und Stilblock `classDiagram`; `class Axis { String name; double position; Optional<Double> travelMin; …`; `boolean startProgram(String program);`; `Axes *-- "axes {ordered}\n*" Axis`; `Operation "*" --> "activeAxis\n1" Axis`; kein `<<submodel>>` |
+| Klassendiagramm, PlantUML | `hide circle` und Stilblock `classDiagram`; `class Axis { String name; double position; Optional<Double> travelMin; …`; `boolean startProgram(String program);`; `Axes *-- "axes {ordered}\n1..*" Axis`; `Operation "*" --> "activeAxis\n1" Axis`; kein `<<submodel>>` |
 | Objektdiagramm, PlantUML | `hide circle`, `hide empty members` und Stilblock `objectDiagram`; `position = 12.5;` |
 | SVG | `Optional<Double> travelMin;` bzw. `position = 12.5;` als Text |
 | PDF | `String name;` als PDF-Text |

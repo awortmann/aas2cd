@@ -389,11 +389,16 @@ final class ElementTranslator {
     }
   }
 
-  /** List of collections or entities: composition to the shared element class. */
+  /**
+   * List of collections or entities: composition to the shared element class, {@code [1..*]}
+   * if the list is mandatory and has items, else {@code [*]}. An item whose own cardinality
+   * qualifier allows zero (e.g. {@code ZeroToMany} on the example item of a template) makes the
+   * list {@code [*]} as well; an item without qualifier says nothing about the list.
+   */
   private void structuredList(CdClass owner, int occ, JsonNode list, String path, Card card) {
     boolean mayBeEmpty = card.allowsZero() || list.path("value").isEmpty();
     for (JsonNode item : list.path("value")) {
-      mayBeEmpty |= cardinality(item, Card.MANY).allowsZero();
+      mayBeEmpty |= cardinality(item, Card.ONE).allowsZero();
     }
     CdClass child = listElementClass(list, path, idShort(list), owner.name);
     Association a = ctx.compose(owner, occ, child, idShort(list),

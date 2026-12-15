@@ -37,12 +37,12 @@ aas2cd-Version unter <https://awortmann.github.io/aas2cd-web/handbuch/>.
 Java 21 oder neuer:
 
 ```bash
-java -jar aas2cd-0.4.0.jar --version
+java -jar aas2cd-0.6.0.jar --version
 ```
 
 **Selbst bauen:** Voraussetzungen: JDK 21+ (MontiCore 7.9 ist für Java 21 kompiliert) und Maven. MontiCore wird
 aus dem SE-Nexus der RWTH geladen.
-`.mvn/maven.config` legt das lokale Repository nach `./.m2`.
+`.mvn/maven.config` legt das lokale Repository nach `./.m2/repository`.
 
 ```bash
 mvn
@@ -120,14 +120,14 @@ gleicher semanticId werden dabei zu einer Klasse zusammengeführt.
 | `--merge-instances` | Instanz-Submodelle in die Klasse ihres Templates zusammenführen, statt sie gegen das Template zu prüfen (siehe [Templates und Instanzen](#templates-und-instanzen)) |
 | `--no-documentation` | keine Dokumentation: weder Beschreibungen und Definitionen als Kommentar noch displayName- und IEC-61360-Stereotype (früherer Name `--no-concept-descriptions` gilt weiter) |
 | `--od <file>` | Objektdiagramm mit den Instanzwerten nach `<file>` schreiben (Standard: neben `-o`, siehe [Objektdiagramme](#objektdiagramme)) |
-| `--no-od` | nie ein Objektdiagramm schreiben |
+| `--no-od` | nie ein Objektdiagramm schreiben, auch nicht als PlantUML, SVG oder PDF |
 | `--od-plantuml <file>` | Objektdiagramm zusätzlich als PlantUML schreiben |
 | `--od-svg <file>` | Objektdiagramm zusätzlich als SVG rendern |
-| `--od-pdf <file>` | Objektdiagramm zusätzlich als PDF rendern; `--no-od` unterdrückt es |
+| `--od-pdf <file>` | Objektdiagramm zusätzlich als PDF rendern |
 | `--no-validate` | MontiCore-Validierung überspringen |
 | `--no-input-check` | die Eingabedateien nicht gegen das Metamodell prüfen (siehe [Prüfung der Eingabe](#prüfung-der-eingabe)) |
 | `--strict` | bei Fehlern in einer Eingabedatei nichts übersetzen und mit Exit-Code 4 enden |
-| `-V, --version` | Version ausgeben (z. B. `aas2cd 0.4.0`) |
+| `-V, --version` | Version ausgeben (z. B. `aas2cd 0.6.0`) |
 | `-h, --help` | Hilfe ausgeben |
 
 Hinweise zur Übersetzung (verlustbehaftete Stellen) stehen im Kopfkommentar des Diagramms und
@@ -136,9 +136,9 @@ auf stderr.
 | Exit-Code | Bedeutung |
 |---|---|
 | 0 | Erfolg |
-| 1 | erzeugtes Diagramm ist kein gültiges CD4Code |
+| 1 | erzeugtes Klassen- oder Objektdiagramm ist kein gültiges CD4Code bzw. OD4Development |
 | 2 | Aufruffehler (unbekannte Option, fehlender Optionswert, keine Eingabe) |
-| 3 | Eingabedatei nicht lesbar (fehlt, unbekanntes Format, defekt) |
+| 3 | Eingabedatei nicht lesbar (fehlt, unbekanntes Format, defekt, Metamodell V1.0 oder V2.0) |
 | 4 | nur mit `--strict`: eine Eingabedatei verletzt das Metamodell |
 
 ### Prüfung der Eingabe
@@ -151,7 +151,7 @@ schreibt nichts; `--no-input-check` schaltet die Prüfung ab.
 ```
 error: fehler.json:13:11: Machine data/Speed (value): value "abc" is not a valid xs:int [value-type]
 error: fehler.json:56:11: Machine data/Travel (min): min 500 is greater than max 10 [range-order]
-warning: fehler.json:91:11: Machine data/Spare (value): empty list value; the metamodel requires at least one item or no value [empty-list]
+warning: fehler.json:112:11: Machine data/Spare (value): empty list value; the metamodel requires at least one item or no value [empty-list]
 ```
 
 Jede Meldung nennt Schwere, Ort (`Datei:Zeile:Spalte`), den Pfad des Elements aus den idShorts
@@ -212,13 +212,15 @@ aus einem Ladefehler einen Befund mit Position.
 | AAS-Element | CD4Code |
 |---|---|
 | Environment (eine oder mehrere Dateien) | `classdiagram` mit `import java.util.*; import java.lang.*;` |
-| AssetAdministrationShell | `<<aas, assetKind="…", assetType="…">> class`, Assoziation `[*] Shell -> (submodel) Submodel [1]`; aus den Asset-Informationen, soweit angegeben, die Attribute `String globalAssetId`, `Map<String, String> specificAssetIds` (Name → Wert) und `<<file, contentType="…">> String defaultThumbnail` |
+| AssetAdministrationShell | `<<aas, assetKind="…", assetType="…">> class`, Assoziation `[*] Shell -> (idShort) Submodel [1]`; aus den Asset-Informationen, soweit angegeben, die Attribute `String globalAssetId`, `Map<String, String> specificAssetIds` (Name → Wert) und `<<file, contentType="…">> String defaultThumbnail` |
 | Submodel | `<<submodel>> class` |
 | SubmodelElementCollection | `<<collection>> class` + `composition Parent -> (idShort) Child [m]` |
 | Entity | `<<entity, entityType="…">> class` (bei zusammengeführten Entities mit verschiedenem `entityType` der erste, mit Hinweis); `statements` werden Member; SelfManagedEntity erhält `String globalAssetId`; jede Entity, die specificAssetIds angibt, `Map<String, String> specificAssetIds` |
 | Capability | `<<capability>> class` + `composition Parent -> (idShort) Capability [m]`; damit sind Relationen auf Capabilities auflösbar |
-| SubmodelElementList von SMC/Entity | eine Klasse für alle Listenelemente, `composition … [*]` bzw. `[1..*]`, `{ordered}` falls `orderRelevant` |
+| SubmodelElementList von SMC/Entity | eine Klasse für alle Listenelemente, `composition … [1..*]`, wenn die Liste Pflicht ist und Elemente hat, sonst `[*]` (ebenso, wenn der Kardinalitäts-Qualifier eines Listenelements 0 erlaubt); `{ordered}` falls `orderRelevant` |
 | SubmodelElementList von Property/MLP/File/Blob | Attribut `List<T>` |
+| SubmodelElementList von Ranges | zwei Attribute `List<T> <idShort>Min` und `List<T> <idShort>Max` |
+| SubmodelElementList von ReferenceElements oder Relationen | jedes Element wie ein einzelnes Element, mit nummerierten Rollen (`refs`, `refs2`, …) |
 | SubmodelElementList von Listen | Attribut `List<List<T>>` (beliebig tief) |
 | Property | Attribut, Typ nach `valueType` (siehe unten) oder ein Enum (siehe [Wertelisten](#wertelisten--enums)) |
 | MultiLanguageProperty | Attribut vom Datentyp `MultiLanguageText { Map<String, String> texts; }`, der das AAS-Konzept benennt |
@@ -250,7 +252,7 @@ zu `Optional<T>` und `*`/`1..*` zu `List<T>`.
 
 ### Zusammenführen
 
-Klassen und Enums werden über ihre semanticId identifiziert, ohne semanticId über den Pfad. Sind
+Klassen und Enums werden über ihre semanticId identifiziert, ohne semanticId Submodelle über ihre `id` und alle anderen über den Pfad. Sind
 mehrere Vorkommen zu einer Klasse zusammengeführt (Listenelemente, gleiche Submodelle in
 mehreren Dateien, rekursive Entities), ist das Ergebnis die Vereinigung aller Member. Ein Member,
 das nicht in allen Vorkommen auftritt oder in einem Vorkommen keinen Wert hat, wird optional. Ein Enum enthält die Vereinigung aller
@@ -349,7 +351,7 @@ mit derselben semanticId.
 |---|---|
 | `SMT/Cardinality`, `Cardinality`, `Multiplicity` | Multiplizität |
 | `FormChoices` | Enum |
-| `SMT/AllowedValue` aus reinen Alternativen (`^(good|bad)$`) | Enum, zusätzlich der Stereotyp `allowedValue` |
+| `SMT/AllowedValue` aus reinen Alternativen (`^(good\|bad)$`) | Enum, zusätzlich der Stereotyp `allowedValue` |
 | `SMT/AllowedValue`, `SMT/AllowedRange`, `SMT/RequiredLang`, `SMT/DefaultValue`, `SMT/InitialValue`, `SMT/EitherOr`, `SMT/AccessMode` | Stereotyp `allowedValue`, `allowedRange`, `requiredLang`, `defaultValue`, `initialValue`, `eitherOr`, `accessMode`; mehrere gleichen Typs werden mit `, ` verbunden |
 | `SMT/ExampleValue`, `FormInfo`, `FormTitle`, `EditIdShort`, `PresetIdShort`, … | ignoriert: Beispiele und Editorhinweise beschreiben das Ausfüllen eines Templates, nicht den Typ |
 
@@ -388,8 +390,8 @@ Singular des Listen-idShorts (`Markings` → `Marking`).
 
 ## Objektdiagramme
 
-Enthält die Eingabe Instanzwerte, schreibt aas2cd neben das Klassendiagramm ein UML/P-
-Objektdiagramm in der MontiCore-Sprache OD4Development (Artefakt `de.monticore.lang:od`). Als
+Enthält die Eingabe Instanzwerte, schreibt aas2cd neben das Klassendiagramm ein
+UML/P-Objektdiagramm in der MontiCore-Sprache OD4Development (Artefakt `de.monticore.lang:od`). Als
 Instanzwert zählt jeder Wert in einem Submodel mit `kind = Instance` (oder ohne `kind`);
 Beispielwerte in Templates zählen nicht. Mit `-o out/Nameplate.cd` entstehen:
 
@@ -572,6 +574,8 @@ Packages: `de.wortmann.aas2cd` (Übersetzung) und `de.wortmann.aas2cd.model` (Zw
 | `InputChecker` | prüft eine Eingabedatei gegen das Metamodell (Schema, Constraints, Werte) und liefert `InputFinding`s mit Position |
 | `InputSchema` | JSON-Schema des Metamodells aus AAS4J, mit Typauswahl über `modelType` statt `oneOf` |
 | `InputPositions` | Zeile und Spalte je JSON-Pointer, für JSON aus der Datei, für XML parallel zum JSON-Baum |
+| `ReferenceRules` | prüft die Schlüsselketten aller Referenzen der Eingabe (AASd-121 bis AASd-128) und die `externalSubjectId` von Specific Asset Ids (AASd-133) |
+| `InputFinding` | ein Befund der Eingabeprüfung: Schwere, Regel, Datei, JSON-Pointer, Elementpfad, Zeile, Spalte, Meldung |
 | `XsdValues` | prüft Werte gegen ihren XSD-Datentyp (Zahlen samt Wertebereich, Booleans, Datum) |
 | `XmlDefaults` | ergänzt in XML vor dem Einlesen `orderRelevant = true` bei Listen ohne Angabe (Standardwert des Metamodells, den AAS4J 3 sonst als `false` liest) |
 | `AasToCdTranslator` | öffentliche Schnittstelle; steuert die Phasen: Submodelle, Shells, Operationen, Referenzen/Relationen, Optionalität zusammengeführter Member |
@@ -618,7 +622,7 @@ Prüfungen lässt den Lauf scheitern:
 |---|---|---|
 | Build und Tests | `mvn verify` | alle Testfälle; Testabdeckung mit JaCoCo mindestens 94 % der Zeilen und 85 % der Verzweigungen (gemessen: 96 % und 88 %) |
 | Javadoc | `mvn javadoc:javadoc` | Doclint: alle Klassen und Member, auch paketinterne, dokumentiert; jede Warnung ist ein Fehler |
-| PMD-Schranke | `mvn pmd:check` | Regelsatz [`config/pmd/gate.xml`](config/pmd/gate.xml): zyklomatische Komplexität ≤ 15 pro Methode, kognitive ≤ 20, NPath ≤ 200, keine fehleranfälligen Muster und schlechten Praktiken |
+| PMD-Schranke | `mvn pmd:check` | Regelsatz [`config/pmd/gate.xml`](config/pmd/gate.xml): zyklomatische Komplexität unter 15 pro Methode und unter 120 pro Klasse, kognitive unter 20, NPath unter 200, keine fehleranfälligen Muster und schlechten Praktiken |
 | Copy-Paste | `mvn pmd:cpd-check` | keine duplizierten Codeblöcke (ab 100 Token) |
 | Smoke-Test | `java -jar target/aas2cd-cli.jar …` | die CLI übersetzt ein IDTA-AASX-Paket in CD4Code und PlantUML |
 
@@ -648,13 +652,13 @@ Prüfsumme, als GitHub-Release. Schlägt eine Übersetzung des Handbuchs fehl, b
 
 1. In `CHANGELOG.md` den Abschnitt `[Unreleased]` in `[<version>] - <Datum>` umbenennen und einen
    neuen, leeren `[Unreleased]` darüber anlegen.
-2. Committen und pushen, dann taggen: `git tag v0.4.0 && git push origin v0.4.0`.
-3. Danach `revision` in der `pom.xml` auf die nächste Version setzen, z. B. `0.5.0-SNAPSHOT`.
+2. Committen und pushen, dann taggen, z. B. `git tag v0.6.0 && git push origin v0.6.0`.
+3. Danach `revision` in der `pom.xml` auf die nächste Version setzen, z. B. `0.7.0-SNAPSHOT`.
 4. In aas2cd-web Version und Prüfsumme im `Dockerfile` anheben; das bringt Dienst und Handbuch
    auf die neue Version.
 
 Ohne `-Drevision` baut Maven die Version aus der `pom.xml` (`<revision>`), z. B.
-`0.4.0-SNAPSHOT`; `java -jar target/aas2cd-cli.jar --version` zeigt sie an.
+`0.7.0-SNAPSHOT`; `java -jar target/aas2cd-cli.jar --version` zeigt sie an.
 
 ## Grenzen
 
@@ -671,8 +675,8 @@ Ohne `-Drevision` baut Maven die Version aus der `pom.xml` (`<revision>`), z. B.
 
 ## Tests
 
-`mvn test` führt 48 Ende-zu-Ende-Testfälle (T1 bis T48) und 24 Unit-Tests (U1 bis U24) aus,
-zusammen 406 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
+`mvn test` führt 49 Ende-zu-Ende-Testfälle (T1 bis T49) und 24 Unit-Tests (U1 bis U24) aus,
+zusammen 407 Testläufe. Die Ende-zu-Ende-Tests arbeiten mit
 IDTA-Submodel-Templates als JSON, XML und AASX (Digital Nameplate 3.0.3 und 4.0, Contact
 Information 1.0.4, Hierarchical Structures/BoM 1.1.2, Time Series Data 1.1.3 mit Operationen)
 und mit selbst erstellten Modellen für die übrigen Regeln. Alle Ergebnisse werden mit MontiCore
@@ -681,7 +685,10 @@ JSON-Übersetzung verglichen. Die Unit-Tests prüfen Hilfsklassen einzeln mit kl
 JSON-Bausteinen und Grenzfällen: Namensregeln, Qualifier, Concept Descriptions, Kommandozeile,
 PlantUML-Ausgabe, Wertschreibweise und Operationswerte im Objektdiagramm, die Frage, was als
 Instanzwert zählt, sowie die Bausteine des Objektdiagramms (Zuordnung, Listenwerte, Links,
-Konformität), die Bildung von Enums und die Invarianten des gekapselten Zwischenmodells.
+Konformität), die Bildung von Enums, die Invarianten des gekapselten Zwischenmodells, die Ableitung
+von Platzhalter-Enden, die PlantUML-Ausgabe des Objektdiagramms, das Rendern als SVG und PDF, die
+Standardwerte beim Lesen von XML, die Erkennung der Metamodellversion und die Eingabeprüfung
+(XSD-Werte, Positionen, Regeln, Referenzen).
 
 Jeder Testfall hat unter `src/test/resources/tNN-…/` bzw. `uNN-…/` einen eigenen Ordner mit
 seinen Eingabedateien (falls vorhanden) und einer README. Die Übersicht steht in

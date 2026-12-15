@@ -92,16 +92,24 @@ der [README](README.md), die Abdeckung der Tests in
   (`Annotated`), `CdModel.sources` und `warnings` sowie die Listen des `OdModel` sind
   `public final`, aber veränderbar. Nur lesbare Sichten mit `add…`-Methoden wie bei
   `attributes()` würden die Kapselung vervollständigen.
-- [ ] **Verbleibende PMD-Befunde** (gemessen nach 0.5.0, `ElementTranslator` nach seiner
-  Aufteilung in `ShellTranslator` und `RelationshipTranslator`: Gesamtkomplexität 73 statt 102).
-  `InputChecker` (85) gilt als „God Class“ und ist jetzt der nächste Kandidat für eine
-  Aufteilung (Schranke 120); die eigenen Regeln ließen sich vom Schema-Teil trennen.
-  „Too many methods“ bei `CdModel`, `TranslationContext`, `ElementTranslator`, `InputChecker`,
-  `CdPrinter`, `PlantUmlPrinter`, `AasJson`, `Aas2CdCli`, `ObjectDiagramBuilder` und
-  `OdContext`; `TranslationContext` ebenfalls als „God Class“. Zyklomatische Komplexität 12–13
-  bei `ElementTranslator.list`, `InputChecker.list`, `AasLoader.load`, `CliArguments.parse`,
-  `Aas2CdCli.run`, `InstanceValues.anyValue` und `ObjectDiagramBuilder.element` (Schranke 15);
-  kognitive Komplexität über 10 bei `Naming.singular` (16), `Aas2CdCli.run` (15) und
-  `PlantUmlPrinter.printClass`.
-- [ ] **Jar-Größe.** Das CLI-Jar ist durch Apache POI, AAS4J und MontiCore ca. 76 MB groß; nicht benötigte
-  Abhängigkeiten ausschließen (shade `minimizeJar`, prüfen).
+- [ ] **Verbleibende PMD-Befunde** (gemessen nach 0.6.0 mit `config/pmd/measure.xml`). Die
+  Schranken des Gates (`config/pmd/gate.xml`) greifen ab dem Schwellwert: zyklomatische
+  Komplexität unter 15 je Methode und unter 120 je Klasse, kognitive unter 20.
+  - `InputChecker` (Gesamtkomplexität 87) gilt als „God Class“ und ist der nächste Kandidat für
+    eine Aufteilung; die Referenzregeln stehen schon in `ReferenceRules`, die übrigen eigenen
+    Regeln ließen sich ebenso vom Schema-Teil trennen. `ElementTranslator` liegt nach seiner
+    Aufteilung bei 73. `TranslationContext` gilt ebenfalls als „God Class“.
+  - `PlantUmlPrinter.printClass` hat eine kognitive Komplexität von 19, eins unter der Schranke;
+    die nächste Erweiterung dort sollte die Methode zuerst teilen.
+  - Kognitive Komplexität über 10 außerdem bei `Naming.singular` (16), `Aas2CdCli.run` (15),
+    `ReferenceRules.walk` (14), `CliArguments.parse`, `ObjectDiagramBuilder.list`,
+    `PlantUmlPrinter.printAssociation` (je 12), `ReferenceRules.modelKeys`, `InputChecker.list`
+    und `InputChecker.elementPath` (je 11).
+  - Zyklomatische Komplexität 12–13 bei `ElementTranslator.list`, `InputChecker.list`,
+    `AasLoader.load`, `CliArguments.parse`, `Aas2CdCli.run`, `InstanceValues.anyValue` und
+    `ObjectDiagramBuilder.element`.
+  - „Too many methods“ bei `CdModel`, `TranslationContext`, `ElementTranslator`, `InputChecker`,
+    `ReferenceRules`, `CdPrinter`, `PlantUmlPrinter`, `AasJson`, `Aas2CdCli`,
+    `ObjectDiagramBuilder` und `OdContext`.
+- [ ] **Jar-Größe.** Das CLI-Jar ist durch Apache POI, AAS4J und MontiCore ca. 76 MB groß; nicht
+  benötigte Abhängigkeiten ausschließen (shade `minimizeJar`, prüfen).

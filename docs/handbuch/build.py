@@ -4,7 +4,7 @@ Jedes Beispiel wird mit dem CLI-Jar übersetzt (Klassendiagramm, Objektdiagramm,
 In der Vorlage stehen Platzhalter, die durch die Ergebnisse ersetzt werden:
 
   {{json:ID}}            erste Eingabedatei des Beispiels als JSON
-  {{elements:ID:N:A,B}}  Submodel-Elemente A, B des ersten Submodels der N-ten Eingabedatei
+  {{elements:ID:N:A,B}}  Submodel-Elemente A, B des ersten Submodels der Eingabedatei mit Index N (ab 0)
   {{cd:ID}}  {{od:ID}}   Klassen- bzw. Objektdiagramm als Text (ohne Kopfkommentar)
   {{cdsvg:ID}}  {{odsvg:ID}}  Klassen- bzw. Objektdiagramm als eingebettete SVG-Grafik
   {{stats:ID}}           Anzahl der Klassen, Enums, Assoziationen, Objekte und Links
